@@ -1,0 +1,36 @@
+# Casimiro Alerta — contexto do projeto
+
+Leia este arquivo e o `PRD.md` antes de qualquer trabalho.
+
+## O que é
+Sistema web de gestão de riscos e alertas para a **Defesa Civil de Casimiro de Abreu (RJ)**. A Prefeitura procurou o Cassiano depois de conhecer o **Friburgo no Mapa**, sistema que ele fez para o site de um vereador de Nova Friburgo. Lá, o morador marca um problema da cidade no mapa (buraco, lâmpada etc.) com foto e protocolo, e o gabinete cobra a Prefeitura.
+
+Aqui a lógica muda:
+- **O dono é a Prefeitura / Defesa Civil.** É um sistema institucional. Nada de marca política nem referência ao vereador ou ao Friburgo no Mapa na interface.
+- **O tema é risco:** barranco, rachadura, árvore, rio subindo, alagamento, bueiro entupido, erosão na orla.
+- **A comunicação vai nos dois sentidos:** o morador avisa e a Defesa Civil responde e alerta.
+
+Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe. As outras opções são Alerta Casimiro, Casimiro Seguro e Defesa Civil na Mão.
+
+## Situação atual
+- Já existe uma proposta comercial em PDF, que foi apresentada ou vai ser apresentada à Prefeitura: `docs/Casimiro-Alerta-Proposta.pdf`. O PRD segue essa proposta.
+- Ainda não há código.
+- Ainda não há identidade visual definida. Vamos discutir depois, provavelmente com as cores da Prefeitura e da Defesa Civil (laranja e azul).
+- Valores e prazos comerciais ainda não foram definidos.
+
+## Decisões já tomadas
+1. **Sem API do WhatsApp.** O sistema não dispara WhatsApp nem SMS. A Defesa Civil municipal já tem o canal oficial: o **IDAP**, sistema federal em que ela mesma escreve o alerta e desenha a área no mapa. O IDAP envia por SMS 40199, WhatsApp, Telegram, Google, TV por assinatura e cell broadcast ("Defesa Civil Alerta"). Nosso sistema **complementa** o IDAP e não concorre com ele.
+2. **Alertas próprios por e-mail, via API do Brevo** (e-mail transacional). O morador se cadastra numa caixa (pop-up) com e-mail e bairro(s). Há dois tipos de envio: **geral** (cidade inteira) e **por bairro** (o gestor escolhe os bairros). A mensagem pode vir de um modelo pronto ou ser escrita na hora.
+3. **O e-mail não é canal de emergência.** É para aviso preventivo e detalhe por bairro. Emergência é 199/193 e IDAP, e isso aparece em todas as telas.
+4. **Sem aplicativo para baixar:** é um site responsivo, pensado primeiro para o celular.
+5. **Não substitui 199/193.** O botão de emergência fica sempre visível.
+6. **Stack fechada (dez/2026):** HTML, CSS e JavaScript puro no front; PHP 8 sem framework no back; MySQL. Hospedagem cPanel do Cassiano, deploy por Git a partir do repositório `DevCassianoGalvao/casimiroalerta`. Mapa com Leaflet + OpenStreetMap. Cuidados: confirmar versão do MySQL/MariaDB do servidor (funções espaciais) e usar cron do cPanel para filas.
+
+## Stack
+PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.
+
+## Como trabalhar neste projeto
+- **Primeiro debater, depois construir.** Antes de escrever código, revise o PRD e traga as dúvidas, os riscos e as sugestões. Feche as decisões em aberto (seção "Perguntas em aberto" do PRD) com o Cassiano e só então monte o plano de ação por fases.
+- O Cassiano escreve em português e prefere respostas curtas e diretas, com crítica honesta.
+- Ao terminar cada ajuste: faça commit e push no repositório.
+- Registre as decisões novas neste arquivo (seção "Decisões já tomadas") para não se perderem.
