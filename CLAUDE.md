@@ -26,6 +26,8 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 5. **Não substitui 199/193.** O botão de emergência fica sempre visível.
 6. **Stack fechada (dez/2026):** HTML, CSS e JavaScript puro no front; PHP 8 sem framework no back; MySQL. Hospedagem cPanel do Cassiano, deploy por Git a partir do repositório `DevCassianoGalvao/casimiroalerta`. Mapa com Leaflet + OpenStreetMap. Cuidados: confirmar versão do MySQL/MariaDB do servidor (funções espaciais) e usar cron do cPanel para filas.
 7. **Fase atual = protótipo de demonstração (dez/2026).** Para apresentar à Defesa Civil na segunda, 14/12/2026. Tem todos os módulos da proposta, dados fictícios, simulador de eventos, e-mail e notificações simulados. Não é a versão final: ela será feita após aprovação e pode ir para uma VPS dedicada. Plano em `PLANO.md`. As perguntas em aberto do PRD serão levadas à reunião.
+8. **Banco do protótipo:** MySQL do cPanel, versão não confirmada. O código deve rodar em MySQL 5.7+ e MariaDB 10.3+: nada de funções espaciais no banco; polígonos guardados como GeoJSON em texto e o cálculo de ponto no polígono feito em PHP.
+9. **Domínio em espera:** o Cassiano ainda vai decidir o subdomínio da demonstração. Perguntar só no final do desenvolvimento. Lembrar que precisa de SSL (GPS só funciona em HTTPS).
 
 ## Stack
 PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.
