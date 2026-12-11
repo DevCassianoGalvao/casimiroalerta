@@ -82,7 +82,7 @@ function url_abs(string $caminho = ''): string
     $b = cfg('base_url');
     if (!$b) {
         $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-        $b = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
+        $b = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base();
     }
     return rtrim($b, '/') . '/' . ltrim($caminho, '/');
 }

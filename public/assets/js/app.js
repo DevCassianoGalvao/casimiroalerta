@@ -164,7 +164,7 @@
 (function () {
   if (!document.body.classList.contains('area-publico')) return;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    window.addEventListener('load', () => navigator.serviceWorker.register(CA.url('sw.js'), { scope: CA.url('') || '/' }).catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register(CA.url('sw.js'), { scope: (CA.base || '') + '/' }).catch(() => {}));
   }
   const faixa = document.createElement('div');
   faixa.className = 'caixa-aviso oculto'; faixa.style.cssText = 'margin:0;border-radius:0;text-align:center;font-weight:700';

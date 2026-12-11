@@ -2,5 +2,4 @@
 <FilesMatch "\.(php|phtml|phar|pl|py|cgi)$">
   Require all denied
 </FilesMatch>
-php_flag engine off
 Options -Indexes

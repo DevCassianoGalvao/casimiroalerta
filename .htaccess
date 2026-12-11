@@ -1,0 +1,14 @@
+# Usado quando o projeto fica numa subpasta de um domínio (ex.: dominio.com.br/casimiroalerta/),
+# sem apontar a raiz do documento para "public". Se a raiz do (sub)domínio apontar para "public",
+# este arquivo nem é lido.
+Options -Indexes
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# pastas e arquivos internos: nunca servir
+RewriteRule ^(app|sql|tools|docs|\.git)(/|$) - [F,L]
+RewriteRule ^(PRD|PLANO|CLAUDE|ETAPAS|README)\.md$ - [F,L]
+RewriteRule ^\.(cpanel\.yml|gitignore)$ - [F,L]
+# tudo o mais vai para public/
+RewriteCond %{REQUEST_URI} !/public/
+RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

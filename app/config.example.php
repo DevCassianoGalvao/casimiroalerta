@@ -61,6 +61,7 @@ return [
 
     // ---------- Sistema ----------
     'base_url' => '',                   // vazio = detectar. Ex.: https://alerta.exemplo.com.br
+    'base_path' => '',                  // só se o site ficar numa subpasta do domínio. Ex.: '/casimiroalerta'
     'timezone' => 'America/Sao_Paulo',
     'upload_dir' => dirname(__DIR__) . '/public/uploads/avisos',
     'upload_max_mb' => 8,
