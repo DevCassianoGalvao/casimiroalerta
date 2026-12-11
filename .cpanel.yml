@@ -1,0 +1,13 @@
+---
+# Deploy pelo Git do cPanel ("Update from Remote" + "Deploy HEAD Commit").
+# 1) Troque CPANELUSER e o nome da pasta de destino.
+# 2) No cPanel, aponte a raiz do subdomínio para DEPLOYPATH/public.
+# 3) Crie app/config.php (copie de app/config.example.php) direto no servidor:
+#    o deploy NÃO sobrescreve esse arquivo nem a pasta public/uploads.
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/CPANELUSER/casimiro-alerta/
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/rsync -a --exclude='.git' --exclude='app/config.php' --exclude='public/uploads/avisos' --exclude='docs' ./ $DEPLOYPATH
+    - /bin/mkdir -p $DEPLOYPATH/public/uploads/avisos
+    - /bin/chmod -R 755 $DEPLOYPATH/public/uploads
