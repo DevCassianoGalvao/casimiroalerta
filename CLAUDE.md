@@ -14,7 +14,7 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 
 ## Situação atual
 - Já existe uma proposta comercial em PDF, que foi apresentada ou vai ser apresentada à Prefeitura: `docs/Casimiro-Alerta-Proposta.pdf`. O PRD segue essa proposta.
-- Ainda não há código.
+- Ainda não há código. Próximo passo: protótipo de demonstração, conforme `PLANO.md`.
 - Ainda não há identidade visual definida. Vamos discutir depois, provavelmente com as cores da Prefeitura e da Defesa Civil (laranja e azul).
 - Valores e prazos comerciais ainda não foram definidos.
 
@@ -25,6 +25,7 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 4. **Sem aplicativo para baixar:** é um site responsivo, pensado primeiro para o celular.
 5. **Não substitui 199/193.** O botão de emergência fica sempre visível.
 6. **Stack fechada (dez/2026):** HTML, CSS e JavaScript puro no front; PHP 8 sem framework no back; MySQL. Hospedagem cPanel do Cassiano, deploy por Git a partir do repositório `DevCassianoGalvao/casimiroalerta`. Mapa com Leaflet + OpenStreetMap. Cuidados: confirmar versão do MySQL/MariaDB do servidor (funções espaciais) e usar cron do cPanel para filas.
+7. **Fase atual = protótipo de demonstração (dez/2026).** Para apresentar à Defesa Civil na segunda, 14/12/2026. Tem todos os módulos da proposta, dados fictícios, simulador de eventos, e-mail e notificações simulados. Não é a versão final: ela será feita após aprovação e pode ir para uma VPS dedicada. Plano em `PLANO.md`. As perguntas em aberto do PRD serão levadas à reunião.
 
 ## Stack
 PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.
