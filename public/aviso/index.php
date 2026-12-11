@@ -12,15 +12,15 @@ cabecalho(['titulo' => 'Avisar um risco', 'nav' => 'aviso/', 'mapa' => true, 'js
 ?>
 <div class="wrap estreito">
   <h1>Avisar um risco</h1>
-  <p class="caixa-aviso"><strong>Perigo agora?</strong> Não use este formulário: ligue <a href="tel:199"><strong>199</strong></a> ou <a href="tel:193"><strong>193</strong></a>.</p>
-  <?php if ($area): ?><div class="caixa-info"><?= icone('qr', 18) ?> Você chegou pela placa da área <strong><?= e($area['nome']) ?></strong>. O local já veio marcado no mapa; ajuste se estiver em outro ponto.</div><?php endif; ?>
+  <p class="caixa-perigo"><strong>Perigo agora?</strong> Não use este formulário: ligue <a href="tel:199"><strong>199</strong></a> ou <a href="tel:193"><strong>193</strong></a>.</p>
+  <?php if ($area): ?><div class="caixa-info">Você chegou pela placa da área <strong><?= e($area['nome']) ?></strong>. O local já veio marcado no mapa; ajuste se estiver em outro ponto.</div><?php endif; ?>
 
-  <ol class="etapas" id="etapas"><li class="on">1. O que é?</li><li>2. Onde?</li><li>3. Detalhes</li></ol>
+  <ol class="etapas" id="etapas" aria-label="Etapas do aviso"><li class="on"><b>1</b><span>O que é?</span></li><li><b>2</b><span>Onde?</span></li><li><b>3</b><span>Detalhes</span></li></ol>
 
   <form id="form-aviso" novalidate data-cat="<?= e($catPre ?? '') ?>" <?php if ($centro): ?>data-lat="<?= e($centro[0]) ?>" data-lng="<?= e($centro[1]) ?>" data-area="<?= e($area['nome']) ?>"<?php endif; ?>>
     <div class="honeypot" aria-hidden="true"><label>Não preencha <input name="website" tabindex="-1" autocomplete="off"></label></div>
 
-    <section data-passo="1" class="card">
+    <section data-passo="1" class="card passo">
       <h2>Que tipo de risco você viu?</h2>
       <div class="cats" role="group" aria-label="Tipo de risco">
         <?php foreach ($cats as $c): ?>
@@ -29,22 +29,22 @@ cabecalho(['titulo' => 'Avisar um risco', 'nav' => 'aviso/', 'mapa' => true, 'js
       </div>
       <p class="erro-campo" id="e1" role="alert"></p>
       <div id="orientacao" class="caixa-info oculto"></div>
-      <div class="linha-btn espaco"><button class="btn btn-laranja" type="button" data-prox="2">Continuar</button></div>
+      <div class="linha-btn acoes-passo"><button class="btn btn-laranja btn-grande" type="button" data-prox="2">Continuar <?= icone('seta', 22) ?></button></div>
     </section>
 
-    <section data-passo="2" class="card oculto">
+    <section data-passo="2" class="card passo oculto">
       <h2>Onde fica o risco?</h2>
-      <button class="btn btn-claro btn-bloco" type="button" id="btn-gps"><?= icone('pin', 20) ?> Usar a minha localização</button>
+      <button class="btn btn-claro btn-bloco btn-grande btn-gps" type="button" id="btn-gps"><?= icone('gps', 22) ?> Usar a minha localização</button>
       <p class="dica" id="gps-msg">Ou toque no mapa / arraste o marcador até o local exato.</p>
       <div id="mapa-aviso" class="mapa" style="height:360px;margin:10px 0"></div>
       <div class="caixa-info" id="local-info" aria-live="polite">Toque no mapa para marcar o local.</div>
       <div id="dup" class="caixa-aviso oculto"></div>
       <div class="campo"><label for="endereco">Rua e número ou ponto de referência (opcional)</label><input id="endereco" name="endereco" type="text" maxlength="200" placeholder="Ex.: perto da escola, rua de baixo"></div>
       <p class="erro-campo" id="e2" role="alert"></p>
-      <div class="linha-btn"><button class="btn btn-claro" type="button" data-volta="1">Voltar</button><button class="btn btn-laranja" type="button" data-prox="3">Continuar</button></div>
+      <div class="linha-btn acoes-passo"><button class="btn btn-claro btn-grande" type="button" data-volta="1" aria-label="Voltar"><?= icone('voltar', 22) ?></button><button class="btn btn-laranja btn-grande" type="button" data-prox="3">Continuar <?= icone('seta', 22) ?></button></div>
     </section>
 
-    <section data-passo="3" class="card oculto">
+    <section data-passo="3" class="card passo oculto">
       <h2>Mostre e conte o que está acontecendo</h2>
       <div class="campo"><label for="fotos">Fotos (até 4)</label>
         <input id="fotos" type="file" accept="image/*" multiple>
@@ -57,18 +57,19 @@ cabecalho(['titulo' => 'Avisar um risco', 'nav' => 'aviso/', 'mapa' => true, 'js
         <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" maxlength="160" autocomplete="email"></div>
         <p class="dica">Usamos seus dados só para falar sobre este aviso (veja a <a href="<?= e(url('privacidade.php')) ?>">política de privacidade</a>).</p></fieldset>
       <p class="erro-campo" id="e3" role="alert"></p>
-      <div class="linha-btn"><button class="btn btn-claro" type="button" data-volta="2">Voltar</button><button class="btn btn-laranja btn-grande" type="submit" id="btn-enviar"><?= icone('send', 20) ?> Enviar aviso</button></div>
+      <div class="linha-btn acoes-passo"><button class="btn btn-claro btn-grande" type="button" data-volta="2" aria-label="Voltar"><?= icone('voltar', 22) ?></button><button class="btn btn-laranja btn-grande" type="submit" id="btn-enviar"><?= icone('send', 22) ?> Enviar aviso</button></div>
       <p class="dica" id="rascunho-msg"></p>
     </section>
   </form>
 
   <section id="sucesso" class="card oculto" aria-live="polite">
-    <h2><?= icone('check', 26) ?> Aviso enviado</h2>
+    <div class="sucesso-ic"><?= icone('check', 38) ?></div>
+    <h2>Aviso enviado</h2>
     <p>Guarde o seu número de protocolo:</p>
     <div class="protocolo-grande" id="protocolo-num"></div>
     <p id="aviso-area" class="caixa-aviso oculto espaco"></p>
     <p class="espaco">Acompanhe o andamento a qualquer momento pelo link abaixo (salve nos favoritos ou tire um print).</p>
-    <div class="linha-btn"><a class="btn btn-laranja" id="link-acompanhar" href="#">Acompanhar o aviso</a><button type="button" class="btn btn-claro" data-abrir-cadastro><?= icone('bell', 18) ?> Receber alertas do meu bairro</button><a class="btn btn-claro" href="<?= e(url('')) ?>">Voltar ao início</a></div>
+    <div class="linha-btn"><a class="btn btn-laranja" id="link-acompanhar" href="#"><?= icone('list', 20) ?> Acompanhar o aviso</a><button type="button" class="btn btn-claro" data-abrir-cadastro><?= icone('bell', 18) ?> Receber alertas do meu bairro</button><a class="btn btn-claro" href="<?= e(url('')) ?>">Voltar ao início</a></div>
   </section>
 </div>
 <?php rodape();

@@ -132,7 +132,7 @@
   // ---- Envio (com nova tentativa se a conexão cair)
   async function enviar() {
     if (enviando) return; enviando = true;
-    const btn = CA.$('#btn-enviar'); btn.disabled = true; btn.textContent = 'Enviando…';
+    const btn = CA.$('#btn-enviar'); const rotulo = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="carregando">Enviando…</span>';
     const fd = new FormData();
     fd.append('categoria_id', estado.cat); fd.append('lat', estado.lat); fd.append('lng', estado.lng);
     ['descricao', 'endereco', 'nome', 'telefone', 'email', 'website'].forEach((n) => fd.append(n, form.elements[n].value));
@@ -147,7 +147,7 @@
       if (r.area) { const a = CA.$('#aviso-area'); a.textContent = 'O local está em área de risco mapeada: o aviso entrou com prioridade elevada.'; a.classList.remove('oculto'); }
       form.classList.add('oculto'); CA.$('#etapas').classList.add('oculto'); CA.$('#sucesso').classList.remove('oculto'); window.scrollTo({ top: 0 });
     } catch (e) {
-      btn.disabled = false; btn.innerHTML = 'Enviar aviso';
+      btn.disabled = false; btn.innerHTML = rotulo;
       if (e.rede) {
         CA.$('#e3').textContent = 'Sem conexão. O seu aviso está salvo neste aparelho e vamos tentar enviar de novo em instantes.';
         salvar(); clearTimeout(enviar.t); enviar.t = setTimeout(() => { enviando = false; if (estado.passo === 3 && !CA.$('#sucesso').offsetParent) enviar(); }, 12000);

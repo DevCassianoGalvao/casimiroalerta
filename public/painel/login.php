@@ -24,6 +24,7 @@ cabecalho(['titulo' => 'Entrar no painel', 'area' => 'painel', 'sem_nav' => true
 $demo = cfg('demo') && cfg('demo_logins');
 ?>
 <div class="wrap"><div class="login card">
+  <div class="login-marca"><?= icone('escudo', 44) ?><div><strong><?= e(cfg('nome')) ?></strong><br><span class="peq"><?= e(cfg('orgao')) ?></span></div></div>
   <h1>Entrar no painel</h1>
   <p class="suave">Acesso da Defesa Civil de Casimiro de Abreu.</p>
   <?php if ($erro): ?><div class="aviso-flash flash-erro" role="alert"><?= e($erro) ?></div><?php endif; ?>
