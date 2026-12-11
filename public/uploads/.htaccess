@@ -1,0 +1,5 @@
+# Só imagens: nada de executar código dentro de uploads.
+<FilesMatch "\.(php|phtml|phar|pl|py|cgi)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
