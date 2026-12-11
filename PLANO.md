@@ -1,6 +1,6 @@
 # Plano de ação — protótipo de demonstração
 
-Versão 1 · 11/12/2026 · apresentação na segunda-feira, 14/12/2026.
+Versão 2 · 11/12/2026 · apresentação na segunda-feira, 14/12/2026.
 
 ## 1. O que é este protótipo
 - Um sistema **funcionando de verdade** (PHP + MySQL), com **todos os módulos da proposta**, para a Defesa Civil ver, clicar e dizer se é isso que precisa.
@@ -85,6 +85,21 @@ Tabelas principais: `usuarios`, `bairros`, `areas_risco`, `categorias`, `avisos`
 - Indicadores: avisos por período, tempo médio até a primeira resposta, casos por status, inscritos por bairro (destaque para bairros em área de risco).
 - Gráficos por categoria e bairro, mapa de calor do histórico, alertas enviados. Exportação CSV e impressão.
 
+### Extras do protótipo
+| # | Ideia | Onde entra | Prioridade |
+|---|---|---|---|
+| E1 | **Prioridade por área de risco:** aviso dentro de área mapeada sobe de prioridade e ganha a etiqueta "Área de risco" | M1/M2 | P1 |
+| E2 | **Texto pronto para o IDAP:** versão curta do alerta, no limite de caracteres do SMS, com botão copiar | M3 | P1 |
+| E3 | **Card do alerta para redes sociais:** imagem gerada no navegador (nível, bairros, orientação) para baixar e postar | M3 | P2 |
+| E4 | **Sala de situação:** tela cheia para TV com mapa ao vivo, fila, abrigos, alertas ativos e chuva | painel | P1 |
+| E5 | **QR Code das áreas de risco:** placa para imprimir por área; o QR abre o aviso com o local preenchido e divulga o cadastro de alertas | M1/M6 | P1 |
+| E6 | **Link do abrigo sem login:** o responsável atualiza a lotação pelo celular com um link secreto | M4 | P1 |
+| E7 | **Encaminhar a outra secretaria:** Obras, Meio Ambiente etc. recebem link sem login para atualizar o caso; o morador vê a resposta | M2 | P2 |
+| E8 | **Boletim do dia:** resumo de uma página (avisos, vistorias, alertas, casos abertos) para imprimir/PDF | relatórios | P2 |
+| E9 | **Chuva simulada no painel:** acumulado de 1 h, 24 h e 72 h alimentado pelo simulador; regra "passou de X mm em bairro com área de risco → sugerir alerta" | painel/simulador | P1 |
+| E10 | **Botão "Ouvir":** leitura em voz alta do alerta e do guia (recurso do próprio navegador) | M3/M6 | P3 |
+| E11 | **Funciona sem internet:** guia e página de crise ficam guardados no celular depois da primeira visita (service worker) | público | P3 |
+
 ## 5. Dados fictícios
 - Localidades de Casimiro de Abreu (sede, Barra de São João, Rio Dourado, Professor Souza e bairros), com limites aproximados.
 - Áreas de risco ilustrativas: margem do Rio São João, encostas, orla de Barra de São João.
@@ -115,26 +130,28 @@ As prioridades seguem o roteiro da apresentação. Se o tempo apertar, o que é 
 | Quando | Bloco | Prioridade |
 |---|---|---|
 | Sex 11 | Base: estrutura, schema, conexão, layout, login por perfil, bairros e áreas de risco | P1 |
-| Sex 11 | M1: página inicial, aviso em 3 passos, protocolo | P1 |
+| Sex 11 | M1: página inicial, aviso em 3 passos, protocolo, E1 prioridade por área, E5 QR Code | P1 |
 | Sáb 12 | M2: mapa do painel, fila, detalhe do caso, status, resposta, histórico, notificação | P1 |
-| Sáb 12 | Simulador (cenário 1) + seed de dados fictícios + reset | P1 |
-| Sáb 12 | M4: modo crise completo | P1 |
-| Dom 13 | M3: cadastro, envio simulado, pré-visualização, mural, 40199 | P1 |
-| Dom 13 | M2: vistoria no celular + laudo | P2 |
-| Dom 13 | Relatórios e mapa de calor | P2 |
-| Dom 13 | M5 recuperação, M6 guia e vulneráveis, cenários 2 a 4 | P3 |
+| Sáb 12 | Simulador (cenário 1) + E9 chuva simulada + seed de dados fictícios + reset | P1 |
+| Sáb 12 | M4: modo crise completo + E6 link do abrigo | P1 |
+| Sáb 12 | E4 sala de situação | P1 |
+| Dom 13 | M3: cadastro, envio simulado, pré-visualização, mural, 40199, E2 texto para o IDAP | P1 |
+| Dom 13 | M2: vistoria no celular + laudo, E7 encaminhar a secretaria | P2 |
+| Dom 13 | Relatórios, mapa de calor, E8 boletim do dia, E3 card para redes | P2 |
+| Dom 13 | M5 recuperação, M6 guia e vulneráveis, cenários 2 a 4, E10 ouvir, E11 sem internet | P3 |
 | Seg 14 (manhã) | Deploy no cPanel, teste no celular, ensaio do roteiro, plano B | P1 |
 
 ## 8. Roteiro da apresentação (cerca de 20 min)
 1. O problema (1 slide ou fala): avisos espalhados, sem foto, sem local.
-2. No celular: o morador avisa um barranco cedendo → recebe o protocolo.
-3. No painel: o aviso chega com notificação, o operador despacha, o agente faz a vistoria no celular, o morador vê a resposta.
-4. Simulador: chuva forte, rio subindo. A fila enche, os avisos se agrupam, o coordenador manda alerta laranja para os bairros da margem.
-5. Mostra o e-mail que o morador recebe e o botão "preciso de ajuda" entrando na fila.
-6. Liga o modo crise: a página pública muda, abrigos enchendo, ruas interditadas.
-7. Dia seguinte: famílias e danos cadastrados, relatório pronto para o FIDE.
-8. Relatórios do ano e mapa de calor.
-9. Perguntas para eles (seção 10).
+2. No celular: o morador lê o QR Code da placa de uma área de risco e avisa um barranco cedendo → recebe o protocolo. O aviso entra como prioridade alta por estar em área de risco.
+3. No painel: o aviso chega com notificação, o operador despacha, o agente faz a vistoria no celular, o morador vê a resposta. Um bueiro é encaminhado a Obras.
+4. Sala de situação na TV + simulador: chuva forte, rio subindo. A chuva acumulada passa do limite, o sistema sugere alerta, a fila enche, os avisos se agrupam.
+5. O coordenador manda alerta laranja para os bairros da margem: e-mail, texto pronto para o IDAP e card para as redes saem do mesmo texto.
+6. Mostra o e-mail que o morador recebe e o botão "preciso de ajuda" entrando na fila.
+7. Liga o modo crise: a página pública muda, o responsável do abrigo atualiza a lotação pelo link, ruas interditadas no mapa.
+8. Dia seguinte: famílias e danos cadastrados, relatório pronto para o FIDE, boletim do dia.
+9. Relatórios do ano e mapa de calor.
+10. Perguntas para eles (seção 10).
 
 ## 9. Riscos da apresentação e plano B
 - **Internet da sala:** os mapas dependem da internet. Levar roteador do celular e um vídeo curto gravado do roteiro.
@@ -160,3 +177,9 @@ O protótipo serve para fechar as perguntas em aberto do PRD com quem decide:
 1. Registrar o retorno da Defesa Civil e fechar as perguntas no PRD.
 2. Decidir a hospedagem final (VPS) e o domínio.
 3. Montar o plano da versão final por fases, aproveitando o que servir do protótipo e refazendo o que for só de demonstração (envio real, push, segurança completa, dados oficiais).
+
+### Ideias para a versão final (apresentar como próximos passos)
+- **Chuva real:** pluviômetros do Cemaden e avisos meteorológicos do INMET entrando como sugestão de alerta (substitui a chuva simulada do E9).
+- **Waze for Cities:** programa gratuito para prefeituras; as interdições do painel aparecem no Waze.
+- **NUPDEC:** moradores voluntários dos Núcleos Comunitários de Proteção e Defesa Civil com login próprio e avisos com prioridade maior.
+- **Linha do tempo oficial do evento:** registro automático de tudo o que aconteceu, para relatório e prestação de contas.
