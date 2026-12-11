@@ -10,7 +10,7 @@ function geo_decode(array $linhas, string $col = 'geojson'): array
 /** Alertas publicados nas últimas 48 h (não cancelados), com os bairros. */
 function alertas_ativos(): array
 {
-    $al = q_all('SELECT id,titulo,nivel,alcance,assunto,corpo,status,criado_em FROM alertas WHERE status<>"cancelado" AND criado_em >= ? ORDER BY criado_em DESC', [date('Y-m-d H:i:s', time() - 48 * 3600)]);
+    $al = q_all('SELECT id,titulo,nivel,alcance,assunto,corpo,status,criado_em FROM alertas WHERE status="enviado" AND criado_em >= ? ORDER BY criado_em DESC', [date('Y-m-d H:i:s', time() - 48 * 3600)]);
     foreach ($al as &$a) {
         $a['bairros'] = $a['alcance'] === 'cidade' ? [] : array_column(q_all('SELECT b.id,b.nome FROM alerta_bairros ab JOIN bairros b ON b.id=ab.bairro_id WHERE ab.alerta_id=?', [$a['id']]), 'nome', 'id');
     }

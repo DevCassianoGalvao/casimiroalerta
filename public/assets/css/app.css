@@ -284,3 +284,5 @@ table.tab{width:100%;border-collapse:collapse;font-size:.92rem;background:#fff}
   a{color:#000;text-decoration:none}
   .principal{padding:0}
 }
+
+.sim-split{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}

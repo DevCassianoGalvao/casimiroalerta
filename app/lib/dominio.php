@@ -134,7 +134,7 @@ function criar_aviso(array $d): array
          $prio, $status, $d['origem'] ?? 'web', $d['operador']['id'] ?? null, $pai['id'] ?? null, $d['simulacao_id'] ?? null, $quando, $quando]);
     foreach ($d['fotos'] ?? [] as $f) q('INSERT INTO aviso_fotos (aviso_id,arquivo,origem,criado_em) VALUES (?,?,?,?)', [$id, $f, 'morador', $quando]);
     $origem = ['web' => 'pelo site', 'telefone' => 'por telefone (registrado pela Defesa Civil)', 'crise' => 'pelo modo crise', 'simulacao' => 'pela simulação'][$d['origem'] ?? 'web'] ?? '';
-    registrar($id, 'criado', "Aviso recebido $origem.", true, $d['operador'] ?? null, $d['operador'] ? null : 'Morador', $quando);
+    registrar($id, 'criado', "Aviso recebido $origem.", true, $d['operador'] ?? null, ($d['operador'] ?? null) ? null : 'Morador', $quando);
     if ($area) registrar($id, 'area_risco', 'Local dentro de área de risco mapeada: ' . $area['nome'] . '. Prioridade elevada.', false, null, 'Sistema', $quando);
     if ($pai) {
         registrar($id, 'somado', 'Somado ao caso ' . $pai['protocolo'] . '.', true, null, 'Sistema', $quando);

@@ -150,6 +150,6 @@ function limite_uso(string $chave, int $max, int $janela_seg): bool
 
 function token(int $bytes = 12): string { return bin2hex(random_bytes($bytes)); }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 demo_garantir_datas();

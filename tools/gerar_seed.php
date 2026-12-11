@@ -254,8 +254,7 @@ for ($i = 0; $i < $N; $i++) {
     $sequencia = $aberto
         ? ['novo' => [], 'em_analise' => ['em_analise'], 'equipe_a_caminho' => ['em_analise', 'equipe_a_caminho'], 'vistoriado' => ['em_analise', 'equipe_a_caminho', 'vistoriado'], 'interditado' => ['em_analise', 'equipe_a_caminho', 'vistoriado', 'interditado'], 'monitorar' => ['em_analise', 'equipe_a_caminho', 'vistoriado', 'monitorar'], 'encaminhado' => ['em_analise', 'encaminhado']][$stFinal]
         : (mt_rand(1, 100) <= 30 ? ['em_analise', 'equipe_a_caminho', 'vistoriado', 'sem_risco']
-            : (mt_rand(1, 100) <= 8 ? ['em_analise', 'equipe_a_caminho', 'vistoriado', 'monitorar']
-            : ['em_analise', 'equipe_a_caminho', 'vistoriado', pick(['monitorar', 'interditado', 'encaminhado']), 'encerrado']));
+            : ['em_analise', 'equipe_a_caminho', 'vistoriado', pick(['monitorar', 'interditado', 'encaminhado']), 'encerrado']);
     if (!$aberto && $cat === 6) $sequencia = ['em_analise', 'encaminhado', 'encerrado'];
     $rotulos = ['em_analise' => 'Estamos analisando o seu aviso.', 'equipe_a_caminho' => 'Uma equipe da Defesa Civil está a caminho do local.', 'vistoriado' => 'A equipe fez a vistoria no local.',
         'interditado' => 'O local foi interditado por segurança.', 'monitorar' => 'O local ficará em monitoramento pela Defesa Civil.', 'sem_risco' => 'A vistoria não encontrou risco no local.',
