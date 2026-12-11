@@ -159,3 +159,17 @@
     } catch (e) { /* sem áudio */ }
   };
 })();
+
+/* E11: service worker (só nas páginas públicas) e aviso de "sem internet". */
+(function () {
+  if (!document.body.classList.contains('area-publico')) return;
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register(CA.url('sw.js'), { scope: CA.url('') || '/' }).catch(() => {}));
+  }
+  const faixa = document.createElement('div');
+  faixa.className = 'caixa-aviso oculto'; faixa.style.cssText = 'margin:0;border-radius:0;text-align:center;font-weight:700';
+  faixa.textContent = 'Você está sem internet. Mostrando a última versão salva neste aparelho. Em emergência, ligue 199 ou 193.';
+  document.body.insertBefore(faixa, document.body.firstChild);
+  const atualiza = () => faixa.classList.toggle('oculto', navigator.onLine);
+  window.addEventListener('online', atualiza); window.addEventListener('offline', atualiza); atualiza();
+})();
