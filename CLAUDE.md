@@ -39,5 +39,5 @@ PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("U
 ## Como trabalhar neste projeto
 - **Primeiro debater, depois construir.** Antes de escrever código, revise o PRD e traga as dúvidas, os riscos e as sugestões. Feche as decisões em aberto (seção "Perguntas em aberto" do PRD) com o Cassiano e só então monte o plano de ação por fases.
 - O Cassiano escreve em português e prefere respostas curtas e diretas, com crítica honesta.
-- Ao terminar cada ajuste: faça commit e push no repositório.
+- Ao terminar cada ajuste: faça commit e push **e já leve para a branch padrão do GitHub** (abrir o PR e fazer o merge na hora, sem perguntar). Hoje a branch padrão é `claude/eager-brahmagupta-atm8nd` (não existe `main`); confira com `gh api repos/DevCassianoGalvao/casimiroalerta --jq .default_branch`.
 - Registre as decisões novas neste arquivo (seção "Decisões já tomadas") para não se perderem.
