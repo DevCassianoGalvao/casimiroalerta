@@ -446,6 +446,8 @@ table.tab{width:100%;border-collapse:collapse;font-size:.93rem;background:#fff}
 .tab th,.tab td{text-align:left;padding:10px 12px;border-bottom:1px solid #E6EBF1;vertical-align:top}
 .tab th{background:var(--azul-50);color:var(--azul);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;font-weight:700;position:sticky;top:0}
 .tab tbody tr:hover td{background:#F8FAFC}
+.tab input,.tab select{min-height:40px;padding:7px 10px;font-size:var(--t-s)}
+.tab select{padding-right:32px;background-position:right 9px center;background-size:13px}
 .rolagem{overflow-x:auto;border:1px solid var(--linha);border-radius:var(--raio)}
 .fotos{display:flex;gap:8px;flex-wrap:wrap}
 .fotos img{width:150px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--linha);background:var(--fundo-2)}
@@ -469,6 +471,7 @@ table.tab{width:100%;border-collapse:collapse;font-size:.93rem;background:#fff}
 .login{max-width:460px;margin:var(--e5) auto}
 .login-marca{display:flex;align-items:center;gap:12px;margin-bottom:var(--e4);color:var(--azul)}
 .login-marca .ic{color:var(--laranja)}
+.login-marca strong{font:700 1.35rem/1 var(--f-titulo)}
 .demo-logins{display:grid;gap:8px;margin-top:12px}
 .demo-logins button{justify-content:flex-start;text-align:left}
 

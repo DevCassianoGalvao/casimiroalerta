@@ -31,6 +31,8 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 
 10. **Convenções do código do protótipo:** configuração em `app/config.php` (nunca no código); API única em `public/api/?a=<ação>` com prefixos `pub_`/`pn_`/`co_`/`ag_` por permissão; e-mail simulado (caixa em `/demo/caixa.php`); datas do seed se ajustam a "agora" no primeiro acesso (`meta.datas_ajustadas`); bairros e áreas de risco são ilustrativos (`tools/gerar_seed.php`).
 
+11. **Design do protótipo (redesign dez/2026, branch `claude/design-ui`):** cores base mantidas (vêm do config) com paleta ampliada em tokens no topo de `public/assets/css/app.css` (`--azul-50…950`, `--laranja-50/100/600`, `--vermelho-50…900`, `--amarelo-100…900`, `--verde-100/900`, neutros `--texto`, `--suave`, `--linha`, `--linha-campo`; escala `--t-*`, espaços `--e1…e8`, raios `--raio-s/raio/raio-l`). **Fontes locais** em `public/assets/vendor/fonts` (OFL): *Atkinson Hyperlegible Next* variável (texto, feita para legibilidade) e *Barlow Semi Condensed* 700 (títulos, números e emblemas; lembra placa de sinalização). **Ícones:** sprite `public/assets/icons.svg` gerado por `tools/gerar_icones.php` a partir do *Phosphor Icons* (MIT, peso bold) + desenhos próprios no estilo duotone para as categorias de risco e a marca (escudo com serra e mar). Nível, prioridade e status sempre com cor + ícone (máscara CSS gerada no fim do `app.css`) + texto. A faixa de emergência fica acima de tudo, inclusive dos pop-ups. Antes/depois em `docs/design/`.
+
 ## Stack
 PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.
 
