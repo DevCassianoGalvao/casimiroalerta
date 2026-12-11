@@ -144,7 +144,7 @@ function api_pn_chuva(): void
     avaliar_chuva();
     $est = q_all('SELECT * FROM chuva_estacoes ORDER BY id');
     foreach ($est as &$e) { $e['acima'] = chuva_acima($e); $e['bairro'] = bairro_nome((int) $e['bairro_id']); }
-    $sug = q_all('SELECT * FROM sugestoes WHERE status="aberta" ORDER BY id DESC');
+    $sug = q_all('SELECT * FROM sugestoes WHERE status="aberta" ORDER BY id ASC');
     foreach ($sug as &$s) $s['dados'] = json_decode_arr($s['dados']);
     json_out(['estacoes' => $est, 'limites' => cfg('chuva'), 'sugestoes' => $sug]);
 }

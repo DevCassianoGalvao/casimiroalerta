@@ -14,7 +14,7 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 
 ## Situação atual
 - Já existe uma proposta comercial em PDF, que foi apresentada ou vai ser apresentada à Prefeitura: `docs/Casimiro-Alerta-Proposta.pdf`. O PRD segue essa proposta.
-- Ainda não há código. Próximo passo: protótipo de demonstração, conforme `PLANO.md`.
+- **Protótipo de demonstração construído** (dez/2026) conforme `PLANO.md`: todos os módulos M1 a M6, extras E1 a E11 e simulador com 4 cenários. Como instalar e o roteiro: `README.md`. Andamento: `ETAPAS.md`.
 - Ainda não há identidade visual definida. Vamos discutir depois, provavelmente com as cores da Prefeitura e da Defesa Civil (laranja e azul).
 - Valores e prazos comerciais ainda não foram definidos.
 
@@ -28,6 +28,8 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 7. **Fase atual = protótipo de demonstração (dez/2026).** Para apresentar à Defesa Civil na segunda, 14/12/2026. Tem todos os módulos da proposta, dados fictícios, simulador de eventos, e-mail e notificações simulados. Não é a versão final: ela será feita após aprovação e pode ir para uma VPS dedicada. Plano em `PLANO.md`. As perguntas em aberto do PRD serão levadas à reunião.
 8. **Banco do protótipo:** MySQL do cPanel, versão não confirmada. O código deve rodar em MySQL 5.7+ e MariaDB 10.3+: nada de funções espaciais no banco; polígonos guardados como GeoJSON em texto e o cálculo de ponto no polígono feito em PHP.
 9. **Domínio em espera:** o Cassiano ainda vai decidir o subdomínio da demonstração. Perguntar só no final do desenvolvimento. Lembrar que precisa de SSL (GPS só funciona em HTTPS).
+
+10. **Convenções do código do protótipo:** configuração em `app/config.php` (nunca no código); API única em `public/api/?a=<ação>` com prefixos `pub_`/`pn_`/`co_`/`ag_` por permissão; e-mail simulado (caixa em `/demo/caixa.php`); datas do seed se ajustam a "agora" no primeiro acesso (`meta.datas_ajustadas`); bairros e áreas de risco são ilustrativos (`tools/gerar_seed.php`).
 
 ## Stack
 PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.

@@ -32,5 +32,5 @@ Legenda: `[ ]` a fazer · `[x]` feito · `[~]` parcial
 - [x] Cenários 2 a 4 do simulador · E10 ouvir · E11 sem internet
 
 ## Fechamento
-- [ ] Testes no Playwright (celular e desktop), console sem erros
-- [ ] README (cPanel, notebook, logins, roteiro) e resumo final
+- [x] Testes no Playwright (celular e desktop), console sem erros
+- [x] README (cPanel, notebook, logins, roteiro) e resumo final
