@@ -525,12 +525,12 @@ body.sala{background:var(--azul-950);padding-bottom:0}
 #vel .btn:last-child{border-radius:0 8px 8px 0}
 
 /* ---------- Modal / pop-up ---------- */
-.fundo-modal{position:fixed;inset:0 0 calc(var(--emerg-h) + env(safe-area-inset-bottom,0px));background:rgba(5,22,42,.62);z-index:3000;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:aparece .18s ease-out}
+.fundo-modal{position:fixed;top:0;left:0;right:0;bottom:60px;bottom:calc(var(--emerg-h) + env(safe-area-inset-bottom,0px));width:auto;height:auto;background:rgba(5,22,42,.62);z-index:3000;display:flex;align-items:flex-end;justify-content:center;padding:0;animation:aparece .18s ease-out}
 @media(min-width:620px){.fundo-modal{align-items:center;padding:16px}}
-.modal{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:540px;max-height:calc(94vh - var(--emerg-h));overflow:auto;padding:26px 22px 22px;position:relative;box-shadow:var(--sombra-forte);animation:sobe .24s cubic-bezier(.2,.8,.2,1)}
+.modal{display:block;float:none;flex:0 1 540px;box-sizing:border-box;height:auto;min-height:0;background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:540px;max-height:85vh;max-height:calc(94vh - var(--emerg-h));overflow:auto;padding:26px 22px 22px;position:relative;box-shadow:var(--sombra-forte);animation:sobe .24s cubic-bezier(.2,.8,.2,1)}
 .modal::before{content:"";position:absolute;top:8px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--linha)}
 @media(min-width:620px){.modal{border-radius:20px}.modal::before{display:none}}
-.modal h2{padding-right:44px}
+.modal>h2,.modal>p{display:block;float:none;width:auto;margin-left:0;margin-right:0}.modal h2{padding-right:44px}.modal .linha-btn{display:flex;flex-wrap:wrap;margin-top:16px}
 .modal .fechar{position:absolute;top:12px;right:12px;border:0;background:var(--fundo-2);color:var(--azul);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.05rem;font-weight:700}
 .modal .fechar:hover{background:var(--azul-100)}
 @keyframes aparece{from{opacity:0}}
