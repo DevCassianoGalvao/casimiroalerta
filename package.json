@@ -1,0 +1,12 @@
+{
+  "name": "casimiro-alerta",
+  "private": true,
+  "description": "Testes de ponta a ponta do Casimiro Alerta (o sistema em si não usa Node).",
+  "scripts": {
+    "test": "php tests/run.php",
+    "e2e": "node tests/e2e/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

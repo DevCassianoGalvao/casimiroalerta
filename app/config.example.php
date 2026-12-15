@@ -104,6 +104,14 @@ return [
         'chave' => '',
         'max_zoom' => 19,
     ],
+    // ---------- Operação ----------
+    // Backup diário pelo cron (tools/backup.php faz na mão). Copie a pasta para fora do servidor.
+    // 'chave': 32 bytes em base64 (php -r "echo base64_encode(random_bytes(32));"); sem ela o backup sai aberto.
+    // Guarde a chave fora do servidor: sem ela o backup não abre.
+    // 'pasta' vazia = storage/backups.
+    'backup' => ['ativo' => false, 'pasta' => '', 'manter' => 14, 'fotos' => true, 'chave' => ''],
+    // Token para ver o detalhe de /saude.php (monitoramento). Texto aleatório de 16+ caracteres.
+    'saude_token' => '',
     // Página leve do modo crise (public/crise.html), gerada a cada mudança e conferida pelo cron.
     'crise_estatica' => ['ativo' => true],
     'mostrar_areas_publico' => true,    // pergunta 7 da reunião: mostrar áreas de risco ao público?

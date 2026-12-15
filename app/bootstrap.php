@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 define('APP_ROOT', dirname(__DIR__));
 
-$GLOBALS['CFG'] = require (is_file(APP_ROOT . '/app/config.php') ? APP_ROOT . '/app/config.php' : APP_ROOT . '/app/config.example.php');
+// CASIMIRO_CONFIG aponta outro arquivo (testes automáticos). No servidor, fica sem definir.
+$GLOBALS['CFG'] = require (getenv('CASIMIRO_CONFIG') ?: (is_file(APP_ROOT . '/app/config.php') ? APP_ROOT . '/app/config.php' : APP_ROOT . '/app/config.example.php'));
 date_default_timezone_set(cfg('timezone', 'America/Sao_Paulo'));
 mb_internal_encoding('UTF-8');
 
@@ -208,7 +209,7 @@ function cabecalhos_seguranca(): void
     header_remove('X-Powered-By');
 }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros', 'envio', 'fluxos'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros', 'envio', 'fluxos', 'backup', 'saude'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 if (PHP_SAPI !== 'cli') {
     if (cfg('forcar_https', em_producao()) && !https_ativo()) {

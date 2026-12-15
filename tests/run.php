@@ -1,0 +1,349 @@
+<?php
+/**
+ * Testes automáticos: regras, permissões e segurança.
+ *
+ *   php tests/run.php             roda tudo (sobe um servidor PHP na porta 8790)
+ *   php tests/run.php laudo       só os testes cujo nome contém "laudo"
+ *
+ * Usa um banco só de teste (tests/config.teste.php; padrão ca_teste) e recria
+ * os dados de demonstração no começo. NUNCA aponte para o banco de produção.
+ * Sai com código 1 se algum teste falhar.
+ */
+declare(strict_types=1);
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+putenv('CASIMIRO_CONFIG=' . __DIR__ . '/config.teste.php');
+require __DIR__ . '/../app/bootstrap.php';
+if (em_producao() || !str_contains((string) cfg('db.nome'), 'teste')) { fwrite(STDERR, "Recusado: os testes só rodam num banco com 'teste' no nome.\n"); exit(1); }
+
+// ---------------------------------------------------------------------------
+// Mini framework
+// ---------------------------------------------------------------------------
+$TESTES = []; $FALHAS = []; $OK = 0;
+function teste(string $nome, callable $f): void { $GLOBALS['TESTES'][$nome] = $f; }
+function afirmar(bool $cond, string $msg = ''): void { if (!$cond) throw new RuntimeException($msg ?: 'afirmação falhou'); }
+function igual($esperado, $obtido, string $msg = ''): void
+{
+    if ($esperado !== $obtido) throw new RuntimeException(($msg ? "$msg: " : '') . 'esperado ' . var_export($esperado, true) . ', veio ' . var_export($obtido, true));
+}
+function lanca(callable $f, string $trecho = ''): void
+{
+    try { $f(); } catch (Throwable $e) { if ($trecho === '' || str_contains($e->getMessage(), $trecho)) return; throw new RuntimeException('exceção diferente: ' . $e->getMessage()); }
+    throw new RuntimeException('deveria ter lançado exceção' . ($trecho ? " ($trecho)" : ''));
+}
+
+// ---------------------------------------------------------------------------
+// Cliente HTTP com sessão (cookie) por usuário
+// ---------------------------------------------------------------------------
+const PORTA = 8790;
+function http(string $metodo, string $caminho, array $o = []): array
+{
+    $ch = curl_init('http://127.0.0.1:' . ($o['porta'] ?? PORTA) . '/' . ltrim($caminho, '/'));
+    $cab = $o['cabecalhos'] ?? [];
+    curl_setopt_array($ch, [CURLOPT_CUSTOMREQUEST => $metodo, CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20]);
+    if (isset($o['jar'])) { curl_setopt($ch, CURLOPT_COOKIEJAR, $o['jar']); curl_setopt($ch, CURLOPT_COOKIEFILE, $o['jar']); }
+    if (isset($o['json'])) { $cab[] = 'Content-Type: application/json'; curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($o['json'])); }
+    elseif (isset($o['form'])) curl_setopt($ch, CURLOPT_POSTFIELDS, is_array($o['form']) ? http_build_query($o['form']) : $o['form']);
+    curl_setopt($ch, CURLOPT_HTTPHEADER, $cab);
+    $r = curl_exec($ch);
+    if ($r === false) throw new RuntimeException('HTTP: ' . curl_error($ch));
+    $tamCab = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    $hdr = []; foreach (explode("\r\n", substr($r, 0, $tamCab)) as $l) if (str_contains($l, ':')) { [$k, $v] = explode(':', $l, 2); $hdr[strtolower(trim($k))] = trim($v); }
+    $corpo = substr($r, $tamCab);
+    return ['status' => $status, 'cab' => $hdr, 'corpo' => $corpo, 'json' => json_decode($corpo, true)];
+}
+
+/** Sessão de um usuário: entra pelo formulário e guarda o token CSRF. */
+function sessao_de(?string $email): array
+{
+    static $cache = [];
+    $k = $email ?? 'anonimo';
+    if (isset($cache[$k])) return $cache[$k];
+    $jar = tempnam(sys_get_temp_dir(), 'ca-jar-');
+    $r = http('GET', 'painel/login.php', ['jar' => $jar]);
+    preg_match('/name="_csrf" value="([^"]+)"/', $r['corpo'], $m);
+    if ($email) {
+        $r = http('POST', 'painel/login.php', ['jar' => $jar, 'form' => ['_csrf' => $m[1] ?? '', 'email' => $email, 'senha' => cfg('demo_senha', 'demo123')]]);
+        afirmar($r['status'] === 302, "login de $email falhou (HTTP {$r['status']})");
+    }
+    $p = http('GET', $email ? 'painel/conta.php' : 'aviso/', ['jar' => $jar]);
+    preg_match('/"csrf":"([^"]+)"/', $p['corpo'], $m2);
+    return $cache[$k] = ['jar' => $jar, 'csrf' => $m2[1] ?? ''];
+}
+function api(?string $email, string $acao, ?array $corpo = null, string $extra = ''): array
+{
+    $s = sessao_de($email);
+    return $corpo === null
+        ? http('GET', "api/?a=$acao$extra", ['jar' => $s['jar']])
+        : http('POST', "api/?a=$acao$extra", ['jar' => $s['jar'], 'json' => $corpo, 'cabecalhos' => ['X-CSRF: ' . $s['csrf']]]);
+}
+
+// ---------------------------------------------------------------------------
+// Regras
+// ---------------------------------------------------------------------------
+teste('geo: ponto dentro e fora do polígono', function () {
+    $q = json_encode(['type' => 'Polygon', 'coordinates' => [[[-42.0, -22.0], [-41.9, -22.0], [-41.9, -22.1], [-42.0, -22.1], [-42.0, -22.0]]]]);
+    afirmar(geojson_contem($q, -22.05, -41.95), 'centro deveria estar dentro');
+    afirmar(!geojson_contem($q, -22.2, -41.95), 'ponto fora');
+});
+teste('geo: GeoJSON em UTM é recusado', function () {
+    lanca(fn() => geo_ler_geojson(json_encode(['type' => 'FeatureCollection', 'crs' => ['type' => 'name', 'properties' => ['name' => 'EPSG:31983']], 'features' => []])), 'projeção');
+    lanca(fn() => geo_normalizar(['type' => 'Polygon', 'coordinates' => [[[780000, 7510000], [780100, 7510000], [780100, 7510100], [780000, 7510000]]]]), 'UTM');
+});
+teste('geo: área sobreposta escolhe o maior risco', function () {
+    $areas = areas_risco(true);
+    afirmar(count($areas) > 0, 'seed sem áreas');
+    $a = $areas[0];
+    $c = json_decode($a['geojson'], true)['coordinates'][0];
+    $lat = array_sum(array_column($c, 1)) / count($c); $lng = array_sum(array_column($c, 0)) / count($c);
+    foreach ($areas as $x) if ($x['nivel'] === 'medio') { $a = $x; break; }
+    $c = json_decode($a['geojson'], true)['coordinates'][0];
+    $lat = array_sum(array_column($c, 1)) / count($c); $lng = array_sum(array_column($c, 0)) / count($c);
+    $id = q_ins('INSERT INTO areas_risco (nome,slug,tipo,nivel,geojson,descricao,ativo,ilustrativo,bairro_id) VALUES (?,?,?,?,?,?,1,1,?)', ['Teste sobreposta', 'teste-sobreposta-' . token(3), $a['tipo'], 'muito_alto', $a['geojson'], '', $a['bairro_id']]);
+    areas_risco(true);
+    try { igual('muito_alto', detectar_area($lat, $lng)['nivel'], 'área de maior risco'); }
+    finally { q('DELETE FROM areas_risco WHERE id=?', [$id]); areas_risco(true); }
+});
+teste('cripto: cifra, decifra e não repete o texto cifrado', function () {
+    $a = cifrar('Maria da Silva'); $b = cifrar('Maria da Silva');
+    afirmar(str_starts_with($a, 'v1:') && $a !== $b, 'cifra com nonce');
+    igual('Maria da Silva', decifrar($a));
+    igual('texto antigo', decifrar('texto antigo'), 'valor sem prefixo passa direto');
+    igual(null, cifrar(null));
+});
+teste('cripto: hash de e-mail é estável e ignora maiúsculas', function () {
+    igual(email_hash('Ana@Exemplo.com '), email_hash('ana@exemplo.com'));
+    afirmar(strlen(email_hash('x@y.z')) === 64);
+});
+teste('protocolo: código de consulta é curto e fixo para o mesmo token', function () {
+    $c = protocolo_codigo('abc123'); igual($c, protocolo_codigo('abc123')); afirmar(strlen($c) >= 6 && $c !== protocolo_codigo('abc124'));
+});
+teste('links sem login têm validade no futuro', function () {
+    afirmar(strtotime(link_expira('abrigo')) > time() + 86400 && strtotime(link_expira('secretaria')) > time() + 86400);
+});
+teste('limite de uso bloqueia depois do máximo', function () {
+    $k = 'teste:' . token(4);
+    for ($i = 0; $i < 3; $i++) afirmar(limite_uso($k, 3, 60), "tentativa $i");
+    afirmar(!limite_uso($k, 3, 60), 'a quarta deveria ser bloqueada');
+});
+teste('configuração editável só aceita a lista fechada', function () {
+    lanca(fn() => config_salvar('db', ['host' => 'x'], 1), 'não editável');
+    lanca(fn() => config_salvar('chave_app', 'x', 1), 'não editável');
+});
+teste('moderação: relato oculto não aparece', function () {
+    igual('Relato oculto pela moderação.', aviso_relato(['descricao' => 'segredo', 'descricao_oculta' => 1]));
+    igual('visível', aviso_relato(['descricao' => 'visível', 'descricao_oculta' => 0]));
+});
+teste('FIDE: números negativos e data inválida são limpos', function () {
+    fide_salvar('Evento de teste', ['mortos' => '-3', 'feridos' => '2', 'data_ocorrencia' => '31/12/2026', 'cobrade' => '1.2.1.0.0', 'descricao' => str_repeat('a', 5000)], ['id' => 1]);
+    $d = fide_dados('Evento de teste');
+    igual(0, $d['mortos']); igual(2, $d['feridos']); igual('', $d['data_ocorrencia']); igual(3000, mb_strlen($d['descricao']));
+    q('DELETE FROM eventos_fide WHERE evento=?', ['Evento de teste']);
+});
+
+// ---------------------------------------------------------------------------
+// Laudo selado
+// ---------------------------------------------------------------------------
+teste('laudo: selo, conferência, adulteração e corrente', function () {
+    $av = (int) q_val('SELECT id FROM avisos WHERE caso_pai_id IS NULL ORDER BY id LIMIT 1');
+    $vid = q_ins('INSERT INTO vistorias (aviso_id,agente_id,checklist,laudo,decisao,assinatura_nome,assinatura_matricula,criado_em) VALUES (?,?,?,?,?,?,?,?)', [$av, 1, '{"Trinca":true}', 'Laudo de teste com texto suficiente.', 'monitorar', 'Agente Teste', '123', agora()]);
+    $v = laudo_selar($vid);
+    afirmar((bool) preg_match('/^LV-\d{4}-\d{5}$/', (string) $v['numero']), 'número: ' . $v['numero']);
+    afirmar((bool) preg_match('/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/', (string) $v['codigo']), 'código');
+    igual(hash('sha256', $v['conteudo']), $v['hash']);
+    afirmar(laudo_conferir($v)['ok'], 'deveria conferir');
+    igual($v['hash'], laudo_selar($vid)['hash'], 'selar de novo não muda');
+    // segunda vistoria encadeia na primeira
+    $vid2 = q_ins('INSERT INTO vistorias (aviso_id,agente_id,checklist,laudo,decisao,assinatura_nome,criado_em,versao,substitui_id,motivo_retificacao) VALUES (?,?,?,?,?,?,?,?,?,?)', [$av, 1, '{}', 'Segunda versão do laudo.', 'interditado', 'Agente Teste', agora(), 2, $vid, 'Nova visita']);
+    $v2 = laudo_selar($vid2);
+    igual($v['numero'] . '-v2', $v2['numero']);
+    igual($v['hash'], json_decode($v2['conteudo'], true)['anterior'], 'corrente');
+    afirmar(laudos_conferir_corrente()['problemas'] === [], 'corrente íntegra');
+    // adulteração
+    q('UPDATE vistorias SET conteudo=REPLACE(conteudo,"monitorar","sem_risco") WHERE id=?', [$vid]);
+    afirmar(!laudo_conferir(q_row('SELECT * FROM vistorias WHERE id=?', [$vid]))['ok'], 'adulteração deveria ser detectada');
+    afirmar(count(laudos_conferir_corrente()['problemas']) > 0, 'corrente deveria acusar');
+    q('DELETE FROM vistorias WHERE id IN (?,?)', [$vid, $vid2]);
+});
+teste('laudo: código de verificação aceita minúsculas e sem traço', function () {
+    igual('ABCD-EFGH-JKLM', laudo_codigo_normalizar('abcdefghjklm'));
+    igual('', laudo_codigo_normalizar('curto'));
+});
+
+// ---------------------------------------------------------------------------
+// Crise estática e backup
+// ---------------------------------------------------------------------------
+teste('crise estática: gera, não regrava sem mudança, reflete o texto', function () {
+    $arq = crise_estatica_caminho(); @unlink($arq);
+    afirmar(crise_estatica_gerar(), 'primeira geração');
+    afirmar(!crise_estatica_gerar(), 'sem mudança não regrava');
+    q('UPDATE crise SET ativo=1, titulo=?, texto=? WHERE id=1', ['Teste <b>crise</b>', 'Saia já']);
+    afirmar(crise_estatica_gerar(), 'mudou');
+    $h = (string) file_get_contents($arq);
+    afirmar(str_contains($h, 'Teste &lt;b&gt;crise&lt;/b&gt;') && !str_contains($h, '<b>crise'), 'texto escapado');
+    afirmar(!preg_match('/<script/i', $h), 'sem script');
+    q('UPDATE crise SET ativo=0 WHERE id=1');
+});
+teste('backup: cifra, confere, restaura banco e fotos', function () {
+    $GLOBALS['CFG']['backup']['chave'] = base64_encode(random_bytes(32));
+    $foto = pasta_fotos() . '/teste-backup.jpg'; file_put_contents($foto, random_bytes(2048)); $hf = hash_file('sha256', $foto);
+    $n = (int) q_val('SELECT COUNT(*) FROM avisos');
+    $m = backup_criar(true);
+    afirmar($m['cifrado'] && isset($m['arquivos']['banco.sql.gz.enc'], $m['arquivos']['fotos.tar.gz.enc']), 'arquivos cifrados');
+    afirmar(backup_conferir($m['pasta']) === [], 'manifesto confere');
+    q('DELETE FROM avisos WHERE id > 3'); unlink($foto);
+    $r = backup_restaurar($m['pasta'], true, fn() => null);
+    igual($n, (int) q_val('SELECT COUNT(*) FROM avisos'), 'avisos de volta');
+    igual($hf, hash_file('sha256', $foto), 'foto de volta');
+    afirmar($r['laudos']['problemas'] === []);
+    // chave errada não abre
+    $GLOBALS['CFG']['backup']['chave'] = base64_encode(random_bytes(32));
+    lanca(fn() => backup_restaurar($m['pasta'], false, fn() => null), 'decifrar');
+    // arquivo alterado é recusado
+    file_put_contents($m['pasta'] . '/banco.sql.gz.enc', 'x', FILE_APPEND);
+    lanca(fn() => backup_restaurar($m['pasta'], false, fn() => null), 'não confere');
+    $GLOBALS['CFG']['backup']['chave'] = '';
+    unlink($foto);
+});
+
+// ---------------------------------------------------------------------------
+// Permissões (pelo servidor)
+// ---------------------------------------------------------------------------
+teste('permissões: anônimo não usa API do painel', function () {
+    foreach (['pn_fila', 'co_crise_toggle', 'ag_caminho'] as $a) afirmar(in_array(api(null, $a)['status'], [401, 403], true), "$a aberto para anônimo");
+});
+teste('permissões: agente não entra no painel nem em ações de coordenador', function () {
+    igual(403, api('agente1@exemplo.com', 'pn_fila')['status'], 'agente na fila');
+    igual(403, api('agente1@exemplo.com', 'co_crise_toggle', ['ativo' => 0])['status'], 'agente liga crise');
+});
+teste('permissões: operador não faz ação de coordenador', function () {
+    igual(200, api('operador1@exemplo.com', 'pn_fila')['status'], 'operador na fila');
+    igual(403, api('operador1@exemplo.com', 'co_crise_toggle', ['ativo' => 0])['status'], 'operador liga crise');
+    afirmar(in_array(http('GET', 'painel/usuarios.php', ['jar' => sessao_de('operador1@exemplo.com')['jar']])['status'], [302, 403], true), 'operador em usuários');
+    afirmar(in_array(http('GET', 'painel/cadastros.php', ['jar' => sessao_de('operador1@exemplo.com')['jar']])['status'], [302, 403], true), 'operador em cadastros');
+});
+teste('permissões: coordenador faz ação de coordenador', function () {
+    igual(200, api('coordenador@exemplo.com', 'co_crise_toggle', ['ativo' => 0])['status']);
+});
+
+// ---------------------------------------------------------------------------
+// Segurança
+// ---------------------------------------------------------------------------
+teste('segurança: POST sem token CSRF é recusado', function () {
+    $s = sessao_de('coordenador@exemplo.com');
+    afirmar(in_array(http('POST', 'api/?a=co_crise_toggle', ['jar' => $s['jar'], 'json' => ['ativo' => 1]])['status'], [403, 419], true), 'sem token');
+    afirmar(in_array(http('POST', 'api/?a=co_crise_toggle', ['jar' => $s['jar'], 'json' => ['ativo' => 1], 'cabecalhos' => ['X-CSRF: errado']])['status'], [403, 419], true), 'token errado');
+    igual('0', (string) q_val('SELECT ativo FROM crise WHERE id=1'), 'crise não pode ter ligado');
+});
+teste('segurança: cabeçalhos (CSP com nonce, frame, nosniff)', function () {
+    $r = http('GET', '');
+    afirmar(str_contains($r['cab']['content-security-policy'] ?? '', "script-src 'self' 'nonce-"), 'CSP');
+    afirmar(!str_contains($r['cab']['content-security-policy'] ?? '', "'unsafe-eval'"), 'sem unsafe-eval');
+    igual('nosniff', $r['cab']['x-content-type-options'] ?? null);
+    igual('SAMEORIGIN', $r['cab']['x-frame-options'] ?? null);
+    afirmar(!isset($r['cab']['x-powered-by']), 'X-Powered-By escondido');
+    afirmar(!preg_match('/<script(?![^>]*nonce=)(?![^>]*src=)[^>]*>/i', $r['corpo']), 'script inline sem nonce');
+    afirmar(!preg_match('/\son(click|change|load|submit)=/i', $r['corpo']), 'handler inline');
+});
+teste('segurança: XSS no relato sai escapado no painel', function () {
+    $a = criar_aviso(['categoria_id' => (int) q_val('SELECT id FROM categorias WHERE ativo=1 ORDER BY id LIMIT 1'), 'lat' => (float) cfg('mapa.lat'), 'lng' => (float) cfg('mapa.lng'), 'descricao' => '<script>alert(1)</script><img src=x onerror=alert(2)>', 'origem' => 'telefone']);
+    $r = http('GET', 'painel/caso.php?id=' . $a['id'], ['jar' => sessao_de('coordenador@exemplo.com')['jar']]);
+    igual(200, $r['status']);
+    afirmar(str_contains($r['corpo'], '&lt;script&gt;alert(1)&lt;/script&gt;') && !str_contains($r['corpo'], '<img src=x'), 'deveria escapar');
+});
+teste('segurança: busca com aspas não quebra a consulta', function () {
+    $r = api('operador1@exemplo.com', 'pn_fila', null, '&todos=1&q=' . rawurlencode("' OR 1=1 -- "));
+    igual(200, $r['status']); afirmar(is_array($r['json']['itens'] ?? null), 'JSON da fila');
+    igual(0, count($r['json']['itens']), 'injeção não deveria trazer tudo');
+});
+teste('segurança: foto com assinatura errada ou vencida não abre', function () {
+    $n = bin2hex(random_bytes(12)) . '.jpg';
+    file_put_contents(pasta_fotos() . '/' . $n, 'jpg');
+    $exp = time() + 3600;
+    igual(200, http('GET', 'foto.php?f=' . $n . '&e=' . $exp . '&s=' . foto_assinatura($n, $exp))['status'], 'assinatura certa abre');
+    afirmar(in_array(http('GET', 'foto.php?f=' . $n . '&e=' . $exp . '&s=' . str_repeat('0', 32))['status'], [403, 404], true), 'assinatura errada');
+    $exp = time() - 10;
+    afirmar(in_array(http('GET', 'foto.php?f=' . $n . '&e=' . $exp . '&s=' . foto_assinatura($n, $exp))['status'], [403, 404, 410], true), 'vencida');
+    unlink(pasta_fotos() . '/' . $n);
+    afirmar(in_array(http('GET', 'foto.php?f=' . rawurlencode('../../app/config.php') . '&e=' . (time() + 99) . '&s=' . foto_assinatura('../../app/config.php', time() + 99))['status'], [400, 403, 404], true), 'travessia de pasta');
+});
+teste('segurança: webhook do Brevo exige token', function () {
+    igual(404, http('POST', 'webhooks/brevo.php?t=errado', ['json' => ['event' => 'delivered']])['status']);
+    igual(404, http('POST', 'webhooks/brevo.php', ['json' => ['event' => 'delivered']])['status']);
+});
+teste('segurança: links sem login vencidos não abrem', function () {
+    $p = q_row('SELECT id, token FROM pontos_apoio LIMIT 1');
+    q('UPDATE pontos_apoio SET token_expira_em=? WHERE id=?', [date('Y-m-d H:i:s', time() - 60), $p['id']]);
+    try { igual(404, http('GET', 'api/?a=pub_abrigo&t=' . $p['token'])['status']); }
+    finally { q('UPDATE pontos_apoio SET token_expira_em=? WHERE id=?', [link_expira('abrigo'), $p['id']]); }
+});
+teste('segurança: login errado não entra e limita tentativas', function () {
+    $jar = tempnam(sys_get_temp_dir(), 'ca-jar-');
+    $st = [];
+    for ($i = 0; $i < 7; $i++) {
+        $g = http('GET', 'painel/login.php', ['jar' => $jar]); preg_match('/name="_csrf" value="([^"]+)"/', $g['corpo'], $m);
+        $r = http('POST', 'painel/login.php', ['jar' => $jar, 'form' => ['_csrf' => $m[1], 'email' => 'operador2@exemplo.com', 'senha' => 'errada' . $i]]);
+        $st[] = $r['status'];
+        afirmar(!str_contains($r['cab']['location'] ?? '', 'painel/') || str_contains($r['cab']['location'] ?? '', 'login'), 'entrou com senha errada');
+    }
+    $g = http('GET', 'painel/login.php', ['jar' => $jar]); preg_match('/name="_csrf" value="([^"]+)"/', $g['corpo'], $m);
+    $r = http('POST', 'painel/login.php', ['jar' => $jar, 'form' => ['_csrf' => $m[1], 'email' => 'operador2@exemplo.com', 'senha' => 'demo123']]);
+    afirmar($r['status'] !== 302 || str_contains($r['cab']['location'] ?? '', 'login'), 'depois de muitas tentativas, nem a senha certa deveria entrar na hora');
+});
+teste('segurança: arquivos internos não são servidos', function () {
+    foreach (['../app/config.php', 'app/config.php', '../storage/avisos/', '.git/HEAD', 'crise.html.tmp'] as $c) afirmar(http('GET', $c)['status'] !== 200 || !str_contains(http('GET', $c)['corpo'], '<?php'), $c);
+});
+teste('saúde: sem token não mostra detalhes; com token mostra', function () {
+    $r = http('GET', 'saude.php');
+    afirmar(in_array($r['status'], [200, 503], true) && isset($r['json']['status']) && !isset($r['json']['checagens']), 'resumo');
+    $r = http('GET', 'saude.php?t=' . cfg('saude_token'));
+    afirmar(isset($r['json']['checagens']['banco']), 'detalhe com token');
+    igual('ok', $r['json']['checagens']['banco']['status']);
+});
+teste('verificação pública não expõe dados do morador', function () {
+    $v = q_row('SELECT * FROM vistorias WHERE hash IS NOT NULL LIMIT 1') ?: laudo_selar((int) q_val('SELECT id FROM vistorias ORDER BY id LIMIT 1'));
+    $a = q_row('SELECT * FROM avisos WHERE id=?', [$v['aviso_id']]);
+    $r = http('GET', 'verificar/?c=' . $v['codigo']);
+    afirmar(str_contains($r['corpo'], (string) $v['numero']), 'mostra o número');
+    if ($a['descricao']) afirmar(!str_contains($r['corpo'], e(mb_substr($a['descricao'], 0, 30))), 'não mostra o relato');
+});
+
+teste('produção: demonstração some e a saúde acusa e-mail simulado', function () {
+    $porta = PORTA + 1;
+    $p = proc_open(sprintf('TESTE_PRODUCAO=1 CASIMIRO_CONFIG=%s exec php -S 127.0.0.1:%d -t %s >/dev/null 2>&1', escapeshellarg(__DIR__ . '/config.teste.php'), $porta, escapeshellarg(APP_ROOT . '/public')), [], $pp);
+    for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $porta)) break; usleep(100000); }
+    try {
+        igual(404, http('GET', 'demo/caixa.php', ['porta' => $porta])['status'], 'caixa de demonstração');
+        afirmar(http('GET', 'painel/simulador.php', ['porta' => $porta])['status'] !== 200, 'simulador');
+        $l = http('GET', 'painel/login.php', ['porta' => $porta]);
+        afirmar(!str_contains($l['corpo'], 'demo123') && !str_contains($l['corpo'], 'Entrar como'), 'logins de demonstração');
+        $s = http('GET', 'saude.php', ['porta' => $porta]);
+        igual(503, $s['status'], 'saúde em produção com e-mail simulado');
+    } finally { proc_terminate($p); proc_close($p); }
+});
+
+// ---------------------------------------------------------------------------
+// Execução
+// ---------------------------------------------------------------------------
+echo "Preparando o banco de teste (" . cfg('db.nome') . ")...\n";
+migrar();
+importar_sql(APP_ROOT . '/sql/seed-demo.sql');
+demo_garantir_datas();
+cifrar_pendentes();
+rotinas_executar(true);
+
+$log = sys_get_temp_dir() . '/casimiro-teste-servidor.log';
+$cmd = sprintf('CASIMIRO_CONFIG=%s exec php -S 127.0.0.1:%d -t %s > %s 2>&1', escapeshellarg(__DIR__ . '/config.teste.php'), PORTA, escapeshellarg(APP_ROOT . '/public'), escapeshellarg($log));
+$srv = proc_open($cmd, [], $pipes);
+for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', PORTA)) break; usleep(100000); }
+
+$filtro = $argv[1] ?? '';
+foreach ($TESTES as $nome => $f) {
+    if ($filtro !== '' && !str_contains($nome, $filtro)) continue;
+    try { $f(); $OK++; echo "  ok   $nome\n"; }
+    catch (Throwable $e) { $FALHAS[] = $nome; echo "  FALHA $nome\n        " . $e->getMessage() . "\n"; }
+}
+proc_terminate($srv); proc_close($srv);
+echo "\n$OK passaram, " . count($FALHAS) . " falharam.\n";
+if ($FALHAS) { echo "Log do servidor: $log\n"; exit(1); }

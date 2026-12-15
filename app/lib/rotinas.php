@@ -34,6 +34,7 @@ function rotinas_lista(): array
         'crise_estatica' => [0, fn() => crise_estatica_gerar() ? 'página de crise atualizada' : 'sem mudança'],
         'limpeza' => [3600, 'rotina_limpeza'],
         'retencao' => [86400, 'rotina_retencao'],
+        'backup' => [86400, 'rotina_backup'],
     ];
 }
 

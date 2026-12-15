@@ -1,0 +1,84 @@
+# Testes automáticos a cada push e pull request.
+# Roda o lint do PHP, os testes de regras/permissões/segurança (tests/run.php) em
+# MySQL 5.7, MariaDB 10.3 e MariaDB 10.11 (versões que o sistema promete suportar)
+# e os testes de ponta a ponta no navegador (tests/e2e/run.js).
+name: Testes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }} + ${{ matrix.banco }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - php: '8.1'
+            banco: 'mysql:5.7'
+          - php: '8.3'
+            banco: 'mariadb:10.3'
+          - php: '8.3'
+            banco: 'mariadb:10.11'
+    services:
+      banco:
+        image: ${{ matrix.banco }}
+        env:
+          MYSQL_ROOT_PASSWORD: raiz
+          MARIADB_ROOT_PASSWORD: raiz
+          MYSQL_DATABASE: ca_teste
+          MARIADB_DATABASE: ca_teste
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -praiz"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_SENHA: raiz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pdo_mysql, sodium, mbstring, curl, zip, dom, zlib
+          coverage: none
+      - name: Lint do PHP
+        run: find app public tools tests -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+      - name: Testes de regras, permissões e segurança
+        run: php tests/run.php
+
+  e2e:
+    name: Ponta a ponta (navegador)
+    runs-on: ubuntu-latest
+    services:
+      banco:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: raiz
+          MARIADB_DATABASE: ca_teste
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -praiz"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_SENHA: raiz
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, sodium, mbstring, curl, zip, dom, zlib
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Testes de ponta a ponta
+        run: node tests/e2e/run.js

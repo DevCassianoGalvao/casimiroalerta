@@ -1,0 +1,5 @@
+{"type":"FeatureCollection","features":[
+{"type":"Feature","properties":{"NM_BAIRRO":"CENTRO","CD":"1"},"geometry":{"type":"Polygon","coordinates":[[[-42.215,-22.47],[-42.19,-22.47],[-42.19,-22.495],[-42.215,-22.495],[-42.215,-22.47]]]}},
+{"type":"Feature","properties":{"NM_BAIRRO":"Vila Teste Nova","CD":"99"},"geometry":{"type":"MultiPolygon","coordinates":[[[[-42.10,-22.50],[-42.09,-22.50],[-42.09,-22.51],[-42.10,-22.51]]]]}},
+{"type":"Feature","properties":{"NM_BAIRRO":"Ponto"},"geometry":{"type":"Point","coordinates":[-42.1,-22.5]}}
+]}

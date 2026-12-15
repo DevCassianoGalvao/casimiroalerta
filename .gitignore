@@ -7,3 +7,4 @@ public/crise.html
 public/crise.html.*.tmp
 storage/*
 !storage/.htaccess
+node_modules/
