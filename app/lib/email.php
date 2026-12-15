@@ -50,8 +50,8 @@ function render_email_alerta(array $alerta, array $nomesBairros, ?array $ponto, 
     $corpo = nl2br(e($alerta['corpo']));
     $mapa = url_abs('');
     $btn = fn(string $href, string $txt, string $cor, string $tcor) => '<a href="' . e($href) . '" style="display:block;background:' . $cor . ';color:' . $tcor . ';text-decoration:none;font-weight:bold;padding:12px;border-radius:8px;text-align:center;margin:0 0 8px">' . e($txt) . '</a>';
-    $seguro = $tokenEnvio ? url_abs('demo/resposta.php?t=' . $tokenEnvio . '&r=seguro') : '#';
-    $ajuda = $tokenEnvio ? url_abs('demo/resposta.php?t=' . $tokenEnvio . '&r=ajuda') : '#';
+    $seguro = $tokenEnvio ? url_abs('alertas/resposta.php?t=' . $tokenEnvio . '&r=seguro') : '#';
+    $ajuda = $tokenEnvio ? url_abs('alertas/resposta.php?t=' . $tokenEnvio . '&r=ajuda') : '#';
     $sair = $tokenEnvio ? url_abs('alertas/sair.php?e=' . $tokenEnvio) : '#';
     $h = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EEF2F7;font-family:Arial,Helvetica,sans-serif;color:#222">';
     $h .= '<div style="max-width:560px;margin:0 auto;background:#fff"><div style="background:#0B2A4A;color:#fff;padding:14px 18px;font-size:14px"><strong>' . e(cfg('nome')) . '</strong> · ' . e(cfg('orgao')) . '</div>';
@@ -66,7 +66,7 @@ function render_email_alerta(array $alerta, array $nomesBairros, ?array $ponto, 
 
 function render_email_confirmacao(array $insc, array $nomesBairros): string
 {
-    $link = url_abs('demo/confirmar.php?t=' . $insc['token']);
+    $link = url_abs('alertas/confirmar.php?t=' . $insc['token']);
     return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EEF2F7;font-family:Arial,Helvetica,sans-serif;color:#222"><div style="max-width:560px;margin:0 auto;background:#fff"><div style="background:#0B2A4A;color:#fff;padding:14px 18px"><strong>' . e(cfg('nome')) . '</strong> · ' . e(cfg('orgao')) . '</div>'
         . '<div style="padding:18px"><h1 style="font-size:20px;color:#0B2A4A;margin:0 0 12px">Confirme o seu cadastro</h1><p>Recebemos o pedido para enviar alertas da Defesa Civil para <strong>' . e($insc['email']) . '</strong>, para: <strong>' . e(lista_bairros_txt($nomesBairros)) . '</strong>.</p>'
         . '<p><a href="' . e($link) . '" style="display:block;background:#F28C28;color:#0B2A4A;text-decoration:none;font-weight:bold;padding:14px;border-radius:8px;text-align:center">Confirmar cadastro</a></p>'

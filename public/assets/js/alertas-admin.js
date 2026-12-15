@@ -76,7 +76,7 @@
   }
   CA.$('#b-teste').onclick = async () => {
     if (!valida()) return;
-    try { const r = await CA.api('pn_alerta_enviar', { corpo: Object.assign(dados(), { teste: true }) }); CA.toast('Teste enviado só para você.'); window.open(r.caixa, '_blank'); } catch (e) { CA.$('#erro').textContent = e.message; }
+    try { const r = await CA.api('pn_alerta_enviar', { corpo: Object.assign(dados(), { teste: true }) }); CA.toast('Teste enviado só para você.'); if (r.caixa) window.open(r.caixa, '_blank'); } catch (e) { CA.$('#erro').textContent = e.message; }
   };
   f.addEventListener('submit', async (ev) => {
     ev.preventDefault(); if (!valida()) return;

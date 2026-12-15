@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
+exigir_demo();
 exigir_login(['coordenador']);
 cabecalho(['titulo' => 'Simulador de eventos', 'area' => 'painel', 'nav' => 'painel/simulador.php', 'js' => ['sim.js']]);
 ?>

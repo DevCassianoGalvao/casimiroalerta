@@ -1,19 +1,15 @@
+-- Migração 001 · esquema base (o mesmo do protótipo). Não destrutiva: só cria o que não existe.
 -- Casimiro Alerta · esquema do banco (MySQL 5.7+ / MariaDB 10.3+)
 -- Sem funções espaciais: polígonos ficam em GeoJSON (texto) e o cálculo é feito em PHP.
 SET NAMES utf8mb4;
-SET FOREIGN_KEY_CHECKS = 0;
 
-DROP TABLE IF EXISTS meta, usuarios, bairros, areas_risco, categorias, avisos, aviso_fotos, aviso_historico,
-  vistorias, inscritos, inscrito_bairros, modelos_alerta, alertas, alerta_bairros, alerta_envios, crise,
-  pontos_apoio, interdicoes, pedidos_ajuda, familias, danos, vulneraveis, log_acesso, simulacoes,
-  chuva_estacoes, sugestoes, limite_uso;
 
-CREATE TABLE meta (
+CREATE TABLE IF NOT EXISTS meta (
   chave VARCHAR(60) NOT NULL PRIMARY KEY,
   valor TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE usuarios (
+CREATE TABLE IF NOT EXISTS usuarios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(120) NOT NULL,
   email VARCHAR(160) NOT NULL UNIQUE,
@@ -24,7 +20,7 @@ CREATE TABLE usuarios (
   ultimo_acesso DATETIME DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE bairros (
+CREATE TABLE IF NOT EXISTS bairros (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   slug VARCHAR(100) NOT NULL UNIQUE,
@@ -34,7 +30,7 @@ CREATE TABLE bairros (
   ilustrativo TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE areas_risco (
+CREATE TABLE IF NOT EXISTS areas_risco (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(140) NOT NULL,
   slug VARCHAR(100) NOT NULL UNIQUE,
@@ -46,7 +42,7 @@ CREATE TABLE areas_risco (
   ilustrativo TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE categorias (
+CREATE TABLE IF NOT EXISTS categorias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   slug VARCHAR(50) NOT NULL UNIQUE,
   nome VARCHAR(100) NOT NULL,
@@ -57,7 +53,7 @@ CREATE TABLE categorias (
   ordem INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE avisos (
+CREATE TABLE IF NOT EXISTS avisos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   protocolo VARCHAR(24) NOT NULL UNIQUE,
   token VARCHAR(40) NOT NULL UNIQUE,
@@ -94,7 +90,7 @@ CREATE TABLE avisos (
   KEY k_sim (simulacao_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE aviso_fotos (
+CREATE TABLE IF NOT EXISTS aviso_fotos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   aviso_id INT UNSIGNED NOT NULL,
   arquivo VARCHAR(120) NOT NULL,          -- "ilus:slug" (ilustração) ou nome do arquivo em uploads
@@ -104,7 +100,7 @@ CREATE TABLE aviso_fotos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Só acréscimo: nunca é editado nem apagado (exceto ao limpar uma simulação).
-CREATE TABLE aviso_historico (
+CREATE TABLE IF NOT EXISTS aviso_historico (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   aviso_id INT UNSIGNED NOT NULL,
   usuario_id INT UNSIGNED DEFAULT NULL,
@@ -116,7 +112,7 @@ CREATE TABLE aviso_historico (
   KEY k_aviso (aviso_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE vistorias (
+CREATE TABLE IF NOT EXISTS vistorias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   aviso_id INT UNSIGNED NOT NULL,
   agente_id INT UNSIGNED NOT NULL,
@@ -129,7 +125,7 @@ CREATE TABLE vistorias (
   KEY k_aviso (aviso_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE inscritos (
+CREATE TABLE IF NOT EXISTS inscritos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   email VARCHAR(160) NOT NULL UNIQUE,
   token VARCHAR(40) NOT NULL UNIQUE,
@@ -137,14 +133,14 @@ CREATE TABLE inscritos (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE inscrito_bairros (
+CREATE TABLE IF NOT EXISTS inscrito_bairros (
   inscrito_id INT UNSIGNED NOT NULL,
   bairro_id INT UNSIGNED NOT NULL,
   PRIMARY KEY (inscrito_id, bairro_id),
   KEY k_bairro (bairro_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE modelos_alerta (
+CREATE TABLE IF NOT EXISTS modelos_alerta (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   titulo VARCHAR(120) NOT NULL,
   tipo VARCHAR(30) NOT NULL,
@@ -153,7 +149,7 @@ CREATE TABLE modelos_alerta (
   corpo TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE alertas (
+CREATE TABLE IF NOT EXISTS alertas (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   titulo VARCHAR(160) NOT NULL,
   nivel VARCHAR(12) NOT NULL,
@@ -174,13 +170,13 @@ CREATE TABLE alertas (
   KEY k_criado (criado_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE alerta_bairros (
+CREATE TABLE IF NOT EXISTS alerta_bairros (
   alerta_id INT UNSIGNED NOT NULL,
   bairro_id INT UNSIGNED NOT NULL,
   PRIMARY KEY (alerta_id, bairro_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE alerta_envios (
+CREATE TABLE IF NOT EXISTS alerta_envios (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   alerta_id INT UNSIGNED NOT NULL,
   inscrito_id INT UNSIGNED NOT NULL,
@@ -194,7 +190,7 @@ CREATE TABLE alerta_envios (
   UNIQUE KEY u_token (token)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE crise (
+CREATE TABLE IF NOT EXISTS crise (
   id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
   ativo TINYINT(1) NOT NULL DEFAULT 0,
   nivel VARCHAR(12) NOT NULL DEFAULT 'laranja',
@@ -207,7 +203,7 @@ CREATE TABLE crise (
   ativado_em DATETIME DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE pontos_apoio (
+CREATE TABLE IF NOT EXISTS pontos_apoio (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(140) NOT NULL,
   tipo VARCHAR(12) NOT NULL DEFAULT 'abrigo',      -- abrigo | apoio | doacao
@@ -224,7 +220,7 @@ CREATE TABLE pontos_apoio (
   atualizado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE interdicoes (
+CREATE TABLE IF NOT EXISTS interdicoes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   tipo VARCHAR(12) NOT NULL,              -- interdicao | rota
   nome VARCHAR(140) NOT NULL,
@@ -236,7 +232,7 @@ CREATE TABLE interdicoes (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- "Estou seguro" / "Preciso de ajuda" (entra na fila como aviso de prioridade alta).
-CREATE TABLE pedidos_ajuda (
+CREATE TABLE IF NOT EXISTS pedidos_ajuda (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   tipo VARCHAR(10) NOT NULL,              -- seguro | ajuda
   inscrito_id INT UNSIGNED DEFAULT NULL,
@@ -246,7 +242,7 @@ CREATE TABLE pedidos_ajuda (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE familias (
+CREATE TABLE IF NOT EXISTS familias (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   responsavel VARCHAR(120) NOT NULL,
   endereco VARCHAR(200) DEFAULT NULL,
@@ -259,7 +255,7 @@ CREATE TABLE familias (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE danos (
+CREATE TABLE IF NOT EXISTS danos (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   tipo VARCHAR(20) NOT NULL,              -- residencia | via | ponte | equipamento
   descricao VARCHAR(300) DEFAULT NULL,
@@ -271,7 +267,7 @@ CREATE TABLE danos (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE vulneraveis (
+CREATE TABLE IF NOT EXISTS vulneraveis (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(120) NOT NULL,
   endereco VARCHAR(200) DEFAULT NULL,
@@ -286,7 +282,7 @@ CREATE TABLE vulneraveis (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE log_acesso (
+CREATE TABLE IF NOT EXISTS log_acesso (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT UNSIGNED NOT NULL,
   usuario_nome VARCHAR(120) NOT NULL,
@@ -297,7 +293,7 @@ CREATE TABLE log_acesso (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE simulacoes (
+CREATE TABLE IF NOT EXISTS simulacoes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   cenario VARCHAR(30) NOT NULL,
   passo INT NOT NULL DEFAULT 0,
@@ -306,7 +302,7 @@ CREATE TABLE simulacoes (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE chuva_estacoes (
+CREATE TABLE IF NOT EXISTS chuva_estacoes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   bairro_id INT UNSIGNED DEFAULT NULL,
@@ -319,7 +315,7 @@ CREATE TABLE chuva_estacoes (
   atualizado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE sugestoes (
+CREATE TABLE IF NOT EXISTS sugestoes (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   tipo VARCHAR(10) NOT NULL,              -- alerta | crise
   chave VARCHAR(80) NOT NULL UNIQUE,
@@ -331,11 +327,9 @@ CREATE TABLE sugestoes (
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE limite_uso (
+CREATE TABLE IF NOT EXISTS limite_uso (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   chave VARCHAR(80) NOT NULL,
   criado_em DATETIME NOT NULL,
   KEY k_chave (chave, criado_em)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-SET FOREIGN_KEY_CHECKS = 1;

@@ -18,8 +18,8 @@
       try {
         const r = await CA.api('pub_inscrever', { corpo });
         try { localStorage.setItem('ca_cadastro_visto', '1'); } catch (e) { /* ok */ }
-        m.el.querySelector('.modal').innerHTML = '<button class="fechar" type="button" aria-label="Fechar" onclick="this.closest(\'.fundo-modal\').remove()">✕</button><h2>Quase lá!</h2><p>Enviamos um e-mail para <strong>' + CA.esc(corpo.email) + '</strong> pedindo a confirmação do cadastro.</p>' +
-          '<p class="caixa-info peq"><strong>Demonstração:</strong> nenhum e-mail real foi enviado. Abra a caixa de entrada de demonstração para confirmar.</p><a class="btn btn-laranja btn-bloco" target="_blank" href="' + r.caixa + '">Abrir caixa de entrada de demonstração</a>';
+        m.el.querySelector('.modal').innerHTML = '<button class="fechar" type="button" aria-label="Fechar" data-fechar-modal>✕</button><h2>Quase lá!</h2><p>Enviamos um e-mail para <strong>' + CA.esc(corpo.email) + '</strong> pedindo a confirmação do cadastro. Abra o link do e-mail para começar a receber os avisos.</p>' +
+          (r.caixa ? '<p class="caixa-info peq"><strong>Demonstração:</strong> nenhum e-mail real foi enviado. Abra a caixa de entrada de demonstração para confirmar.</p><a class="btn btn-laranja btn-bloco" target="_blank" href="' + CA.esc(r.caixa) + '">Abrir caixa de entrada de demonstração</a>' : '');
       } catch (e) { erro.textContent = e.message; }
     });
   }

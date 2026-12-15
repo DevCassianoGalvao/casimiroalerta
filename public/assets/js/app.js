@@ -173,3 +173,14 @@
   const atualiza = () => faixa.classList.toggle('oculto', navigator.onLine);
   window.addEventListener('online', atualiza); window.addEventListener('offline', atualiza); atualiza();
 })();
+
+/* Ações declarativas (sem JavaScript dentro do HTML, por causa da política de segurança CSP). */
+document.addEventListener('click', function (e) {
+  const imp = e.target.closest('[data-imprimir]');
+  if (imp) { e.preventDefault(); window.print(); return; }
+  const fm = e.target.closest('[data-fechar-modal]');
+  if (fm) { const f = fm.closest('.fundo-modal'); if (f) f.remove(); }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.matches('[data-auto-envio]') && e.target.form) e.target.form.submit();
+});

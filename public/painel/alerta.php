@@ -21,7 +21,7 @@ $orient = trim(explode("\n\n", $a['corpo'])[1] ?? explode("\n\n", $a['corpo'])[0
     <div class="progresso" aria-hidden="true"><i id="prog" style="width:0"></i></div>
     <p class="peq" id="prog-txt">Preparando…</p>
     <div class="indicadores" style="margin-top:10px"><div class="ind"><b id="n-total"><?= (int) $a['total'] ?></b><span>destinatários</span></div><div class="ind"><b id="n-ent"><?= (int) $a['entregues'] ?></b><span>entregues</span></div><div class="ind"><b id="n-ab"><?= (int) $a['abertos'] ?></b><span>abertos</span></div><div class="ind"><b id="n-er"><?= (int) $a['erros'] ?></b><span>com erro (reenvio automático na versão final)</span></div></div>
-    <?php if ($exemplo): ?><p><a class="btn btn-claro btn-peq" target="_blank" href="<?= e(url('demo/caixa.php?email=' . urlencode($exemplo['email']))) ?>"><?= icone('mail', 16) ?> Abrir o e-mail na caixa de entrada de demonstração (<?= e($exemplo['email']) ?>)</a></p><?php endif; ?>
+    <?php if ($exemplo && demo_ativo()): ?><p><a class="btn btn-claro btn-peq" target="_blank" href="<?= e(url('demo/caixa.php?email=' . urlencode($exemplo['email']))) ?>"><?= icone('mail', 16) ?> Abrir o e-mail na caixa de entrada de demonstração (<?= e($exemplo['email']) ?>)</a></p><?php endif; ?>
   </section>
   <div class="grade g3 espaco">
     <section class="card"><h2>Texto pronto para o IDAP</h2><textarea id="idap" rows="5" readonly aria-label="Texto para o IDAP"><?= e($a['texto_idap']) ?></textarea><div class="linha-btn espaco"><span class="peq"><?= mb_strlen((string) $a['texto_idap']) ?> de <?= (int) cfg('idap_limite_caracteres') ?> caracteres</span><button class="btn btn-peq btn-claro" data-copiar="#idap" type="button"><?= icone('copy', 16) ?> Copiar</button></div></section>

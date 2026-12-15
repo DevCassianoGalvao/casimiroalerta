@@ -1,9 +1,20 @@
 <?php
 /**
- * Configuração do Casimiro Alerta (protótipo).
+ * Configuração do Casimiro Alerta.
  * Copie para app/config.php e ajuste. Nome, cores, telefones e textos ficam aqui.
+ * app/config.php nunca vai para o Git.
  */
 return [
+    // ---------- Ambiente ----------
+    // 'desenvolvimento' | 'homologacao' | 'producao'.
+    // Em produção: simulador, caixa de demonstração, logins de demonstração e reset ficam desligados
+    // mesmo que 'demo' esteja true; HTTPS é forçado e o HSTS é enviado.
+    'ambiente' => 'desenvolvimento',
+    'debug' => false,                   // mostra erros na tela (nunca em produção)
+    'forcar_https' => false,            // redireciona HTTP para HTTPS (padrão: só em produção)
+    'hsts' => false,                    // Strict-Transport-Security (padrão: só em produção)
+    'confiar_proxy' => false,           // true só atrás de proxy/CDN confiável (lê X-Forwarded-Proto e o IP real)
+
     // ---------- Banco (MySQL 5.7+ ou MariaDB 10.3+) ----------
     'db' => [
         'host' => '127.0.0.1',
@@ -53,11 +64,11 @@ return [
     'mapa_tiles' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     'mostrar_areas_publico' => true,    // pergunta 7 da reunião: mostrar áreas de risco ao público?
 
-    // ---------- Demonstração ----------
+    // ---------- Demonstração (só fora de produção) ----------
     'demo' => true,
     'demo_logins' => true,              // botões "entrar como…" na tela de login
     'demo_senha' => 'demo123',
-    'sala_token' => 'tv-demo-2026',     // link da sala de situação sem login (TV). Troque ou deixe vazio.
+    'sala_token' => '',                 // link da sala de situação sem login (TV). Vazio = desligado. Use um valor longo e aleatório.
 
     // ---------- Sistema ----------
     'base_url' => '',                   // vazio = detectar. Ex.: https://alerta.exemplo.com.br

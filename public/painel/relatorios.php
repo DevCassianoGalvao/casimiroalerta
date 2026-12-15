@@ -8,7 +8,7 @@ cabecalho(['titulo' => 'Relatórios', 'area' => 'painel', 'nav' => 'painel/relat
   <div class="cab-pagina"><h1>Relatórios e indicadores</h1>
     <div class="linha-btn nao-imprimir"><label for="dias" class="so-leitor">Período</label><select id="dias" style="width:auto"><?php foreach ([30 => '30 dias', 90 => '90 dias', 180 => '6 meses', 365 => '12 meses'] as $k => $v): ?><option value="<?= $k ?>" <?= $k === $dias ? 'selected' : '' ?>><?= $v ?></option><?php endforeach; ?></select>
       <a class="btn btn-laranja btn-peq" href="<?= e(url('painel/boletim.php')) ?>" target="_blank"><?= icone('list', 16) ?> Boletim do dia</a>
-      <button class="btn btn-claro btn-peq" onclick="window.print()"><?= icone('print', 16) ?> Imprimir / PDF</button></div></div>
+      <button class="btn btn-claro btn-peq" data-imprimir><?= icone('print', 16) ?> Imprimir / PDF</button></div></div>
   <div class="indicadores" id="r-ind"></div>
   <div class="grade g2">
     <section class="card"><h2>Avisos por mês</h2><canvas id="c-mes" height="200" aria-label="Avisos por mês"></canvas></section>

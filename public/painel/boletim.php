@@ -11,7 +11,7 @@ $enc = (int) q_val('SELECT COUNT(*) FROM avisos WHERE encerrado_em>=?', [$h]);
 $cr = crise_estado();
 cabecalho(['titulo' => 'Boletim do dia', 'area' => 'painel', 'nav' => 'painel/relatorios.php']);
 ?>
-<div class="wrap"><div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" onclick="window.print()"><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="<?= e(url('painel/relatorios.php')) ?>">Voltar</a></div>
+<div class="wrap"><div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" data-imprimir><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="<?= e(url('painel/relatorios.php')) ?>">Voltar</a></div>
 <div class="folha">
   <p style="margin:0;font-weight:700"><?= e(cfg('orgao')) ?> · <?= e(cfg('cidade')) ?></p>
   <h1>Boletim do dia · <?= e($hoje) ?></h1>

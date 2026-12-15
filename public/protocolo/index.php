@@ -4,7 +4,7 @@ sessao();
 $a = null; $erro = null; $completo = false;
 if (!empty($_GET['t'])) { $a = q_row('SELECT * FROM avisos WHERE token=?', [(string) $_GET['t']]); $completo = (bool) $a; if (!$a) $erro = 'Link de acompanhamento inválido.'; }
 elseif (!empty($_GET['p'])) { $a = q_row('SELECT * FROM avisos WHERE protocolo=?', [strtoupper(trim((string) $_GET['p']))]); if (!$a) $erro = 'Protocolo não encontrado. Confira o número (ex.: CA-2026-000123).'; }
-cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) ($a && $completo), 'js' => ['cadastro.js']]);
+cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) ($a && $completo), 'js' => ['cadastro.js', 'protocolo.js']]);
 ?>
 <div class="wrap estreito">
   <h1>Acompanhar um aviso</h1>
@@ -34,9 +34,6 @@ cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) 
     <?php endif; ?>
     <p class="peq espaco">Esta página atualiza sozinha a cada minuto. <a href="<?= e($_SERVER['REQUEST_URI']) ?>">Atualizar agora</a></p>
   </div>
-  <script>
-    (function(){ const m = document.getElementById('mapa-prot'); window.addEventListener('load', function(){ if(m && window.CA && CA.mapa){ const lat=+m.dataset.lat,lng=+m.dataset.lng; const mp=CA.mapa('mapa-prot',{lat:lat,lng:lng,zoom:16}); if(mp) L.marker([lat,lng],{icon:CA.pino('alta')}).addTo(mp); } setTimeout(function(){ location.reload(); }, 60000); }); })();
-  </script>
   <?php endif; ?>
 </div>
 <?php rodape();

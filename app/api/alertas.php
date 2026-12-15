@@ -18,7 +18,7 @@ function api_pub_inscrever(): void
     if ($i) q('DELETE FROM inscrito_bairros WHERE inscrito_id=?', [$i['id']]);
     else { $id = q_ins('INSERT INTO inscritos (email,token,confirmado,criado_em) VALUES (?,?,0,?)', [$email, token(10), agora()]); $i = q_row('SELECT * FROM inscritos WHERE id=?', [$id]); }
     foreach ($bs as $b) q('INSERT INTO inscrito_bairros (inscrito_id,bairro_id) VALUES (?,?)', [$i['id'], $b]);
-    json_out(['ok' => true, 'ja_confirmado' => (bool) $i['confirmado'], 'caixa' => url('demo/caixa.php?email=' . urlencode($email))]);
+    json_out(['ok' => true, 'ja_confirmado' => (bool) $i['confirmado'], 'caixa' => demo_ativo() ? url('demo/caixa.php?email=' . urlencode($email)) : null]);
 }
 
 function api_pub_resposta_email(): void { api_pub_crise_resposta(); }
@@ -60,7 +60,7 @@ function api_pn_alerta_enviar(): void
             [mb_substr((string) $d['assunto'], 0, 160), $d['nivel'], ($d['alcance'] ?? '') === 'cidade' ? 'cidade' : 'bairros', mb_substr((string) $d['assunto'], 0, 160), (string) $d['corpo'], (int) ($d['ponto_apoio_id'] ?? 0) ?: null, $idap, 'teste', $u['id'], 1, agora()]);
         foreach (bairros_do_post($d) as $b) q('INSERT INTO alerta_bairros (alerta_id,bairro_id) VALUES (?,?)', [$a, $b]);
         q('INSERT INTO alerta_envios (alerta_id,inscrito_id,email,token,status,criado_em) VALUES (?,?,?,?,?,?)', [$a, $i['id'], $u['email'], token(8), 'entregue', agora()]);
-        json_out(['ok' => true, 'teste' => true, 'caixa' => url('demo/caixa.php?email=' . urlencode($u['email']))]);
+        json_out(['ok' => true, 'teste' => true, 'caixa' => demo_ativo() ? url('demo/caixa.php?email=' . urlencode($u['email'])) : null]);
     }
     if (($d['alcance'] ?? '') === 'cidade' && empty($d['confirma_cidade'])) throw new InvalidArgumentException('Confirme o envio para a cidade inteira.');
     $al = alerta_criar($d, $u);

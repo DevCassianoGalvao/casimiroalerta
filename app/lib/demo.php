@@ -28,9 +28,10 @@ function demo_garantir_datas(): void
 
 function demo_resetar(): void
 {
+    if (!demo_ativo()) throw new RuntimeException('Reset de demonstração bloqueado fora do ambiente de demonstração.');
     $dir = cfg('upload_dir');
     foreach (glob($dir . '/*') ?: [] as $f) if (is_file($f) && basename($f) !== '.gitkeep') @unlink($f);
-    $sql = file_get_contents(APP_ROOT . '/sql/seed.sql');
+    $sql = file_get_contents(APP_ROOT . '/sql/seed-demo.sql');
     $pdo = db();
     foreach (explode(";\n", $sql) as $cmd) {
         $cmd = trim(preg_replace('/^--.*$/m', '', $cmd));

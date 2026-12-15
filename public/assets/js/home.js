@@ -75,7 +75,7 @@
       const f = Object.fromEntries(new FormData(ev.target)); f.tipo = tipo; if (pos) Object.assign(f, pos);
       try {
         const r = await CA.api('pub_crise_resposta', { corpo: f });
-        modal.el.querySelector('.modal').innerHTML = '<h2>' + (ajuda ? 'Pedido recebido' : 'Obrigado!') + '</h2><p>' + (ajuda ? 'A Defesa Civil recebeu o seu pedido de ajuda. Protocolo: <strong>' + CA.esc(r.protocolo) + '</strong>.' : 'Registramos que você está seguro.') + '</p>' + (r.url ? '<a class="btn btn-claro" href="' + r.url + '">Acompanhar</a>' : '') + '<button class="btn" type="button" onclick="this.closest(\'.fundo-modal\').remove()">Fechar</button>';
+        modal.el.querySelector('.modal').innerHTML = '<h2>' + (ajuda ? 'Pedido recebido' : 'Obrigado!') + '</h2><p>' + (ajuda ? 'A Defesa Civil recebeu o seu pedido de ajuda. Protocolo: <strong>' + CA.esc(r.protocolo) + '</strong>.' : 'Registramos que você está seguro.') + '</p>' + (r.url ? '<a class="btn btn-claro" href="' + r.url + '">Acompanhar</a>' : '') + '<button class="btn" type="button" data-fechar-modal>Fechar</button>';
       } catch (e) { CA.toast(e.message, true); }
     });
   }

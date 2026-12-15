@@ -1,7 +1,9 @@
-# Casimiro Alerta · protótipo de demonstração
+# Casimiro Alerta
 
 Sistema de gestão de riscos e alertas para a **Defesa Civil de Casimiro de Abreu (RJ)**.
-Protótipo para a apresentação de **segunda-feira, 14/12/2026**. Todos os dados são **fictícios**, e-mail e notificações são **simulados** (nada sai de verdade) e uma faixa "Ambiente de demonstração · dados fictícios" aparece em todas as telas.
+O protótipo foi apresentado e aprovado em 14/12/2026; agora está em construção a **versão final** (`VERSAO-FINAL.md`, `PLANO-FINAL.md`, andamento em `ETAPAS-FINAL.md`). Nada vai para produção durante o desenvolvimento.
+
+O config tem um `ambiente`: `desenvolvimento`, `homologacao` ou `producao`. Fora de produção, com `'demo' => true`, valem os dados fictícios, o simulador e a caixa de e-mail de demonstração. Em produção tudo isso fica desligado.
 
 - Stack: HTML, CSS e JavaScript puros · PHP 8 sem framework e sem Composer · MySQL 5.7+ / MariaDB 10.3+ (sem funções espaciais).
 - Mapas: Leaflet + OpenStreetMap. Bibliotecas (Leaflet, Leaflet.heat, Chart.js, qrcode-generator) já estão em `public/assets/vendor`, sem CDN.
@@ -13,8 +15,8 @@ Protótipo para a apresentação de **segunda-feira, 14/12/2026**. Todos os dado
 
 1. **Subdomínio.** No cPanel, crie o subdomínio e **aponte a raiz do documento para a pasta `public`** do projeto (ex.: `/home/USUARIO/casimiro-alerta/public`). Ative o **SSL (AutoSSL)**: o GPS do celular só funciona em HTTPS.
 2. **Banco.** Em *MySQL® Databases*, crie o banco, o usuário e dê todos os privilégios ao usuário no banco.
-3. **Importar o SQL.** No *phpMyAdmin*, selecione o banco e importe, nesta ordem, `sql/schema.sql` e `sql/seed.sql`. (Alternativa por SSH: `php tools/instalar.php`, depois de criar o `app/config.php`.)
-4. **Configurar.** Copie `app/config.example.php` para `app/config.php` (no Gerenciador de Arquivos) e preencha o bloco `db` (host, nome, usuário, senha). Nome, cores, telefones e textos também ficam nesse arquivo. Troque `sala_token` por um valor seu.
+3. **Configurar.** Copie `app/config.example.php` para `app/config.php` (no Gerenciador de Arquivos) e preencha o bloco `db` (host, nome, usuário, senha) e o `ambiente`. Nome, cores, telefones e textos também ficam nesse arquivo. Se for usar a TV da sala de situação sem login, defina `sala_token` com um valor longo e aleatório.
+4. **Criar as tabelas (SSH ou Terminal do cPanel).** `php tools/instalar.php` aplica as migrações, carrega os dados iniciais e pede nome, e-mail e senha do primeiro coordenador. Para a demonstração com dados fictícios: `php tools/instalar.php --demo` (recusado em produção). Depois de cada deploy: `php tools/migrar.php` (seguro rodar várias vezes; `--status` só lista o que falta). Sem SSH: importe no phpMyAdmin os arquivos de `sql/migrations/` em ordem e depois `sql/seed-inicial.sql` (ou `sql/seed-demo.sql`).
 5. **Deploy pelo Git.** Edite `.cpanel.yml` (troque `CPANELUSER` e a pasta de destino). Em *Git™ Version Control* → o repositório → **Update from Remote** e **Deploy HEAD Commit**. O deploy não sobrescreve `app/config.php` nem as fotos enviadas.
 6. **Permissão de escrita** em `public/uploads/avisos` (755; o deploy já cria a pasta).
 7. **Teste.** Abra o site, entre em `/painel/` e confira. As datas do seed se ajustam sozinhas para "agora" no primeiro acesso.
@@ -35,7 +37,7 @@ mysql -uroot -e "CREATE DATABASE casimiro_alerta CHARACTER SET utf8mb4 COLLATE u
 # 2) configuração (o padrão já usa casimiro/casimiro em 127.0.0.1)
 cp app/config.example.php app/config.php
 # 3) tabelas e dados fictícios
-php tools/instalar.php
+php tools/instalar.php --demo
 # 4) servidor
 php -S 127.0.0.1:8080 -t public
 ```
@@ -78,10 +80,10 @@ Cenários 2 a 4 do simulador: deslizamento, ressaca e ventania. Botões **Limpar
 
 ```
 public/        raiz do site (document root): index.php, aviso/, protocolo/, alertas/, guia/,
-               painel/, campo/, abrigo/, secretaria/, demo/, api/ (JSON), assets/, sw.js
+               painel/, campo/, abrigo/, secretaria/, demo/ (só fora de produção), api/ (JSON), assets/, sw.js
 app/           config, bootstrap (conexão, sessão, CSRF), lib/ (geo, domínio, e-mail simulado, simulador), api/
-sql/           schema.sql, seed.sql (gerado por tools/gerar_seed.php)
-tools/         gerar_seed.php, instalar.php
+sql/           migrations/ (NNN_*.sql, aplicadas em ordem), seed-inicial.sql, seed-demo.sql (gerado por tools/gerar_seed.php)
+tools/         instalar.php, migrar.php, gerar_seed.php, gerar_icones.php
 .cpanel.yml    deploy pelo Git
 ```
 

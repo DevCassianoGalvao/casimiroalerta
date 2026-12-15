@@ -5,7 +5,7 @@ $areas = areas_risco();
 cabecalho(['titulo' => 'Placas com QR Code', 'area' => 'painel', 'nav' => 'painel/prevencao.php', 'qr' => true, 'js' => ['placas.js']]);
 ?>
 <div class="wrap">
-  <div class="cab-pagina nao-imprimir"><div><h1>Placas das áreas de risco</h1><p class="suave">Cada placa tem um QR Code que abre o aviso com o local já preenchido e divulga o cadastro de alertas.</p></div><button class="btn btn-laranja" onclick="window.print()"><?= icone('print', 18) ?> Imprimir todas</button></div>
+  <div class="cab-pagina nao-imprimir"><div><h1>Placas das áreas de risco</h1><p class="suave">Cada placa tem um QR Code que abre o aviso com o local já preenchido e divulga o cadastro de alertas.</p></div><button class="btn btn-laranja" data-imprimir><?= icone('print', 18) ?> Imprimir todas</button></div>
   <div class="grade g2" id="placas">
   <?php foreach ($areas as $a): $link = url_abs('aviso/?area=' . $a['slug']); ?>
     <article class="card placa" style="text-align:center;break-inside:avoid;border:4px solid var(--azul)">

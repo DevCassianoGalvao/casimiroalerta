@@ -15,7 +15,7 @@ $r = resumo_evento($ev); $h = $r['humanos']; $d = $r['danos'];
 $n = fn($t, $g = null) => $g ? (int) ($d[$t][$g] ?? 0) : array_sum($d[$t] ?? []);
 cabecalho(['titulo' => 'Relatório do evento', 'area' => 'painel', 'nav' => 'painel/recuperacao.php']);
 ?>
-<div class="wrap"><div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" onclick="window.print()"><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="?evento=<?= urlencode($ev) ?>&csv=1"><?= icone('download', 18) ?> Exportar CSV</a><a class="btn btn-claro" href="<?= e(url('painel/recuperacao.php')) ?>">Voltar</a></div>
+<div class="wrap"><div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" data-imprimir><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="?evento=<?= urlencode($ev) ?>&csv=1"><?= icone('download', 18) ?> Exportar CSV</a><a class="btn btn-claro" href="<?= e(url('painel/recuperacao.php')) ?>">Voltar</a></div>
 <div class="folha">
   <p style="margin:0;font-weight:700"><?= e(cfg('orgao')) ?> · <?= e(cfg('cidade')) ?></p>
   <h1>Relatório do evento: <?= e($ev) ?></h1>

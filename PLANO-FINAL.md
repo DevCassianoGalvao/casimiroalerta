@@ -54,7 +54,7 @@ Cada etapa termina com testes, commit e merge na branch padrão. O andamento fic
 - Migrações versionadas (`sql/migrations/NNN_*.sql` + `tools/migrar.php`). O `schema.sql` destrutivo sai do fluxo normal.
 - Ambientes no config: `desenvolvimento`, `homologacao`, `producao`. Em produção, recursos de demonstração não ligam.
 - Seed separado: `sql/seed-demo.sql` (fictício, só fora de produção) e `sql/seed-inicial.sql` (categorias, níveis, modelos básicos).
-- Simulador vira **modo treinamento**: registros marcados como treino, fora dos relatórios, do mural público e da fila real; limpeza segura.
+- Simulador e demonstração **só existem fora de produção** (decisão de 15/12/2026): o treinamento da equipe acontece na homologação, que tem banco próprio. Em produção o simulador, a caixa de e-mail de demonstração, os logins de demonstração e o reset respondem 404. Isso evita misturar registro de treino com caso real.
 - Cabeçalhos de segurança (CSP com nonce, HSTS, frame-ancestors, Referrer-Policy, Permissions-Policy) e HTTPS forçado.
 
 ### Etapa 2 — Contas e acesso

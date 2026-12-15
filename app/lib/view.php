@@ -47,7 +47,8 @@ function cabecalho(array $o = []): void
     echo '<style>:root{--azul:' . e($c['azul']) . ';--azul2:' . e($c['azul_claro']) . ';--laranja:' . e($c['laranja']) . ';--laranja-texto:' . e($c['laranja_texto']) . ';--fundo:' . e($c['fundo']) . '}</style>';
     echo '</head><body class="area-' . e($area) . ' ' . e($o['classe'] ?? '') . '">';
     echo '<a class="pular" href="#conteudo">Pular para o conteúdo</a>';
-    if (cfg('demo')) echo '<div class="faixa-demo" role="note">' . e(cfg('faixa_demo')) . '</div>';
+    if (demo_ativo()) echo '<div class="faixa-demo" role="note">' . e(cfg('faixa_demo')) . '</div>';
+    elseif (ambiente() === 'homologacao') echo '<div class="faixa-demo" role="note">Ambiente de homologação · não use para casos reais</div>';
 
     if ($area === 'publico') {
         // [link, rótulo, rótulo curto (celular), ícone]
@@ -70,7 +71,7 @@ function cabecalho(array $o = []): void
         echo '</div>';
         if ($u) {
             echo '<nav class="nav nav-painel-bar" aria-label="Painel">';
-            foreach ($itens as [$h, $t, $i, $perf]) if (in_array($u['perfil'], $perf, true)) echo '<a href="' . e(url($h)) . '" class="' . (($o['nav'] ?? '') === $h ? 'ativo' : '') . '"' . (($o['nav'] ?? '') === $h ? ' aria-current="page"' : '') . '>' . icone($i, 18) . '<span>' . e($t) . '</span></a>';
+            foreach ($itens as [$h, $t, $i, $perf]) if (in_array($u['perfil'], $perf, true) && ($h !== 'painel/simulador.php' || demo_ativo())) echo '<a href="' . e(url($h)) . '" class="' . (($o['nav'] ?? '') === $h ? 'ativo' : '') . '"' . (($o['nav'] ?? '') === $h ? ' aria-current="page"' : '') . '>' . icone($i, 18) . '<span>' . e($t) . '</span></a>';
             echo '</nav>';
         }
         echo '</header>';
@@ -109,7 +110,7 @@ function rodape(array $o = []): void
         'tel' => cfg('telefones'), 'user' => $u ? ['id' => (int) $u['id'], 'nome' => $u['nome'], 'perfil' => $u['perfil']] : null,
         'escalonamento' => (int) cfg('escalonamento_min'), 'idapLimite' => (int) cfg('idap_limite_caracteres'),
         'nome' => cfg('nome'), 'orgao' => cfg('orgao'), 'cores' => cfg('cores'), 'duplicado' => (int) cfg('duplicado_metros')];
-    echo '<script>window.CA=' . json_encode($ca, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';
+    echo '<script nonce="' . e(csp_nonce()) . '">window.CA=' . json_encode($ca, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';
     if (!empty($o['mapa'])) echo '<script src="' . e(asset('vendor/leaflet/leaflet.js')) . '"></script>';
     if (!empty($o['heat'])) echo '<script src="' . e(asset('vendor/heat/leaflet-heat.js')) . '"></script>';
     if (!empty($o['chart'])) echo '<script src="' . e(asset('vendor/chart/chart.umd.js')) . '"></script>';

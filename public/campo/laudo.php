@@ -10,7 +10,7 @@ $area = $a['area_risco_id'] ? q_val('SELECT nome FROM areas_risco WHERE id=?', [
 cabecalho(['titulo' => 'Laudo ' . $a['protocolo'], 'area' => 'campo']);
 ?>
 <div class="wrap">
-  <div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" onclick="window.print()"><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="<?= e(url('campo/')) ?>">Voltar</a></div>
+  <div class="linha-btn nao-imprimir" style="margin-bottom:12px"><button class="btn btn-laranja" data-imprimir><?= icone('print', 18) ?> Imprimir / Salvar como PDF</button><a class="btn btn-claro" href="<?= e(url('campo/')) ?>">Voltar</a></div>
   <div class="folha">
     <p style="margin:0;font-weight:700"><?= e(cfg('orgao')) ?> · <?= e(cfg('cidade')) ?></p>
     <h1>Laudo de vistoria · <?= e($a['protocolo']) ?></h1>

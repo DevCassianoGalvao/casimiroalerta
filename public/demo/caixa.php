@@ -1,5 +1,6 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
+exigir_demo();
 sessao();
 $email = strtolower(trim((string) ($_GET['email'] ?? '')));
 $msgs = []; $insc = null;

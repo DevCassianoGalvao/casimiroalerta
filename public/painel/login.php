@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 if (usuario()) redirecionar(url(usuario()['perfil'] === 'agente' ? 'campo/' : 'painel/'));
 cabecalho(['titulo' => 'Entrar no painel', 'area' => 'painel', 'sem_nav' => true, 'sem_emergencia' => false]);
-$demo = cfg('demo') && cfg('demo_logins');
+$demo = demo_ativo() && cfg('demo_logins');
 ?>
 <div class="wrap"><div class="login card">
   <div class="login-marca"><?= icone('escudo', 44) ?><div><strong><?= e(cfg('nome')) ?></strong><br><span class="peq"><?= e(cfg('orgao')) ?></span></div></div>

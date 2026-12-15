@@ -53,9 +53,9 @@ function agora(): string { return date('Y-m-d H:i:s'); }
 function sessao(): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) return;
-    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     session_name('casimiro_alerta');
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    session_set_cookie_params(['lifetime' => 0, 'path' => base() ?: '/', 'secure' => https_ativo() || em_producao(), 'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.use_strict_mode', '1');
     session_start();
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(20));
     if (empty($_SESSION['t0'])) $_SESSION['t0'] = time();
@@ -81,8 +81,7 @@ function url_abs(string $caminho = ''): string
 {
     $b = cfg('base_url');
     if (!$b) {
-        $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-        $b = ($https ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base();
+        $b = (https_ativo() ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . base();
     }
     return rtrim($b, '/') . '/' . ltrim($caminho, '/');
 }
@@ -136,7 +135,16 @@ function exigir_login(array $perfis = [], bool $json = false): array
     }
     return $u;
 }
-function ip_cliente(): string { return substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45); }
+/** IP do visitante. Atrás de CDN/proxy (cfg confiar_proxy), usa o cabeçalho do proxy. */
+function ip_cliente(): string
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    if (cfg('confiar_proxy')) {
+        $fwd = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? (explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0] ?? '');
+        if (filter_var(trim((string) $fwd), FILTER_VALIDATE_IP)) $ip = trim((string) $fwd);
+    }
+    return substr($ip, 0, 45);
+}
 
 /** Antispam: devolve false se passou do limite. */
 function limite_uso(string $chave, int $max, int $janela_seg): bool
@@ -150,6 +158,52 @@ function limite_uso(string $chave, int $max, int $janela_seg): bool
 
 function token(int $bytes = 12): string { return bin2hex(random_bytes($bytes)); }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+// ---------- Ambiente ----------
+/** desenvolvimento | homologacao | producao */
+function ambiente(): string
+{
+    $a = (string) cfg('ambiente', 'desenvolvimento');
+    return in_array($a, ['desenvolvimento', 'homologacao', 'producao'], true) ? $a : 'producao';
+}
+function em_producao(): bool { return ambiente() === 'producao'; }
+/** Recursos de demonstração (logins rápidos, caixa de e-mail simulada, simulador, reset) nunca ligam em produção. */
+function demo_ativo(): bool { return !em_producao() && (bool) cfg('demo', false); }
+function exigir_demo(): void { if (!demo_ativo()) { http_response_code(404); exit('Página não encontrada.'); } }
+function https_ativo(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') return true;
+    return cfg('confiar_proxy') && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
 
-demo_garantir_datas();
+// ---------- Cabeçalhos de segurança ----------
+function csp_nonce(): string
+{
+    static $n = null;
+    return $n ??= base64_encode(random_bytes(16));
+}
+function cabecalhos_seguranca(): void
+{
+    if (PHP_SAPI === 'cli' || headers_sent()) return;
+    $tiles = parse_url((string) cfg('mapa_tiles', ''), PHP_URL_HOST);
+    $img = "'self' data: blob:" . ($tiles ? ' https://' . str_replace('{s}', '*', $tiles) : '');
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-" . csp_nonce() . "'; style-src 'self' 'unsafe-inline'; img-src $img; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: geolocation=(self), camera=(self), microphone=(), payment=(), usb=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    if (https_ativo() && cfg('hsts', em_producao())) header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    header_remove('X-Powered-By');
+}
+
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+
+if (PHP_SAPI !== 'cli') {
+    if (cfg('forcar_https', em_producao()) && !https_ativo()) {
+        header('Location: https://' . ($_SERVER['HTTP_HOST'] ?? '') . ($_SERVER['REQUEST_URI'] ?? '/'), true, 301);
+        exit;
+    }
+    cabecalhos_seguranca();
+    ini_set('display_errors', cfg('debug') && !em_producao() ? '1' : '0');
+}
+if (demo_ativo()) demo_garantir_datas();

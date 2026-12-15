@@ -1,6 +1,6 @@
 <?php
 /**
- * Gera sql/seed.sql com dados FICTÍCIOS e determinísticos.
+ * Gera sql/seed-demo.sql com dados FICTÍCIOS e determinísticos.
  * Uso: php tools/gerar_seed.php
  * Bairros e áreas de risco são APROXIMADOS e ILUSTRATIVOS (não são limites oficiais).
  */
@@ -371,5 +371,5 @@ for ($i = 0; $i < 25; $i++) { $bid = wpick($bairro_peso); [$la, $lo] = $gerarPon
         pick(['Precisa de cadeira de rodas para sair', 'Não anda sem ajuda', 'Usa oxigênio em casa', 'Mora sozinho(a), com dificuldade de locomoção', 'Cadeirante']), mt_rand(0, 100) < 60 ? 'defesa_civil' : 'morador', dt($ref - mt_rand(10, 200) * 86400)]; }
 ins('vulneraveis', ['nome', 'endereco', 'bairro_id', 'lat', 'lng', 'necessidade', 'contato', 'telefone', 'observacao', 'cadastrado_por', 'criado_em'], $vul);
 
-file_put_contents(__DIR__ . '/../sql/seed.sql', "-- Casimiro Alerta · dados FICTÍCIOS (gerado por tools/gerar_seed.php). Não edite à mão.\n-- Limites de bairros e áreas de risco são APROXIMADOS e ILUSTRATIVOS.\n" . implode("\n", $sql) . "\n");
-echo "seed.sql gerado: " . count($sql) . " comandos, $N avisos, " . count($insc) . " inscritos\n";
+file_put_contents(__DIR__ . '/../sql/seed-demo.sql', "-- Casimiro Alerta · dados FICTÍCIOS (gerado por tools/gerar_seed.php). Não edite à mão.\n-- Limites de bairros e áreas de risco são APROXIMADOS e ILUSTRATIVOS.\n" . implode("\n", $sql) . "\n");
+echo "seed-demo.sql gerado: " . count($sql) . " comandos, $N avisos, " . count($insc) . " inscritos\n";
