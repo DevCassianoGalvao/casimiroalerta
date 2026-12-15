@@ -3,6 +3,7 @@ require __DIR__ . '/../../app/bootstrap.php';
 $u = exigir_login(['coordenador', 'operador']);
 $a = q_row('SELECT * FROM avisos WHERE id=?', [(int) ($_GET['id'] ?? 0)]);
 if (!$a) { http_response_code(404); cabecalho(['area' => 'painel']); echo '<div class="wrap"><p>Caso não encontrado.</p></div>'; rodape(); exit; }
+if ($a['nome'] || $a['telefone'] || $a['email']) log_acesso($u, 'avisos', (int) $a['id'], 'abriu o caso ' . $a['protocolo'] . ' (contato do morador)');
 $cat = categoria((int) $a['categoria_id']);
 $fotos = q_all('SELECT arquivo,origem FROM aviso_fotos WHERE aviso_id=? ORDER BY id', [$a['id']]);
 $hist = q_all('SELECT * FROM aviso_historico WHERE aviso_id=? ORDER BY id DESC', [$a['id']]);

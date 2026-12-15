@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') { csrf_exigir(); $b = (int) ($_POST['
 $bid = (int) ($_GET['bairro_id'] ?? 0);
 $rows = $bid ? q_all('SELECT v.*,b.nome bairro FROM vulneraveis v LEFT JOIN bairros b ON b.id=v.bairro_id WHERE v.bairro_id=? ORDER BY v.nome', [$bid]) : q_all('SELECT v.*,b.nome bairro FROM vulneraveis v LEFT JOIN bairros b ON b.id=v.bairro_id ORDER BY b.nome,v.nome');
 log_acesso($u, 'vulneraveis', null, 'consulta da lista (' . count($rows) . ' registros' . ($bid ? ', filtro por bairro' : '') . ')');
-$log = q_all('SELECT * FROM log_acesso WHERE recurso="vulneraveis" ORDER BY id DESC LIMIT 15');
+$log = q_all("SELECT * FROM auditoria WHERE recurso='vulneraveis' ORDER BY id DESC LIMIT 15");
 $rot = ['acamado' => 'Acamado', 'idoso_sozinho' => 'Idoso sozinho', 'deficiencia' => 'Deficiência', 'outro' => 'Outro'];
 cabecalho(['titulo' => 'Pessoas que precisam de ajuda', 'area' => 'painel', 'nav' => 'painel/prevencao.php']);
 ?>

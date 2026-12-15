@@ -91,7 +91,7 @@ API: `public/api/?a=<ação>`. Prefixos: `pub_` público, `pn_` operador/coorden
 
 ## 6. Segurança básica (mesmo sendo demo)
 
-`password_hash`, CSRF em todos os POST, escape de saída, PDO com prepared statements, upload validado (tipo real, tamanho, reencode com GD sem EXIF, pasta sem execução de PHP), antispam (honeypot, tempo mínimo, limite por IP), cookie de sessão `HttpOnly` + `SameSite`. Faltam para a versão final: 2FA, senha forte obrigatória, backups, política de retenção de dados.
+`password_hash`, CSRF em todos os POST, escape de saída, PDO com prepared statements, upload validado (tipo real, tamanho, reencode com GD sem EXIF, pasta sem execução de PHP), antispam (honeypot, tempo mínimo, limite por IP), cookie de sessão `HttpOnly` + `SameSite`. Versão final (Etapa 2): contas individuais com senha forte, 2FA por app autenticador (obrigatório para coordenador), bloqueio por tentativas, sessões que expiram e podem ser encerradas, trilha de auditoria. Primeiro acesso de cada pessoa: o coordenador cria a conta em **Usuários** e passa a senha temporária; a pessoa troca e, se for coordenador, ativa o 2FA. Em produção, preencha `chave_app` no config (instruções no `config.example.php`).
 
 ## 7. Limites do protótipo
 

@@ -117,17 +117,27 @@ function usuario(): ?array
     sessao();
     static $u = false;
     if ($u === false || ($u && ($_SESSION['uid'] ?? 0) !== (int) $u['id'])) {
-        $u = !empty($_SESSION['uid']) ? q_row('SELECT id,nome,email,matricula,perfil FROM usuarios WHERE id=? AND ativo=1', [$_SESSION['uid']]) : null;
+        $u = !empty($_SESSION['uid']) ? q_row('SELECT id,nome,email,matricula,perfil,troca_senha,totp_ativo FROM usuarios WHERE id=? AND ativo=1', [$_SESSION['uid']]) : null;
+        if ($u && !sessao_valida($u['perfil'])) { $exp = !empty($_SESSION['expirou']); $_SESSION = $exp ? ['expirou' => 1] : []; $u = null; }
+        $GLOBALS['_usuario_atual'] = $u;
     }
     return $u;
 }
 const PERFIL_ROTULO = ['coordenador' => 'Coordenador', 'operador' => 'Operador de plantão', 'agente' => 'Agente de campo'];
-function exigir_login(array $perfis = [], bool $json = false): array
+/** Exige login (e perfil). Com $pendenteOk a página abre mesmo com troca de senha ou 2FA pendente (tela "Minha conta"). */
+function exigir_login(array $perfis = [], bool $json = false, bool $pendenteOk = false): array
 {
     $u = usuario();
     if (!$u) {
-        if ($json) erro_json('Faça login.', 401);
+        if ($json) erro_json('Sessão expirada. Faça login de novo.', 401);
         redirecionar(url('painel/login.php?volta=' . urlencode($_SERVER['REQUEST_URI'] ?? '')));
+    }
+    if (!$pendenteOk) {
+        $pend = $u['troca_senha'] ? 'senha' : (exige_2fa($u) && !$u['totp_ativo'] ? '2fa' : null);
+        if ($pend) {
+            if ($json) erro_json('Conclua a configuração da sua conta (Minha conta).', 403);
+            redirecionar(url('painel/conta.php?obrigatorio=' . $pend));
+        }
     }
     if ($perfis && !in_array($u['perfil'], $perfis, true)) {
         if ($json) erro_json('Sem permissão para esta ação.', 403);
@@ -196,7 +206,7 @@ function cabecalhos_seguranca(): void
     header_remove('X-Powered-By');
 }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 if (PHP_SAPI !== 'cli') {
     if (cfg('forcar_https', em_producao()) && !https_ativo()) {

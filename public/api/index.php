@@ -10,6 +10,12 @@ if (str_starts_with($a, 'pn_')) exigir_login(['coordenador', 'operador'], true);
 elseif (str_starts_with($a, 'co_')) exigir_login(['coordenador'], true);
 elseif (str_starts_with($a, 'ag_')) exigir_login([], true);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { sessao(); csrf_exigir(); }
+// Trilha de auditoria: toda ação de escrita feita por usuário logado.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && preg_match('/^(pn|co|ag)_/', $a)) {
+    $d = entrada();
+    $reg = $d['id'] ?? $d['aviso_id'] ?? $d['caso_id'] ?? null;
+    auditar($a, null, is_numeric($reg) ? (int) $reg : null, isset($d['status']) && is_string($d['status']) ? 'status: ' . $d['status'] : '');
+}
 try {
     $fn();
 } catch (InvalidArgumentException $e) {

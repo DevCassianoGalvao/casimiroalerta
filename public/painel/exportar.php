@@ -1,7 +1,8 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 $u = exigir_login(['coordenador', 'operador']);
-$t = $_GET['t'] ?? '';
+$t = (string) ($_GET['t'] ?? '');
+if ($t !== '') auditar('exportar', 'exportacao', null, 'CSV: ' . mb_substr($t, 0, 40));
 function csv(string $nome, array $cab, array $linhas): never
 {
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="' . $nome . '"');

@@ -65,9 +65,10 @@ function cabecalho(array $o = []): void
             ['painel/alertas.php', 'Alertas', 'mail', ['coordenador', 'operador']], ['painel/crise.php', 'Modo crise', 'alert', ['coordenador', 'operador']],
             ['painel/sala.php', 'Sala de situação', 'tv', ['coordenador', 'operador']], ['painel/relatorios.php', 'Relatórios', 'chart', ['coordenador', 'operador']],
             ['painel/recuperacao.php', 'Recuperação', 'casa', ['coordenador', 'operador']], ['painel/prevencao.php', 'Prevenção', 'shield', ['coordenador', 'operador']],
-            ['painel/simulador.php', 'Simulador', 'play', ['coordenador']], ['campo/', 'Campo', 'camera', ['coordenador', 'agente', 'operador']]];
+            ['painel/simulador.php', 'Simulador', 'play', ['coordenador']], ['campo/', 'Campo', 'camera', ['coordenador', 'agente', 'operador']],
+            ['painel/usuarios.php', 'Usuários', 'pessoas', ['coordenador']], ['painel/auditoria.php', 'Auditoria', 'lupa', ['coordenador']]];
         echo '<header class="topo topo-painel"><div class="wrap topo-in"><a class="marca" href="' . e(url('painel/')) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>Painel · ' . e(cfg('orgao')) . '</small></span></a>';
-        if ($u) echo '<div class="usuario"><span>' . e($u['nome']) . ' · ' . e(PERFIL_ROTULO[$u['perfil']] ?? $u['perfil']) . '</span><a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
+        if ($u) echo '<div class="usuario"><a href="' . e(url('painel/conta.php')) . '" title="Minha conta">' . icone('user', 16) . '<span>' . e($u['nome']) . ' · ' . e(PERFIL_ROTULO[$u['perfil']] ?? $u['perfil']) . '</span></a><a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
         echo '</div>';
         if ($u) {
             echo '<nav class="nav nav-painel-bar" aria-label="Painel">';
@@ -77,7 +78,7 @@ function cabecalho(array $o = []): void
         echo '</header>';
     } elseif ($area === 'campo') {
         echo '<header class="topo topo-painel topo-campo"><div class="wrap topo-in"><a class="marca" href="' . e(url('campo/')) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>Vistoria em campo</strong><small>' . e(cfg('nome')) . '</small></span></a>';
-        if ($u) echo '<div class="usuario"><span>' . e($u['nome']) . '</span>' . (in_array($u['perfil'], ['coordenador', 'operador'], true) ? '<a href="' . e(url('painel/')) . '">Painel</a>' : '') . '<a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
+        if ($u) echo '<div class="usuario"><a href="' . e(url('painel/conta.php')) . '" title="Minha conta">' . icone('user', 16) . '<span>' . e($u['nome']) . '</span></a>' . (in_array($u['perfil'], ['coordenador', 'operador'], true) ? '<a href="' . e(url('painel/')) . '">Painel</a>' : '') . '<a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
         echo '</div></header>';
     }
     echo '<main id="conteudo" class="principal">';

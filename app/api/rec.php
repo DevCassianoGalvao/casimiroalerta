@@ -10,6 +10,7 @@ function api_pn_rec_dados(): void
 {
     $ev = (string) ($_GET['evento'] ?? (eventos_rec()[0] ?? ''));
     $fam = q_all('SELECT f.*, b.nome bairro FROM familias f LEFT JOIN bairros b ON b.id=f.bairro_id WHERE f.evento=? ORDER BY f.id DESC', [$ev]);
+    if ($fam) log_acesso(usuario(), 'familias', null, 'lista de famílias do evento "' . mb_substr((string) $ev, 0, 80) . '" (' . count($fam) . ')');
     $dan = q_all('SELECT d.*, b.nome bairro FROM danos d LEFT JOIN bairros b ON b.id=d.bairro_id WHERE d.evento=? ORDER BY d.id DESC', [$ev]);
     json_out(['evento' => $ev, 'eventos' => eventos_rec(), 'familias' => $fam, 'danos' => $dan, 'resumo' => resumo_evento($ev)]);
 }

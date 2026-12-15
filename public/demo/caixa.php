@@ -8,12 +8,15 @@ if ($email !== '') {
     $insc = q_row('SELECT * FROM inscritos WHERE email=?', [$email]);
     $envios = q_all('SELECT e.id,e.token,e.status,e.aberto,e.criado_em,a.assunto,a.nivel,a.id AS alerta_id FROM alerta_envios e JOIN alertas a ON a.id=e.alerta_id WHERE e.email=? AND e.status<>"erro" ORDER BY e.criado_em DESC LIMIT 40', [$email]);
     foreach ($envios as $v) $msgs[] = ['tipo' => 'alerta', 'k' => 'a' . $v['id'], 'assunto' => $v['assunto'], 'quando' => $v['criado_em'], 'aberto' => (bool) $v['aberto'], 'nivel' => $v['nivel'], 'v' => $v];
+    foreach (q_all('SELECT id,assunto,criado_em FROM emails_saida WHERE para=? ORDER BY id DESC LIMIT 30', [$email]) as $t) $msgs[] = ['tipo' => 'tx', 'k' => 't' . $t['id'], 'assunto' => $t['assunto'], 'quando' => $t['criado_em'], 'aberto' => true, 'nivel' => null, 'id' => (int) $t['id']];
+    usort($msgs, fn($x, $y) => strcmp((string) $y['quando'], (string) $x['quando']));
     if ($insc && !$insc['confirmado']) array_unshift($msgs, ['tipo' => 'conf', 'k' => 'conf', 'assunto' => 'Confirme o seu cadastro nos alertas', 'quando' => $insc['criado_em'], 'aberto' => false, 'nivel' => null]);
 }
 $sel = $_GET['m'] ?? ($msgs[0]['k'] ?? null);
 $html = null;
 foreach ($msgs as $m) if ($m['k'] === $sel) {
-    if ($m['tipo'] === 'conf') { $nomes = array_column(q_all('SELECT b.nome FROM inscrito_bairros ib JOIN bairros b ON b.id=ib.bairro_id WHERE ib.inscrito_id=?', [$insc['id']]), 'nome'); $html = render_email_confirmacao($insc, $nomes); }
+    if ($m['tipo'] === 'tx') { $html = (string) q_val('SELECT html FROM emails_saida WHERE id=?', [$m['id']]); }
+    elseif ($m['tipo'] === 'conf') { $nomes = array_column(q_all('SELECT b.nome FROM inscrito_bairros ib JOIN bairros b ON b.id=ib.bairro_id WHERE ib.inscrito_id=?', [$insc['id']]), 'nome'); $html = render_email_confirmacao($insc, $nomes); }
     else {
         $v = $m['v']; $al = q_row('SELECT * FROM alertas WHERE id=?', [$v['alerta_id']]);
         $ponto = $al['ponto_apoio_id'] ? q_row('SELECT * FROM pontos_apoio WHERE id=?', [$al['ponto_apoio_id']]) : null;

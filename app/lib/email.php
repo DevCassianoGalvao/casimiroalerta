@@ -133,3 +133,29 @@ function alerta_processar_fila(int $alertaId, int $lote = 60): array
     q('UPDATE alertas SET entregues=?, abertos=?, erros=? WHERE id=?', [$ent, $ab, $er, $alertaId]);
     return ['entregues' => $ent, 'abertos' => $ab, 'erros' => $er, 'fila' => $fl];
 }
+
+// ---------- E-mails transacionais (senha, confirmações, avisos) ----------
+
+/**
+ * Coloca um e-mail na fila de saída (tabela emails_saida). Enquanto o envio real não está ligado
+ * (Etapa 5: Brevo), a mensagem fica marcada como "simulado" e aparece na caixa de demonstração.
+ */
+function email_enviar(string $para, string $assunto, string $html, string $tipo): int
+{
+    $real = (bool) cfg('brevo.ativo', false);
+    return q_ins('INSERT INTO emails_saida (para,assunto,html,tipo,status,criado_em) VALUES (?,?,?,?,?,?)',
+        [strtolower($para), mb_substr($assunto, 0, 200), $html, $tipo, $real ? 'pendente' : 'simulado', agora()]);
+}
+
+function email_botao(string $href, string $rotulo): string
+{
+    return '<p><a href="' . e($href) . '" style="display:block;background:#F28C28;color:#0B2A4A;text-decoration:none;font-weight:bold;padding:14px;border-radius:8px;text-align:center">' . e($rotulo) . '</a></p>';
+}
+
+/** Modelo simples com cabeçalho institucional. $corpo já é HTML escapado. */
+function email_simples(string $titulo, string $corpo): string
+{
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EEF2F7;font-family:Arial,Helvetica,sans-serif;color:#222"><div style="max-width:560px;margin:0 auto;background:#fff"><div style="background:#0B2A4A;color:#fff;padding:14px 18px"><strong>' . e(cfg('nome')) . '</strong> · ' . e(cfg('orgao')) . '</div>'
+        . '<div style="padding:18px"><h1 style="font-size:20px;color:#0B2A4A;margin:0 0 12px">' . e($titulo) . '</h1>' . $corpo
+        . '<p style="font-size:12px;color:#666;border-top:1px solid #ddd;padding-top:10px;margin-top:16px">' . e(cfg('aviso_email')) . '</p></div></div></body></html>';
+}

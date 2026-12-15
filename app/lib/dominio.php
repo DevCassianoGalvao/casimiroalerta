@@ -196,8 +196,3 @@ function foto_url(string $arquivo): string
 
 function json_decode_arr(?string $s): array { $a = json_decode((string) $s, true); return is_array($a) ? $a : []; }
 
-function log_acesso(array $u, string $recurso, ?int $id = null, string $detalhe = ''): void
-{
-    q('INSERT INTO log_acesso (usuario_id,usuario_nome,recurso,registro_id,detalhe,ip,criado_em) VALUES (?,?,?,?,?,?,?)',
-        [$u['id'], $u['nome'], $recurso, $id, mb_substr($detalhe, 0, 200), ip_cliente(), agora()]);
-}

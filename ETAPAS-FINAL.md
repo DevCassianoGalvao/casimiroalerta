@@ -11,7 +11,14 @@ Plano em `PLANO-FINAL.md`.
   - [x] HTTPS forçado em produção; IP e protocolo do proxy só com `confiar_proxy`
   - [x] Páginas de confirmação e resposta do e-mail saíram de `/demo/` para `/alertas/`
   - [x] `sala_token` vazio por padrão
-- [ ] Etapa 2 — Contas e acesso (usuários, senha, 2FA, sessão, auditoria)
+- [x] Etapa 2 — Contas e acesso (usuários, senha, 2FA, sessão, auditoria)
+  - [x] Tela de usuários (criar com senha temporária, editar perfil, desativar, reativar, zerar 2FA, desbloquear, encerrar sessões); nunca fica sem coordenador
+  - [x] Política de senha (12+, lista de senhas comuns, sem nome/e-mail/matrícula) e troca obrigatória no primeiro acesso
+  - [x] "Esqueci minha senha": link de uso único de 30 min, sem revelar se o e-mail existe; fila `emails_saida`
+  - [x] 2FA por app autenticador (TOTP, segredo cifrado com libsodium), obrigatório para coordenador fora da demonstração, 10 códigos de recuperação
+  - [x] Bloqueio por conta (5 erros = 15 min) além do limite por IP
+  - [x] Sessões registradas: expiram por inatividade (30 min painel, 240 min campo), lista em "Minha conta", encerrar uma ou todas
+  - [x] Trilha de auditoria (`auditoria`): logins, falhas, ações POST da API, contas, exportações e consulta a dados pessoais (caso com contato, famílias, vulneráveis); tela com filtro e CSV
 - [ ] Etapa 3 — Proteção de dados (fotos, links, protocolo, antispam, criptografia, retenção, titular)
 - [ ] Etapa 4 — Cadastros administrativos e importação de dados oficiais
 - [ ] Etapa 5 — Comunicação real (Brevo, fila, webhooks, Telegram)

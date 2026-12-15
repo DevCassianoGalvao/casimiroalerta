@@ -15,6 +15,16 @@ return [
     'hsts' => false,                    // Strict-Transport-Security (padrão: só em produção)
     'confiar_proxy' => false,           // true só atrás de proxy/CDN confiável (lê X-Forwarded-Proto e o IP real)
 
+    // ---------- Segurança das contas ----------
+    // Chave para cifrar dados sensíveis (segredo do 2FA e, depois, dados pessoais). OBRIGATÓRIA em produção.
+    // Gere com: php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"  e guarde uma cópia fora do servidor.
+    'chave_app' => '',
+    'exigir_2fa' => ['coordenador'],    // perfis obrigados a usar app autenticador (não vale com 'demo' ligado)
+    'login_max_falhas' => 5,            // erros seguidos até bloquear a conta
+    'login_bloqueio_min' => 15,         // minutos de bloqueio
+    'sessao_inatividade_min' => 30,     // painel: sessão expira após X minutos sem uso
+    'sessao_inatividade_campo_min' => 240, // agente de campo (celular na vistoria)
+
     // ---------- Banco (MySQL 5.7+ ou MariaDB 10.3+) ----------
     'db' => [
         'host' => '127.0.0.1',

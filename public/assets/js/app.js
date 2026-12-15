@@ -184,3 +184,10 @@ document.addEventListener('click', function (e) {
 document.addEventListener('change', function (e) {
   if (e.target.matches('[data-auto-envio]') && e.target.form) e.target.form.submit();
 });
+// Formulários com data-confirmar="mensagem": pedem confirmação antes de enviar.
+document.addEventListener('submit', async function (e) {
+  const f = e.target;
+  if (!f.matches || !f.matches('form[data-confirmar]') || f.dataset.confirmado) return;
+  e.preventDefault();
+  if (await CA.confirmar(f.dataset.confirmar, 'Confirmar')) { f.dataset.confirmado = '1'; f.submit(); }
+});
