@@ -82,11 +82,22 @@ function api_pn_caso_acao(): void
             registrar((int) $a['id'], 'nota', 'Nota interna: ' . $t, false, $u);
             break;
         case 'encaminhar': // E7
-            $sec = $d['secretaria'] ?? '';
-            if (!in_array($sec, SECRETARIAS, true)) throw new InvalidArgumentException('Escolha a secretaria.');
+            $sec = (string) ($d['secretaria'] ?? '');
+            $secRow = secretaria_por_nome($sec);
+            if (!$secRow) throw new InvalidArgumentException('Escolha a secretaria.');
             // Sempre um link novo: o anterior (se houver) deixa de valer.
-            q('UPDATE avisos SET secretaria=?, secretaria_token=?, secretaria_token_expira_em=?, secretaria_status=?, atualizado_em=? WHERE id=?', [$sec, token(16), link_expira('secretaria'), 'Recebido', agora(), $a['id']]);
-            registrar((int) $a['id'], 'encaminhado', "Encaminhado à secretaria de $sec (link sem login enviado).", true, $u);
+            $tk = token(16); $vale = link_expira('secretaria');
+            q('UPDATE avisos SET secretaria=?, secretaria_token=?, secretaria_token_expira_em=?, secretaria_status=?, atualizado_em=? WHERE id=?', [$sec, $tk, $vale, 'Recebido', agora(), $a['id']]);
+            $porEmail = '';
+            if (!empty($secRow['email'])) {
+                // Só o necessário para a secretaria agir: sem nome, telefone ou e-mail do morador.
+                $cat = categoria((int) $a['categoria_id']);
+                $corpo = '<p>A Defesa Civil encaminhou um caso para a Secretaria de ' . e($sec) . '.</p><p><strong>' . e($a['protocolo']) . '</strong> · ' . e($cat['nome'] ?? '') . ' · ' . e(bairro_nome((int) $a['bairro_id'])) . ($a['endereco'] ? '<br>' . e($a['endereco']) : '') . '</p>'
+                    . email_botao(url_abs('secretaria/?t=' . $tk), 'Abrir o caso e atualizar') . '<p style="font-size:13px;color:#555">O link vale até ' . e(data_br($vale)) . ' e não precisa de senha. Não encaminhe este e-mail para fora da Prefeitura.</p>';
+                email_enviar((string) $secRow['email'], 'Caso ' . $a['protocolo'] . ' encaminhado pela Defesa Civil', email_simples('Caso encaminhado pela Defesa Civil', $corpo), 'secretaria');
+                $porEmail = ' e enviado por e-mail';
+            }
+            registrar((int) $a['id'], 'encaminhado', "Encaminhado à secretaria de $sec (link sem login gerado$porEmail).", true, $u);
             mudar_status(q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]), 'encaminhado', $u, "Secretaria: $sec");
             break;
         case 'trote':
@@ -103,7 +114,7 @@ function api_pn_aviso_telefone(): void
 {
     $u = usuario(); $d = entrada();
     $cat = categoria((int) ($d['categoria_id'] ?? 0));
-    if (!$cat) throw new InvalidArgumentException('Escolha o tipo de risco.');
+    if (!$cat || !(int) $cat['ativo']) throw new InvalidArgumentException('Escolha o tipo de risco.');
     $lat = (float) ($d['lat'] ?? 0); $lng = (float) ($d['lng'] ?? 0);
     if (abs($lat) < 1) throw new InvalidArgumentException('Marque o local no mapa.');
     if (mb_strlen(trim((string) ($d['descricao'] ?? ''))) < 5) throw new InvalidArgumentException('Descreva o aviso.');

@@ -26,7 +26,7 @@ function api_pub_mapa(): void
         if (($nivelOrd[$a['nivel']] ?? 0) > ($nivelOrd[$porBairro[$bid] ?? ''] ?? 0)) $porBairro[$bid] = $a['nivel'];
     }
     $bs = array_map(fn($b) => ['id' => (int) $b['id'], 'nome' => $b['nome'], 'lat' => (float) $b['lat'], 'lng' => (float) $b['lng'], 'geojson' => json_decode($b['geojson'], true), 'nivel' => $porBairro[$b['id']] ?? null], bairros());
-    $areas = cfg('mostrar_areas_publico') ? array_map(fn($a) => ['id' => (int) $a['id'], 'nome' => $a['nome'], 'tipo' => $a['tipo'], 'nivel' => $a['nivel'], 'descricao' => $a['descricao'], 'geojson' => json_decode($a['geojson'], true)], areas_risco()) : [];
+    $areas = cfg('mostrar_areas_publico') ? array_map(fn($a) => ['id' => (int) $a['id'], 'nome' => $a['nome'], 'tipo' => $a['tipo'], 'nivel' => $a['nivel'], 'descricao' => $a['descricao'], 'ilustrativo' => (bool) $a['ilustrativo'], 'geojson' => json_decode($a['geojson'], true)], areas_risco()) : [];
     $cr = crise_estado();
     $out = ['bairros' => $bs, 'areas' => $areas, 'alertas' => array_map(fn($a) => ['id' => (int) $a['id'], 'titulo' => $a['titulo'], 'nivel' => $a['nivel'], 'criado_em' => $a['criado_em'], 'bairros' => array_values($a['bairros'])], $ativos), 'crise' => (bool) $cr['ativo']];
     if ($cr['ativo']) $out += api_crise_dados();
@@ -86,7 +86,7 @@ function api_pub_aviso_criar(): void
     if (!limite_uso('aviso-d:' . $disp, (int) cfg('limite_avisos_dispositivo_hora', 10), 3600) || !limite_uso('aviso:' . ip_cliente(), (int) cfg('limite_avisos_ip_hora', 60), 3600))
         erro_json('Muitos avisos deste aparelho em pouco tempo. Aguarde um pouco. Em emergência ligue 199.', 429);
     $cat = categoria((int) ($d['categoria_id'] ?? 0));
-    if (!$cat || $cat['slug'] === 'pedido-ajuda') throw new InvalidArgumentException('Escolha o tipo de risco.');
+    if (!$cat || $cat['slug'] === 'pedido-ajuda' || !(int) $cat['ativo']) throw new InvalidArgumentException('Escolha o tipo de risco.');
     $lat = (float) ($d['lat'] ?? 0); $lng = (float) ($d['lng'] ?? 0);
     if (abs($lat) < 1 || abs($lng) < 1) throw new InvalidArgumentException('Marque o local no mapa.');
     $desc = trim((string) ($d['descricao'] ?? ''));

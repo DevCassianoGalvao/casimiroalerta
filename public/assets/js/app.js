@@ -100,9 +100,10 @@
     return { color: CA.cor[nivel], weight: 2.5, fillColor: CA.cor[nivel], fillOpacity: 0.28 };
   };
   CA.estiloArea = function (a) {
-    const alto = a.nivel === 'alto';
-    return { color: alto ? '#7A1F18' : '#8A4B00', weight: 2, fillColor: alto ? '#B3261E' : '#F28C28', fillOpacity: 0.28, dashArray: '6 4' };
+    const alto = a.nivel === 'alto' || a.nivel === 'muito_alto';
+    return { color: alto ? '#7A1F18' : '#8A4B00', weight: a.nivel === 'muito_alto' ? 3 : 2, fillColor: alto ? '#B3261E' : '#F28C28', fillOpacity: 0.28, dashArray: '6 4' };
   };
+  CA.nivelArea = { muito_alto: 'muito alto', alto: 'alto', medio: 'médio' };
   CA.tipoArea = { inundacao: 'Inundação', deslizamento: 'Deslizamento', erosao: 'Erosão / ressaca', alagamento: 'Alagamento' };
 
   CA.pino = function (prio, fechado) {

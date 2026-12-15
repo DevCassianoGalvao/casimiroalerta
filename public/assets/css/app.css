@@ -617,3 +617,10 @@ details.card > :last-child{margin-bottom:20px}
 .filtros-aud{display:flex;flex-wrap:wrap;gap:var(--e2);align-items:flex-end}
 .filtros-aud .campo{margin:0;min-width:150px}
 .codigo-consulta{font-family:var(--f-titulo, inherit);letter-spacing:.12em;font-size:1.15em}
+
+/* ---------- Cadastros (abas) ---------- */
+.abas{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--linha);margin-bottom:var(--e4)}
+.abas a{display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:10px 10px 0 0;font-weight:700;color:var(--azul);text-decoration:none;margin-bottom:-2px;border-bottom:3px solid transparent}
+.abas a:hover{background:var(--azul-50)}
+.abas a.ativo{border-bottom-color:var(--laranja);background:#fff}
+.abas a:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}

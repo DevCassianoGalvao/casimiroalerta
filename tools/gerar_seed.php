@@ -48,7 +48,7 @@ function pip(array $ring, float $lat, float $lng): bool {
 }
 
 $sql[] = 'SET NAMES utf8mb4;';
-foreach (['meta','usuarios','bairros','areas_risco','categorias','avisos','aviso_fotos','aviso_historico','vistorias','inscritos','inscrito_bairros','modelos_alerta','alertas','alerta_bairros','alerta_envios','crise','pontos_apoio','interdicoes','pedidos_ajuda','familias','danos','vulneraveis','log_acesso','simulacoes','chuva_estacoes','sugestoes','limite_uso','codigos_recuperacao','senha_tokens','sessoes','auditoria','emails_saida','descadastros','pedidos_titular','rotinas'] as $t) $sql[] = "TRUNCATE TABLE $t;";
+foreach (['meta','usuarios','bairros','areas_risco','categorias','avisos','aviso_fotos','aviso_historico','vistorias','inscritos','inscrito_bairros','modelos_alerta','alertas','alerta_bairros','alerta_envios','crise','pontos_apoio','interdicoes','pedidos_ajuda','familias','danos','vulneraveis','log_acesso','simulacoes','chuva_estacoes','sugestoes','limite_uso','codigos_recuperacao','senha_tokens','sessoes','auditoria','emails_saida','descadastros','pedidos_titular','rotinas','secretarias','configuracoes'] as $t) $sql[] = "TRUNCATE TABLE $t;";
 ins('meta', ['chave', 'valor'], [['seed_ref', REF], ['datas_ajustadas', '0']]);
 
 // ---------- Usuários (senha de demonstração: demo123) ----------
@@ -171,6 +171,11 @@ $M = [
     [8, 'Informativo – monitoramento', 'informativo', 'informativo', 'Defesa Civil monitora as condições em {bairros}', "A Defesa Civil está monitorando as condições do tempo em {bairros}. Não há risco imediato neste momento.\n\nSe perceber qualquer sinal de risco, avise pelo site ou ligue 199."],
 ];
 ins('modelos_alerta', ['id', 'titulo', 'tipo', 'nivel', 'assunto', 'corpo'], $M);
+
+// ---------- Secretarias (e-mail vazio: o encaminhamento fica só pelo link) ----------
+$S = [];
+foreach (['Obras', 'Meio Ambiente', 'Serviços Públicos', 'Saúde', 'Assistência Social', 'Trânsito'] as $i => $n) $S[] = [$i + 1, $n, null, 1, $i + 1, REF];
+ins('secretarias', ['id', 'nome', 'email', 'ativo', 'ordem', 'criado_em'], $S);
 
 // ---------- Avisos (~120 nos últimos 12 meses) ----------
 $mes_peso = [1 => 9, 2 => 7, 3 => 8, 4 => 4, 5 => 2, 6 => 2, 7 => 1, 8 => 1, 9 => 2, 10 => 4, 11 => 6, 12 => 9];

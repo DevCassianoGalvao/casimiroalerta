@@ -69,7 +69,7 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
           <div class="campo"><label for="lk">Link sem login para a secretaria</label><input id="lk" type="text" readonly value="<?= e($lk) ?>"><?php if ($a['secretaria_token_expira_em']): ?><span class="peq">Vale até <?= e(data_br($a['secretaria_token_expira_em'])) ?>. Encaminhar de novo gera outro link e cancela este.</span><?php endif; ?></div>
           <div class="linha-btn"><button class="btn btn-peq btn-claro" type="button" data-copiar="#lk"><?= icone('copy', 16) ?> Copiar link</a></button><a class="btn btn-peq btn-claro" target="_blank" href="<?= e($lk) ?>">Abrir como a secretaria</a></div>
         <?php else: ?>
-          <div class="campo"><label for="sec">Secretaria</label><select id="sec"><?php foreach (SECRETARIAS as $s): ?><option><?= e($s) ?></option><?php endforeach; ?></select></div>
+          <div class="campo"><label for="sec">Secretaria</label><select id="sec"><?php foreach (secretarias() as $s): ?><option><?= e($s['nome']) ?></option><?php endforeach; ?></select></div>
           <button class="btn btn-peq" type="button" data-acao="encaminhar">Encaminhar e gerar link</button>
           <p class="peq espaco">A secretaria recebe um link sem login para atualizar o caso. O morador vê a resposta no protocolo.</p>
         <?php endif; ?>

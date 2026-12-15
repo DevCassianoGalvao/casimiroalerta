@@ -16,7 +16,7 @@
     });
     (d.areas || []).forEach((a) => {
       L.geoJSON(a.geojson, { style: CA.estiloArea(a) }).addTo(grupo)
-        .bindPopup('<strong>' + CA.esc(a.nome) + '</strong><br>' + CA.esc(CA.tipoArea[a.tipo] || a.tipo) + ' · risco ' + (a.nivel === 'alto' ? 'alto' : 'médio') + '<br><small>Área ilustrativa</small>');
+        .bindPopup('<strong>' + CA.esc(a.nome) + '</strong><br>' + CA.esc(CA.tipoArea[a.tipo] || a.tipo) + ' · risco ' + (CA.nivelArea[a.nivel] || a.nivel) + (a.ilustrativo ? '<br><small>Área ilustrativa</small>' : ''));
     });
     if (crise) {
       (d.interdicoes || []).forEach((i) => {

@@ -85,6 +85,7 @@ app/           config, bootstrap (conexão, sessão, CSRF), lib/ (geo, domínio,
 sql/           migrations/ (NNN_*.sql, aplicadas em ordem), seed-inicial.sql, seed-demo.sql (gerado por tools/gerar_seed.php)
 tools/         instalar.php, migrar.php, cron.php, mover_fotos.php, cifrar_dados.php, gerar_seed.php, gerar_icones.php
 storage/       fotos dos avisos (fora do document root; não vai para o Git)
+docs/dados-oficiais.md  como importar bairros e áreas de risco oficiais
 docs/lgpd/     inventário de dados, política, termo de uso, roteiro de incidente, cláusulas e pendências
 .cpanel.yml    deploy pelo Git
 ```
@@ -97,8 +98,10 @@ API: `public/api/?a=<ação>`. Prefixos: `pub_` público, `pn_` operador/coorden
 
 Proteção de dados (Etapa 3): contato do morador, famílias, vulneráveis e pedidos de titular cifrados no banco (libsodium, `chave_app`); fotos privadas com link assinado de validade curta e hash SHA-256; links sem login (abrigo, secretaria) com validade e botão para gerar outro; consulta de protocolo pelo número exige o código de 6 letras entregue ao morador; limite por aparelho e bloqueio após trotes; descadastro só por POST, apagando o e-mail; política de privacidade (`/privacidade.php`) e pedido do titular (`/meus-dados.php`, tratado em **Painel → LGPD**); prazos de guarda no bloco `retencao` do config, aplicados pelo cron. Dados do encarregado ficam no config (`encarregado`). Documentos em `docs/lgpd/`.
 
+Cadastros (Etapa 4): em **Painel → Cadastros** o coordenador mantém categorias (com checklist da vistoria), bairros e áreas de risco (importação de GeoJSON/KML/KMZ com prévia no mapa), modelos de alerta, secretarias (com e-mail para o encaminhamento) e as configurações de uso diário (nome, telefones, textos, encarregado, regras). Esses valores ficam na tabela `configuracoes` e valem sobre o arquivo; banco, chaves, ambiente e segurança só mudam no `app/config.php`.
+
 ## 7. Limites do protótipo
 
-- **Bairros e áreas de risco são aproximados e ilustrativos** (polígonos gerados, não são limites oficiais). Os nomes das localidades precisam ser conferidos com a Prefeitura.
+- **Bairros e áreas de risco da demonstração são ilustrativos.** Os oficiais entram por **Painel → Cadastros → Importar arquivo oficial** (GeoJSON, KML ou KMZ; passo a passo em `docs/dados-oficiais.md`).
 - E-mail simulado (Brevo não integrado); aviso do plantão por notificação do navegador e consulta a cada 5 s (sem web push); chuva simulada (sem Cemaden/INMET); PDF pelo "Salvar como PDF" do navegador.
 - Fotos dos avisos de demonstração são ilustrações por categoria.

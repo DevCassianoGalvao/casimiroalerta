@@ -30,7 +30,15 @@ Plano em `PLANO-FINAL.md`.
   - [x] Rotinas de retenção e limpeza em `tools/cron.php` (`rotinas`), prazos no config
   - [x] Política de privacidade, pedido do titular (art. 18) com protocolo e prazo de 15 dias, tela **LGPD** no painel
   - [x] `docs/lgpd/`: inventário, política, termo de uso, roteiro de incidente, cláusulas para o contrato, pendências com a Prefeitura
-- [ ] Etapa 4 — Cadastros administrativos e importação de dados oficiais
+- [x] Etapa 4 — Cadastros administrativos e importação de dados oficiais
+  - [x] Tela **Cadastros** (coordenador), com abas e auditoria de toda alteração
+  - [x] Categorias: criar, editar, checklist da vistoria, ícone, ordem, desativar (some do formulário; a API recusa); apagar só sem avisos
+  - [x] Bairros e áreas de risco: importação de GeoJSON, KML e KMZ com prévia no mapa; casamento por nome sem acento; recusa UTM e KML com DOCTYPE; grau "muito alto"; áreas desativáveis
+  - [x] Recalcular bairro/área dos avisos; em sobreposição vale a área de maior risco
+  - [x] Modelos de alerta: criar, editar, desativar, ordem
+  - [x] Secretarias em tabela, com e-mail: o encaminhamento manda o link por e-mail (sem dados pessoais do morador)
+  - [x] Configurações editáveis pela tela (identidade, telefones, textos, encarregado, regras) em lista fechada; voltar ao valor do arquivo
+  - [x] `docs/dados-oficiais.md`: de onde vêm os arquivos e como converter shapefile no QGIS
 - [ ] Etapa 5 — Comunicação real (Brevo, fila, webhooks, Telegram)
 - [ ] Etapa 6 — Fluxos (laudo, FIDE, moderação, crise estática, mapas)
 - [ ] Etapa 7 — Qualidade e operação (testes, CI, backup, VPS, manuais)

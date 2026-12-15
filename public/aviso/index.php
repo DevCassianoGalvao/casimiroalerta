@@ -5,7 +5,7 @@ $area = null;
 if (!empty($_GET['area'])) $area = q_row('SELECT * FROM areas_risco WHERE slug=?', [(string) $_GET['area']]);
 $catPre = $_GET['cat'] ?? null;
 if ($area) $catPre = $catPre ?: ['inundacao' => 'rio', 'deslizamento' => 'barranco', 'erosao' => 'erosao', 'alagamento' => 'alagamento'][$area['tipo']] ?? null;
-$cats = array_values(array_filter(categorias(), fn($c) => $c['slug'] !== 'pedido-ajuda'));
+$cats = categorias_para_aviso();
 $centro = null;
 if ($area) { $g = json_decode($area['geojson'], true)['coordinates'][0]; $n = count($g) - 1; $centro = [array_sum(array_column(array_slice($g, 0, $n), 1)) / $n, array_sum(array_column(array_slice($g, 0, $n), 0)) / $n]; }
 cabecalho(['titulo' => 'Avisar um risco', 'nav' => 'aviso/', 'mapa' => true, 'js' => ['aviso.js', 'cadastro.js']]);

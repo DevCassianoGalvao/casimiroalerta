@@ -91,7 +91,7 @@ if ($emCrise):
   <section class="secao"><div class="secao-cab"><h2>Mapa de alertas e áreas de risco</h2></div>
     <div id="mapa" class="mapa mapa-alto" data-modo="normal"></div>
     <div class="legenda"><span><i style="background:#1D4E89;opacity:.5"></i>Bairro com alerta informativo</span><span><i style="background:#FFC83D"></i>Atenção</span><span><i style="background:#F28C28"></i>Alerta</span><span><i style="background:#B3261E"></i>Máximo</span><span><i style="background:repeating-linear-gradient(-45deg,#B3261E 0 3px,#F6D3D0 3px 6px);border:1px dashed #7A1F18"></i>Área de risco</span></div>
-    <p class="peq">Limites de bairros e áreas de risco <strong>ilustrativos</strong>, para demonstração. O mapa não mostra avisos individuais de moradores.</p>
+    <p class="peq"><?php if ((int) q_val('SELECT (SELECT COUNT(*) FROM bairros WHERE ilustrativo=1) + (SELECT COUNT(*) FROM areas_risco WHERE ilustrativo=1 AND ativo=1)')): ?>Alguns limites de bairros e áreas de risco são <strong>ilustrativos</strong>. <?php endif; ?>O mapa não mostra avisos individuais de moradores.</p>
   </section>
 
   <section class="secao grade g2">

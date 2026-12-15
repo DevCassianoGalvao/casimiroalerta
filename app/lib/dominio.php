@@ -22,17 +22,24 @@ const STATUS_PUBLICO = [
 ];
 const SECRETARIAS = ['Obras', 'Meio Ambiente', 'Serviços Públicos', 'Saúde', 'Assistência Social', 'Trânsito'];
 
-function categorias(): array
+function categorias(bool $recarregar = false): array
 {
     static $c = null;
-    return $c ??= q_all('SELECT * FROM categorias ORDER BY ordem');
+    if ($recarregar) $c = null;
+    return $c ??= q_all('SELECT * FROM categorias ORDER BY ordem, nome');
+}
+/** Categorias que o morador e o operador podem escolher num aviso novo (sem as desativadas e sem o pedido de ajuda da crise). */
+function categorias_para_aviso(): array
+{
+    return array_values(array_filter(categorias(), fn($c) => (int) ($c['ativo'] ?? 1) === 1 && $c['slug'] !== 'pedido-ajuda'));
 }
 function categoria(int $id): ?array { foreach (categorias() as $c) if ((int) $c['id'] === $id) return $c; return null; }
 function categoria_slug(string $slug): ?array { foreach (categorias() as $c) if ($c['slug'] === $slug) return $c; return null; }
 
-function bairros(): array
+function bairros(bool $recarregar = false): array
 {
     static $b = null;
+    if ($recarregar) $b = null;
     return $b ??= q_all('SELECT id,nome,slug,geojson,lat,lng FROM bairros ORDER BY nome');
 }
 function bairro_nome(?int $id): string
@@ -40,10 +47,11 @@ function bairro_nome(?int $id): string
     foreach (bairros() as $b) if ((int) $b['id'] === $id) return $b['nome'];
     return '—';
 }
-function areas_risco(): array
+function areas_risco(bool $recarregar = false): array
 {
     static $a = null;
-    return $a ??= q_all('SELECT * FROM areas_risco ORDER BY nome');
+    if ($recarregar) $a = null;
+    return $a ??= q_all('SELECT * FROM areas_risco WHERE ativo=1 ORDER BY nome');
 }
 
 function detectar_bairro(float $lat, float $lng): ?int
@@ -56,10 +64,16 @@ function detectar_bairro(float $lat, float $lng): ?int
     }
     return $melhor;
 }
+/** Área de risco que contém o ponto. Se houver sobreposição, vale a de maior grau de risco. */
 function detectar_area(float $lat, float $lng): ?array
 {
-    foreach (areas_risco() as $a) if (geojson_contem($a['geojson'], $lat, $lng)) return $a;
-    return null;
+    $grau = ['muito_alto' => 3, 'alto' => 2, 'medio' => 1];
+    $melhor = null;
+    foreach (areas_risco() as $a) {
+        if (!geojson_contem($a['geojson'], $lat, $lng)) continue;
+        if (!$melhor || ($grau[$a['nivel']] ?? 0) > ($grau[$melhor['nivel']] ?? 0)) $melhor = $a;
+    }
+    return $melhor;
 }
 
 function subir_prioridade(string $p): string { return $p === 'monitorar' ? 'media' : 'alta'; }

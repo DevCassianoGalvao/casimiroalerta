@@ -10,6 +10,8 @@ mb_internal_encoding('UTF-8');
 /** Lê uma configuração: cfg('cores.azul'). */
 function cfg(string $chave, $padrao = null)
 {
+    // Valores editados na tela Cadastros (tabela configuracoes) valem sobre o arquivo, só para a lista fechada.
+    if (empty($GLOBALS['CFG_BANCO']) && function_exists('config_carregar_banco') && in_array(explode('.', $chave, 2)[0], config_raizes_editaveis(), true)) config_carregar_banco();
     $v = $GLOBALS['CFG'];
     foreach (explode('.', $chave) as $p) {
         if (!is_array($v) || !array_key_exists($p, $v)) return $padrao;
@@ -206,7 +208,7 @@ function cabecalhos_seguranca(): void
     header_remove('X-Powered-By');
 }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 if (PHP_SAPI !== 'cli') {
     if (cfg('forcar_https', em_producao()) && !https_ativo()) {

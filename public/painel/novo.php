@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 exigir_login(['coordenador', 'operador']);
-$cats = array_values(array_filter(categorias(), fn($c) => $c['slug'] !== 'pedido-ajuda'));
+$cats = categorias_para_aviso();
 cabecalho(['titulo' => 'Aviso por telefone', 'area' => 'painel', 'nav' => 'painel/novo.php', 'mapa' => true, 'js' => ['novo.js']]);
 ?>
 <div class="wrap estreito">

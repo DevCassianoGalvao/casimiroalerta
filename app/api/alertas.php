@@ -44,7 +44,7 @@ function api_pn_alerta_previa(): void
 
 function api_pn_alerta_modelos(): void
 {
-    json_out(['modelos' => q_all('SELECT * FROM modelos_alerta ORDER BY id'), 'pontos' => q_all('SELECT id,nome,bairro_id FROM pontos_apoio WHERE tipo<>"doacao" ORDER BY nome'),
+    json_out(['modelos' => q_all('SELECT * FROM modelos_alerta WHERE ativo=1 ORDER BY ordem, id'), 'pontos' => q_all('SELECT id,nome,bairro_id FROM pontos_apoio WHERE tipo<>"doacao" ORDER BY nome'),
         'inscritos' => ['total' => (int) q_val('SELECT COUNT(*) FROM inscritos WHERE confirmado=1'),
             'por_bairro' => q_all('SELECT b.id,b.nome,COUNT(i.id) n FROM bairros b LEFT JOIN inscrito_bairros ib ON ib.bairro_id=b.id LEFT JOIN inscritos i ON i.id=ib.inscrito_id AND i.confirmado=1 GROUP BY b.id,b.nome ORDER BY b.nome')]]);
 }
