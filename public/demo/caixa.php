@@ -10,7 +10,7 @@ if ($email !== '') {
     foreach ($envios as $v) $msgs[] = ['tipo' => 'alerta', 'k' => 'a' . $v['id'], 'assunto' => $v['assunto'], 'quando' => $v['criado_em'], 'aberto' => (bool) $v['aberto'], 'nivel' => $v['nivel'], 'v' => $v];
     foreach (q_all('SELECT id,assunto,criado_em FROM emails_saida WHERE para=? ORDER BY id DESC LIMIT 30', [$email]) as $t) $msgs[] = ['tipo' => 'tx', 'k' => 't' . $t['id'], 'assunto' => $t['assunto'], 'quando' => $t['criado_em'], 'aberto' => true, 'nivel' => null, 'id' => (int) $t['id']];
     usort($msgs, fn($x, $y) => strcmp((string) $y['quando'], (string) $x['quando']));
-    if ($insc && !$insc['confirmado']) array_unshift($msgs, ['tipo' => 'conf', 'k' => 'conf', 'assunto' => 'Confirme o seu cadastro nos alertas', 'quando' => $insc['criado_em'], 'aberto' => false, 'nivel' => null]);
+    if ($insc && !$insc['confirmado'] && !q_val("SELECT id FROM emails_saida WHERE para=? AND tipo='confirmacao'", [$email])) array_unshift($msgs, ['tipo' => 'conf', 'k' => 'conf', 'assunto' => 'Confirme o seu cadastro nos alertas', 'quando' => $insc['criado_em'], 'aberto' => false, 'nivel' => null]);
 }
 $sel = $_GET['m'] ?? ($msgs[0]['k'] ?? null);
 $html = null;

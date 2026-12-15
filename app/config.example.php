@@ -108,6 +108,34 @@ return [
     'upload_dir' => dirname(__DIR__) . '/storage/avisos', // FORA da pasta pública; as fotos saem por public/foto.php
     'upload_max_mb' => 8,
 
-    // E-mail: SIMULADO no protótipo. Nada sai de verdade.
-    'brevo' => ['ativo' => false, 'api_key' => '', 'remetente' => 'alerta@exemplo.com'],
+    // ---------- E-mail ----------
+    // 'simulado': nada sai (aparece na caixa de demonstração). 'brevo': envio real pela API transacional.
+    // O envio é feito pelo cron (tools/cron.php a cada minuto) e, nos alertas, também enquanto a tela de progresso está aberta.
+    'email' => [
+        'motor' => 'simulado',
+        'remetente' => 'alerta@exemplo.com',      // domínio verificado no Brevo (SPF, DKIM e DMARC no DNS)
+        'remetente_nome' => 'Defesa Civil de Casimiro de Abreu',
+        'responder_para' => '',                   // vazio = sem resposta
+        'concorrencia' => 6,                      // requisições simultâneas ao Brevo
+        'lote_alertas' => 600,                    // e-mails de alerta por execução do cron
+        'lote_transacional' => 100,
+        'tentativas' => 6,                        // depois disso o envio fica como erro
+    ],
+    'brevo' => [
+        'api_key' => '',                          // Brevo → SMTP & API → API Keys
+        'webhook_token' => '',                    // 32+ caracteres aleatórios; vai na URL do webhook (?t=...)
+        // 'url' => 'https://api.brevo.com/v3',   // só para testes
+    ],
+
+    // ---------- Aviso ao plantão ----------
+    // Caso novo de prioridade alta e caso alto parado há mais de 'escalonamento_min' minutos.
+    // A mensagem não leva dados pessoais do morador: protocolo, tipo, bairro e o link do painel.
+    'telegram' => [
+        'ativo' => false,
+        'bot_token' => '',                        // criado com o @BotFather; o bot entra só no grupo da equipe
+        'chat_id' => '',                          // id do grupo do plantão (começa com -100…)
+    ],
+    'plantao' => [
+        'emails' => [],                           // ex.: ['plantao@exemplo.gov.br']
+    ],
 ];

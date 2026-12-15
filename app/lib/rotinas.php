@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /**
- * Rotinas automáticas, chamadas pelo cron (tools/cron.php, a cada 5 minutos).
+ * Rotinas automáticas, chamadas pelo cron (tools/cron.php, a cada minuto).
  * Cada rotina tem um intervalo mínimo; a execução fica registrada na tabela "rotinas".
  */
 
@@ -23,10 +23,14 @@ function rotinas_executar(bool $forcar = false, ?callable $log = null): array
     return $out;
 }
 
-/** nome => [intervalo em segundos, função]. Outras etapas acrescentam rotinas aqui (fila de e-mail, escalonamento). */
+/** nome => [intervalo em segundos, função]. Intervalo 0 = toda vez que o cron roda. */
 function rotinas_lista(): array
 {
     return [
+        'emails' => [0, fn() => fila_emails_processar((int) cfg('email.lote_transacional', 100))],
+        'alertas' => [0, 'fila_alertas_processar'],
+        'plantao' => [0, fn() => plantao_processar()],
+        'escalonamento' => [60, 'rotina_escalonamento'],
         'limpeza' => [3600, 'rotina_limpeza'],
         'retencao' => [86400, 'rotina_retencao'],
     ];
@@ -71,6 +75,8 @@ function rotina_retencao(): string
     // 6. Auditoria, e-mails enviados, pedidos de ajuda com localização
     $r[] = 'auditoria: ' . q('DELETE FROM auditoria WHERE criado_em < ?', [dias_atras(ret('auditoria_dias', 1825))])->rowCount();
     $r[] = 'e-mails: ' . q('DELETE FROM emails_saida WHERE criado_em < ?', [dias_atras(ret('emails_dias', 90))])->rowCount();
+    $r[] = 'eventos de e-mail: ' . q('DELETE FROM webhook_eventos WHERE criado_em < ?', [dias_atras(ret('emails_dias', 90))])->rowCount();
+    $r[] = 'avisos ao plantão: ' . q('DELETE FROM plantao_avisos WHERE criado_em < ?', [dias_atras(ret('emails_dias', 90))])->rowCount();
     $r[] = 'localização de "estou seguro": ' . q('UPDATE pedidos_ajuda SET lat=NULL, lng=NULL WHERE lat IS NOT NULL AND criado_em < ?', [dias_atras(ret('localizacao_resposta_dias', 365))])->rowCount();
     auditar('retencao', 'lgpd', null, mb_substr(implode('; ', $r), 0, 255), ['id' => null, 'nome' => 'Sistema']);
     return implode('; ', $r);

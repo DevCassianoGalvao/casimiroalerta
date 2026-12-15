@@ -2,9 +2,8 @@
 declare(strict_types=1);
 
 /**
- * E-mail SIMULADO. No protótipo nada sai de verdade: o conteúdo é montado aqui e aparece
- * na "caixa de entrada de demonstração" (public/demo/caixa.php). Na versão final, esta camada
- * chama a API transacional do Brevo.
+ * Conteúdo dos e-mails (alertas, confirmação, transacionais). O envio fica em envio.php:
+ * motor "simulado" (aparece na caixa de demonstração) ou "brevo" (API transacional).
  */
 
 const NIVEL_COR = ['informativo' => ['#1D4E89', '#FFFFFF'], 'amarelo' => ['#FFC83D', '#3B2C00'], 'laranja' => ['#F28C28', '#0B2A4A'], 'vermelho' => ['#B3261E', '#FFFFFF']];
@@ -60,7 +59,7 @@ function render_email_alerta(array $alerta, array $nomesBairros, ?array $ponto, 
     if ($ponto) $h .= '<div style="margin:14px 0;padding:10px 12px;background:#EAF3EC;border-left:4px solid #1B6E3C;font-size:14px"><strong>Ponto de apoio de referência:</strong><br>' . e($ponto['nome']) . '<br>' . e($ponto['endereco'] ?? '') . '</div>';
     $h .= '<div style="margin-top:18px">' . $btn($mapa, 'Ver no mapa', '#1D4E89', '#fff') . $btn($seguro, 'Estou seguro', '#1B6E3C', '#fff') . $btn($ajuda, 'Preciso de ajuda', '#B3261E', '#fff') . '</div>';
     $h .= '<p style="font-size:12px;color:#444;border-top:1px solid #ddd;padding-top:10px;margin-top:16px"><strong>' . e(cfg('aviso_email')) . '</strong><br>Alerta oficial por SMS: cadastre seu CEP no ' . e(cfg('telefones.sms_idap')) . ' (IDAP).</p>';
-    $h .= '<p style="font-size:11px;color:#666">Você recebe este e-mail porque se cadastrou nos alertas da Defesa Civil de Casimiro de Abreu. <a href="' . e($sair) . '">Cancelar o cadastro</a>.' . ($previa ? ' (Pré-visualização.)' : '') . '<br>Mensagem de DEMONSTRAÇÃO: nenhum e-mail real foi enviado.</p></div></div></body></html>';
+    $h .= '<p style="font-size:11px;color:#666">Você recebe este e-mail porque se cadastrou nos alertas da Defesa Civil de Casimiro de Abreu. <a href="' . e($sair) . '">Cancelar o cadastro</a>.' . ($previa ? ' (Pré-visualização.)' : '') . '' . (email_motor() === 'simulado' ? '<br>Mensagem de DEMONSTRAÇÃO: nenhum e-mail real foi enviado.' : '') . '</p></div></div></body></html>';
     return $h;
 }
 
@@ -70,7 +69,7 @@ function render_email_confirmacao(array $insc, array $nomesBairros): string
     return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#EEF2F7;font-family:Arial,Helvetica,sans-serif;color:#222"><div style="max-width:560px;margin:0 auto;background:#fff"><div style="background:#0B2A4A;color:#fff;padding:14px 18px"><strong>' . e(cfg('nome')) . '</strong> · ' . e(cfg('orgao')) . '</div>'
         . '<div style="padding:18px"><h1 style="font-size:20px;color:#0B2A4A;margin:0 0 12px">Confirme o seu cadastro</h1><p>Recebemos o pedido para enviar alertas da Defesa Civil para <strong>' . e($insc['email']) . '</strong>, para: <strong>' . e(lista_bairros_txt($nomesBairros)) . '</strong>.</p>'
         . '<p><a href="' . e($link) . '" style="display:block;background:#F28C28;color:#0B2A4A;text-decoration:none;font-weight:bold;padding:14px;border-radius:8px;text-align:center">Confirmar cadastro</a></p>'
-        . '<p style="font-size:12px;color:#444">Se não foi você, ignore esta mensagem. ' . e(cfg('aviso_email')) . '<br>Mensagem de DEMONSTRAÇÃO: nenhum e-mail real foi enviado.</p></div></div></body></html>';
+        . '<p style="font-size:12px;color:#444">Se não foi você, ignore esta mensagem. ' . e(cfg('aviso_email')) . '' . (email_motor() === 'simulado' ? '<br>Mensagem de DEMONSTRAÇÃO: nenhum e-mail real foi enviado.' : '') . '</p></div></div></body></html>';
 }
 
 function alerta_bairros_nomes(int $alertaId): array
@@ -115,34 +114,15 @@ function alerta_criar(array $d, array $u, ?int $simId = null): array
     return q_row('SELECT * FROM alertas WHERE id=?', [$id]);
 }
 
-/** Processa um lote da fila: entrega (com alguns erros) e abre (simulado). */
-function alerta_processar_fila(int $alertaId, int $lote = 60): array
-{
-    $fila = q_all('SELECT id FROM alerta_envios WHERE alerta_id=? AND status="fila" ORDER BY id LIMIT ' . (int) $lote, [$alertaId]);
-    foreach ($fila as $f) q('UPDATE alerta_envios SET status=? WHERE id=?', [($f['id'] % 41 === 0) ? 'erro' : 'entregue', $f['id']]);
-    $ent = (int) q_val('SELECT COUNT(*) FROM alerta_envios WHERE alerta_id=? AND status="entregue"', [$alertaId]);
-    $ab = (int) q_val('SELECT COUNT(*) FROM alerta_envios WHERE alerta_id=? AND aberto=1', [$alertaId]);
-    $meta = (int) round($ent * 0.46);
-    if ($ab < $meta) {
-        $n = min($meta - $ab, max(4, (int) ceil($ent * 0.12)));
-        q('UPDATE alerta_envios SET aberto=1 WHERE alerta_id=? AND status="entregue" AND aberto=0 ORDER BY RAND() LIMIT ' . $n, [$alertaId]);
-        $ab += $n;
-    }
-    $er = (int) q_val('SELECT COUNT(*) FROM alerta_envios WHERE alerta_id=? AND status="erro"', [$alertaId]);
-    $fl = (int) q_val('SELECT COUNT(*) FROM alerta_envios WHERE alerta_id=? AND status="fila"', [$alertaId]);
-    q('UPDATE alertas SET entregues=?, abertos=?, erros=? WHERE id=?', [$ent, $ab, $er, $alertaId]);
-    return ['entregues' => $ent, 'abertos' => $ab, 'erros' => $er, 'fila' => $fl];
-}
-
 // ---------- E-mails transacionais (senha, confirmações, avisos) ----------
 
 /**
- * Coloca um e-mail na fila de saída (tabela emails_saida). Enquanto o envio real não está ligado
- * (Etapa 5: Brevo), a mensagem fica marcada como "simulado" e aparece na caixa de demonstração.
+ * Coloca um e-mail na fila de saída (tabela emails_saida). Com o motor "brevo" ele fica "pendente"
+ * e o cron envia; no motor "simulado" fica marcado como "simulado" e aparece na caixa de demonstração.
  */
 function email_enviar(string $para, string $assunto, string $html, string $tipo): int
 {
-    $real = (bool) cfg('brevo.ativo', false);
+    $real = email_motor() === 'brevo';
     return q_ins('INSERT INTO emails_saida (para,assunto,html,tipo,status,criado_em) VALUES (?,?,?,?,?,?)',
         [strtolower($para), mb_substr($assunto, 0, 200), $html, $tipo, $real ? 'pendente' : 'simulado', agora()]);
 }

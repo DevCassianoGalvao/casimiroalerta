@@ -3,6 +3,10 @@ require __DIR__ . '/../../app/bootstrap.php';
 sessao();
 $a = null; $erro = null; $completo = false;
 if (!empty($_GET['t'])) { $a = q_row('SELECT * FROM avisos WHERE token=?', [(string) $_GET['t']]); $completo = (bool) $a; if (!$a) $erro = 'Link de acompanhamento inválido.'; }
+$parou = false;
+if ($a && $completo && $_SERVER['REQUEST_METHOD'] === 'POST' && csrf_ok() && ($_POST['acao'] ?? '') === 'parar_email') {
+    q('UPDATE avisos SET notificar_email=0 WHERE id=?', [$a['id']]); $a['notificar_email'] = 0; $parou = true;
+}
 elseif (!empty($_GET['p'])) {
     if (!limite_uso('protocolo:' . ip_cliente(), 30, 3600)) $erro = 'Muitas consultas deste aparelho. Aguarde um pouco ou use o link de acompanhamento.';
     else {
@@ -39,6 +43,10 @@ cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) 
       <p><?= e($a['descricao']) ?></p>
       <?php if ($fotos): ?><div class="fotos"><?php foreach ($fotos as $f): ?><img src="<?= e(foto_url($f['arquivo'])) ?>" alt="Foto enviada no aviso" loading="lazy"><?php endforeach; ?></div><?php endif; ?>
       <div id="mapa-prot" class="mapa espaco" style="height:260px" data-lat="<?= e($a['lat']) ?>" data-lng="<?= e($a['lng']) ?>"></div>
+    <?php endif; ?>
+    <?php if ($completo && $a['email'] && !$a['contato_apagado_em']): ?>
+      <?php if ($parou): ?><p class="aviso-flash flash-ok espaco" role="status">Pronto. Você não recebe mais e-mails sobre este aviso; o andamento continua nesta página.</p>
+      <?php elseif ($a['notificar_email']): ?><form method="post" class="espaco"><?= csrf_campo() ?><input type="hidden" name="acao" value="parar_email"><p class="peq">Você recebe por e-mail as mudanças deste aviso. <button class="btn btn-claro btn-peq" type="submit">Parar de receber e-mails</button></p></form><?php endif; ?>
     <?php endif; ?>
     <p class="peq espaco">Esta página atualiza sozinha a cada minuto. <a href="<?= e($_SERVER['REQUEST_URI']) ?>">Atualizar agora</a></p>
   </div>

@@ -1,7 +1,7 @@
 <?php
 /**
- * Rotinas automáticas. No cPanel, em "Cron Jobs", a cada 5 minutos:
- *   php /home/USUARIO/casimiro-alerta/tools/cron.php >/dev/null 2>&1
+ * Rotinas automáticas. No cPanel, em "Cron Jobs", a cada minuto (cada rotina tem seu intervalo):
+ *   * * * * * php /home/USUARIO/casimiro-alerta/tools/cron.php >/dev/null 2>&1
  * Opções: --forcar (roda tudo agora)  --verbose (mostra o resultado)
  */
 declare(strict_types=1);

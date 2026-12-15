@@ -155,7 +155,11 @@ function criar_aviso(array $d): array
         registrar((int) $pai['id'], 'somado', 'Novo aviso de morador somado ao caso (' . $id . ').', false, null, 'Sistema', $quando);
         recalcular_grupo((int) $pai['id']);
     }
-    return q_row('SELECT * FROM avisos WHERE id=?', [$id]);
+    $novo = q_row('SELECT * FROM avisos WHERE id=?', [$id]);
+    // Plantão: caso novo de prioridade alta, ou caso que subiu para alta ao somar avisos (uma vez por caso).
+    $alvo = $pai ? q_row('SELECT * FROM avisos WHERE id=?', [$pai['id']]) : $novo;
+    if ($alvo['prioridade'] === 'alta' && empty($d['simulacao_id']) && !in_array($alvo['status'], ['encerrado', 'sem_risco'], true)) plantao_notificar($alvo, 'novo');
+    return $novo;
 }
 
 /** Muda o status, registra no histórico e marca a primeira resposta. */
@@ -170,6 +174,7 @@ function mudar_status(array $aviso, string $novo, ?array $u, string $detalhe = '
     q("UPDATE avisos SET $set WHERE id=?", $p);
     registrar((int) $aviso['id'], 'status', 'Status: ' . STATUS[$aviso['status']] . ' → ' . STATUS[$novo] . ($detalhe ? ". $detalhe" : ''), false, $u, $autor);
     registrar((int) $aviso['id'], 'status_publico', STATUS_PUBLICO[$novo] ?? STATUS[$novo], true, $u, $autor);
+    if (!in_array($novo, ['novo', 'agrupado'], true)) aviso_notificar_morador($aviso, 'A situação do seu aviso mudou:', STATUS_PUBLICO[$novo] ?? STATUS[$novo]);
 }
 
 function espera_min(array $a): int

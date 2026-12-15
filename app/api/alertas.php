@@ -20,6 +20,9 @@ function api_pub_inscrever(): void
     // Consentimento (LGPD art. 8º): guarda a versão do texto aceito, quando e de onde.
     q('UPDATE inscritos SET aceite_versao=?, aceite_em=?, aceite_ip=? WHERE id=?', [(string) cfg('privacidade_versao', '1'), agora(), ip_cliente(), $i['id']]);
     foreach ($bs as $b) q('INSERT INTO inscrito_bairros (inscrito_id,bairro_id) VALUES (?,?)', [$i['id'], $b]);
+    // E-mail de confirmação (opt-in duplo). Até 3 por endereço por dia, para ninguém usar o formulário para encher a caixa de outra pessoa.
+    if (!$i['confirmado'] && limite_uso('conf:' . email_hash($email), 3, 86400))
+        email_enviar($email, 'Confirme o seu cadastro nos alertas da Defesa Civil', render_email_confirmacao($i, array_map('bairro_nome', $bs)), 'confirmacao');
     json_out(['ok' => true, 'ja_confirmado' => (bool) $i['confirmado'], 'caixa' => demo_ativo() ? url('demo/caixa.php?email=' . urlencode($email)) : null]);
 }
 

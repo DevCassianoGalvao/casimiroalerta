@@ -39,6 +39,13 @@ Plano em `PLANO-FINAL.md`.
   - [x] Secretarias em tabela, com e-mail: o encaminhamento manda o link por e-mail (sem dados pessoais do morador)
   - [x] Configurações editáveis pela tela (identidade, telefones, textos, encarregado, regras) em lista fechada; voltar ao valor do arquivo
   - [x] `docs/dados-oficiais.md`: de onde vêm os arquivos e como converter shapefile no QGIS
-- [ ] Etapa 5 — Comunicação real (Brevo, fila, webhooks, Telegram)
+- [x] Etapa 5 — Comunicação real (Brevo, fila, webhooks, Telegram)
+  - [x] Motor de e-mail no config (`simulado`/`brevo`); envio pela API do Brevo, uma mensagem por pessoa com descadastro no cabeçalho (List-Unsubscribe)
+  - [x] Filas de e-mail e alertas no cron (a cada minuto), em lotes, com nova tentativa e espera crescente; erro permanente não repete
+  - [x] Webhook do Brevo com token: entregue, aberto, bounce, spam e descadastro atualizam o envio e a lista
+  - [x] Confirmação do cadastro por e-mail (limite por endereço)
+  - [x] Morador recebe por e-mail a mudança de status e a resposta do caso, com link do protocolo; pode parar de receber
+  - [x] Plantão por Telegram e e-mail: aviso de prioridade alta e escalonamento de caso parado, sem dados pessoais, sem repetir
+  - [x] Tela **Envios**: motor, configuração que falta, cron, contagens, erros, eventos, teste e reprocessamento
 - [ ] Etapa 6 — Fluxos (laudo, FIDE, moderação, crise estática, mapas)
 - [ ] Etapa 7 — Qualidade e operação (testes, CI, backup, VPS, manuais)

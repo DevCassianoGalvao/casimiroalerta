@@ -208,7 +208,7 @@ function cabecalhos_seguranca(): void
     header_remove('X-Powered-By');
 }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros', 'envio'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 if (PHP_SAPI !== 'cli') {
     if (cfg('forcar_https', em_producao()) && !https_ativo()) {

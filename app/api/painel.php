@@ -64,6 +64,7 @@ function api_pn_caso_acao(): void
             if ($t === '') throw new InvalidArgumentException('Escreva a resposta.');
             q('UPDATE avisos SET resposta_publica=?, atualizado_em=?, primeira_resposta_em=COALESCE(primeira_resposta_em,?) WHERE id=?', [mb_substr($t, 0, 1000), agora(), agora(), $a['id']]);
             registrar((int) $a['id'], 'resposta', 'Resposta da Defesa Civil: ' . mb_substr($t, 0, 400), true, $u);
+            aviso_notificar_morador($a, 'A Defesa Civil respondeu ao seu aviso:', mb_substr($t, 0, 1000));
             break;
         case 'atribuir':
             $ag = (int) ($d['agente_id'] ?? 0);
