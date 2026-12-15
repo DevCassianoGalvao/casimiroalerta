@@ -51,7 +51,7 @@ function saude_checagens(): array
         $falta = email_pronto_para_enviar();
         return $falta ? ['falha', $falta] : ['ok', 'Brevo configurado'];
     });
-    $exec('mapa', fn() => em_producao() && mapa_usa_osm_publico() ? ['alerta', 'produção usando o OpenStreetMap público: contrate um provedor (mapa_provedor)'] : ['ok', 'provedor configurado']);
+    $exec('mapa', fn() => em_producao() && mapa_usa_osm_publico() ? ['ok', 'OpenStreetMap público (decisão do projeto; trocar por mapa_provedor se houver bloqueio)'] : ['ok', 'provedor configurado']);
     $exec('seguranca', function () {
         $p = [];
         if (em_producao() && !https_ativo()) $p[] = 'sem HTTPS';

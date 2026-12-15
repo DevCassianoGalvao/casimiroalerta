@@ -56,7 +56,7 @@ Sem token: só `ok`, `alerta` ou `falha` (503). Com `?t=saude_token`: cada checa
 | backup | mais de 26 h sem backup | `php tools/backup.php` na mão e ver o erro |
 | crise_estatica | página desatualizada | permissão de escrita em `public/` para `crise.html` |
 | email | motor simulado em produção | `email.motor = 'brevo'` e `base_url` |
-| mapa | OSM público em produção | contratar provedor e preencher `mapa_provedor` |
+| mapa | (só informa) | o mapa usa o OSM público; se o fundo do mapa parar de carregar, preencher `mapa_provedor` |
 | seguranca | HTTPS, chave ou demo fora do padrão | seguir a mensagem |
 
 ## Incidentes

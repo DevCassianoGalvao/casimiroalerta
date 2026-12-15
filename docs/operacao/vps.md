@@ -8,7 +8,6 @@ O sistema não precisa de Node, Composer nem Docker no servidor: só Nginx, PHP-
 
 - **Domínio** definido e o DNS apontando para o IP da VPS (registro A, e AAAA se houver IPv6).
 - **Conta do Brevo** com o domínio remetente autenticado (SPF, DKIM, DMARC).
-- **Provedor de mapas** contratado e com a chave restrita ao domínio.
 - **Chaves novas** para produção (não reaproveite as da homologação):
   ```bash
   php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"   # chave_app
@@ -72,7 +71,7 @@ cd app
 cp app/config.example.php app/config.php && chmod 640 app/config.php
 mkdir -p storage/avisos storage/backups && chmod 750 storage storage/avisos storage/backups
 ```
-Preencha `app/config.php`: `ambiente => 'producao'`, `demo => false`, bloco `db`, `base_url` (com https), `chave_app`, `email`/`brevo`, `telegram`, `plantao`, `mapa_provedor`, `backup` (`ativo => true`, `chave`), `saude_token`, encarregado (LGPD).
+Preencha `app/config.php`: `ambiente => 'producao'`, `demo => false`, bloco `db`, `base_url` (com https), `chave_app`, `email`/`brevo`, `telegram`, `plantao`, `backup` (`ativo => true`, `chave`), `saude_token`, encarregado (LGPD).
 
 Repositório privado: use uma *deploy key* só de leitura (GitHub → Settings → Deploy keys).
 
