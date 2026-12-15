@@ -27,7 +27,7 @@ cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) 
   <?php else:
     $cat = categoria((int) $a['categoria_id']);
     $hist = q_all('SELECT acao,detalhe,autor,criado_em FROM aviso_historico WHERE aviso_id=? AND publico=1 ORDER BY id', [$a['id']]);
-    $fotos = $completo ? q_all('SELECT arquivo FROM aviso_fotos WHERE aviso_id=? ORDER BY id', [$a['id']]) : [];
+    $fotos = $completo ? fotos_visiveis((int) $a['id'], 'morador') : [];
     $pai = $a['caso_pai_id'] ? q_row('SELECT protocolo FROM avisos WHERE id=?', [$a['caso_pai_id']]) : null;
   ?>
   <div class="card">
@@ -40,7 +40,7 @@ cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) 
     <ol class="linha" id="linha"><?php foreach ($hist as $h): ?><li><time><?= e(data_br($h['criado_em'])) ?></time><?= e($h['detalhe']) ?></li><?php endforeach; ?></ol>
     <?php if ($completo): ?>
       <h2 class="espaco">Seu aviso</h2>
-      <p><?= e($a['descricao']) ?></p>
+      <p><?= e(aviso_relato($a)) ?></p>
       <?php if ($fotos): ?><div class="fotos"><?php foreach ($fotos as $f): ?><img src="<?= e(foto_url($f['arquivo'])) ?>" alt="Foto enviada no aviso" loading="lazy"><?php endforeach; ?></div><?php endif; ?>
       <div id="mapa-prot" class="mapa espaco" style="height:260px" data-lat="<?= e($a['lat']) ?>" data-lng="<?= e($a['lng']) ?>"></div>
     <?php endif; ?>

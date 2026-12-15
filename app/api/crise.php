@@ -16,6 +16,7 @@ function api_co_crise_toggle(): void
     if ($ativo) q('UPDATE crise SET ativo=1, nivel=?, ativado_em=?, atualizado_em=? WHERE id=1', [in_array($d['nivel'] ?? '', array_keys(NIVEIS), true) ? $d['nivel'] : 'laranja', agora(), agora()]);
     else q('UPDATE crise SET ativo=0, por_simulacao=0, atualizado_em=? WHERE id=1', [agora()]);
     q('UPDATE sugestoes SET status="aceita" WHERE tipo="crise" AND status="aberta"');
+    crise_estatica_atualizar();
     json_out(['ok' => true, 'ativo' => (bool) $ativo]);
 }
 
@@ -25,6 +26,7 @@ function api_pn_crise_salvar(): void
     if (!isset(NIVEIS[$d['nivel'] ?? ''])) throw new InvalidArgumentException('Nível inválido.');
     if (trim((string) ($d['titulo'] ?? '')) === '') throw new InvalidArgumentException('Informe o título.');
     q('UPDATE crise SET nivel=?, titulo=?, texto=?, doar=?, voluntario=?, atualizado_em=? WHERE id=1', [$d['nivel'], mb_substr($d['titulo'], 0, 160), $d['texto'] ?? '', $d['doar'] ?? '', $d['voluntario'] ?? '', agora()]);
+    crise_estatica_atualizar();
     json_out(['ok' => true]);
 }
 
@@ -44,9 +46,10 @@ function api_pn_ponto_salvar(): void
             array_merge($campos, [$lat, $lng, 0, token(16), agora(), detectar_bairro($lat, $lng)]));
         q('UPDATE pontos_apoio SET token_expira_em=? WHERE id=LAST_INSERT_ID()', [link_expira('abrigo')]);
     }
+    crise_estatica_atualizar();
     json_out(['ok' => true]);
 }
-function api_pn_ponto_excluir(): void { q('DELETE FROM pontos_apoio WHERE id=?', [(int) (entrada()['id'] ?? 0)]); json_out(['ok' => true]); }
+function api_pn_ponto_excluir(): void { q('DELETE FROM pontos_apoio WHERE id=?', [(int) (entrada()['id'] ?? 0)]); crise_estatica_atualizar(); json_out(['ok' => true]); }
 
 /** Gera um novo link para o responsável do ponto (o anterior deixa de valer). */
 function api_pn_ponto_novo_link(): void
@@ -64,10 +67,11 @@ function api_pn_interd_salvar(): void
     $coords = array_map(fn($p) => [round((float) $p[1], 6), round((float) $p[0], 6)], $pts); // [lng,lat]
     $geo = count($coords) === 1 ? ['type' => 'Point', 'coordinates' => $coords[0]] : ['type' => 'LineString', 'coordinates' => $coords];
     q_ins('INSERT INTO interdicoes (tipo,nome,geojson,motivo,ativa,criado_em) VALUES (?,?,?,?,1,?)', [($d['tipo'] ?? '') === 'rota' ? 'rota' : 'interdicao', mb_substr(trim((string) ($d['nome'] ?? 'Sem nome')) ?: 'Sem nome', 0, 140), json_encode($geo), mb_substr((string) ($d['motivo'] ?? ''), 0, 200), agora()]);
+    crise_estatica_atualizar();
     json_out(['ok' => true]);
 }
-function api_pn_interd_toggle(): void { q('UPDATE interdicoes SET ativa=1-ativa WHERE id=?', [(int) (entrada()['id'] ?? 0)]); json_out(['ok' => true]); }
-function api_pn_interd_excluir(): void { q('DELETE FROM interdicoes WHERE id=?', [(int) (entrada()['id'] ?? 0)]); json_out(['ok' => true]); }
+function api_pn_interd_toggle(): void { q('UPDATE interdicoes SET ativa=1-ativa WHERE id=?', [(int) (entrada()['id'] ?? 0)]); crise_estatica_atualizar(); json_out(['ok' => true]); }
+function api_pn_interd_excluir(): void { q('DELETE FROM interdicoes WHERE id=?', [(int) (entrada()['id'] ?? 0)]); crise_estatica_atualizar(); json_out(['ok' => true]); }
 
 /** E6: o responsável do abrigo atualiza a lotação com um link secreto, sem login. */
 function api_pub_abrigo(): void
@@ -83,6 +87,7 @@ function api_pub_abrigo_atualizar(): void
     if (!$p) erro_json('Link inválido.', 404);
     $oc = max(0, min(5000, (int) ($d['ocupacao'] ?? 0)));
     q('UPDATE pontos_apoio SET ocupacao=?, atualizado_em=? WHERE id=?', [$oc, agora(), $p['id']]);
+    crise_estatica_atualizar();
     json_out(['ok' => true, 'ocupacao' => $oc, 'situacao' => lotacao_situacao((int) $p['capacidade'], $oc)]);
 }
 

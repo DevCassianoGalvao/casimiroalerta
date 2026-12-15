@@ -6,9 +6,9 @@ if (!$a) { http_response_code(404); cabecalho(['area' => 'painel']); echo '<div 
 foreach (['nome', 'telefone', 'email'] as $k) $a[$k] = decifrar($a[$k]);
 if ($a['nome'] || $a['telefone'] || $a['email']) log_acesso($u, 'avisos', (int) $a['id'], 'abriu o caso ' . $a['protocolo'] . ' (contato do morador)');
 $cat = categoria((int) $a['categoria_id']);
-$fotos = q_all('SELECT arquivo,origem FROM aviso_fotos WHERE aviso_id=? ORDER BY id', [$a['id']]);
+$fotos = q_all('SELECT id,arquivo,origem,oculta,oculta_motivo FROM aviso_fotos WHERE aviso_id=? ORDER BY id', [$a['id']]);
 $hist = q_all('SELECT * FROM aviso_historico WHERE aviso_id=? ORDER BY id DESC', [$a['id']]);
-$filhos = q_all('SELECT id,protocolo,criado_em,descricao FROM avisos WHERE caso_pai_id=? ORDER BY id', [$a['id']]);
+$filhos = q_all('SELECT id,protocolo,criado_em,descricao,descricao_oculta FROM avisos WHERE caso_pai_id=? ORDER BY id', [$a['id']]);
 $agentes = q_all("SELECT id,nome FROM usuarios WHERE perfil IN ('agente','operador') AND ativo=1 ORDER BY perfil='agente' DESC, nome");
 $vist = q_row('SELECT * FROM vistorias WHERE aviso_id=? ORDER BY id DESC LIMIT 1', [$a['id']]);
 $area = $a['area_risco_id'] ? q_row('SELECT nome FROM areas_risco WHERE id=?', [$a['area_risco_id']]) : null;
@@ -26,17 +26,18 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
     <div class="grade">
       <section class="card">
         <h2>O aviso</h2>
-        <p><?= e($a['descricao']) ?></p>
+        <?php if ($a['descricao_oculta']): ?><div class="caixa-aviso"><strong>Relato oculto pela moderação</strong> (<?= e($a['descricao_oculta_motivo']) ?>). Só a equipe vê o original:<p class="moderada" style="margin:6px 0 0"><?= e($a['descricao']) ?></p></div><?php else: ?><p><?= e($a['descricao']) ?></p><?php endif; ?>
         <p class="peq">Recebido em <?= e(data_br($a['criado_em'])) ?> (<?= e(tempo_rel($a['criado_em'])) ?>) · origem: <?= e($a['origem']) ?> · bairro: <strong><?= e(bairro_nome((int) $a['bairro_id'])) ?></strong><?= $a['endereco'] ? ' · ' . e($a['endereco']) : '' ?></p>
         <?php if ($area): ?><p class="caixa-aviso">Local dentro de área de risco mapeada: <strong><?= e($area['nome']) ?></strong>.</p><?php endif; ?>
         <p class="peq">Código de consulta do morador: <strong class="codigo-consulta"><?= e(protocolo_codigo($a['token'])) ?></strong> (informe junto com o protocolo a quem avisou por telefone).</p>
         <?php if ($a['trote']): ?><p class="caixa-perigo">Marcado como <strong>aviso falso (trote)</strong>.</p><?php endif; ?>
         <?php if ($a['nome'] || $a['telefone'] || $a['email']): ?><p class="peq"><strong>Contato do morador:</strong> <?= e(trim(($a['nome'] ?: '') . ' ' . ($a['telefone'] ?: '') . ' ' . ($a['email'] ?: ''))) ?></p><?php else: ?><p class="peq">Aviso anônimo (sem contato).</p><?php endif; ?>
-        <?php if ($fotos): ?><div class="fotos"><?php foreach ($fotos as $f): ?><a href="<?= e(foto_url($f['arquivo'])) ?>" target="_blank"><img src="<?= e(foto_url($f['arquivo'])) ?>" alt="Foto do caso (<?= e($f['origem']) ?>)" loading="lazy"></a><?php endforeach; ?></div><?php endif; ?>
+        <?php if ($fotos): ?><div class="fotos"><?php foreach ($fotos as $f): ?><figure style="margin:0"><a href="<?= e(foto_url($f['arquivo'])) ?>" target="_blank"><img src="<?= e(foto_url($f['arquivo'])) ?>" alt="Foto do caso (<?= e($f['origem']) ?>)" loading="lazy"<?= $f['oculta'] ? ' class="moderada"' : '' ?>></a>
+          <figcaption class="peq"><?= e($f['origem']) ?><?= $f['oculta'] ? ' · <strong>oculta</strong> (' . e($f['oculta_motivo']) . ')' : '' ?><br><button class="btn btn-peq btn-claro" type="button" data-moderar="foto" data-foto="<?= (int) $f['id'] ?>" data-ocultar="<?= $f['oculta'] ? 0 : 1 ?>"><?= $f['oculta'] ? 'Mostrar de novo' : 'Ocultar' ?></button></figcaption></figure><?php endforeach; ?></div><?php endif; ?>
       </section>
       <section class="card"><h2>Local</h2><div id="mapa-caso" class="mapa" style="height:280px"></div></section>
-      <?php if ($filhos): ?><section class="card"><h2><?= count($filhos) ?> aviso(s) de outros moradores somados</h2><ul><?php foreach ($filhos as $f): ?><li><strong><?= e($f['protocolo']) ?></strong> · <?= e(tempo_rel($f['criado_em'])) ?> · <?= e(mb_substr($f['descricao'], 0, 100)) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
-      <?php if ($vist): ?><section class="card"><h2>Vistoria</h2><p><strong>Decisão:</strong> <?= e(STATUS[$vist['decisao']] ?? $vist['decisao']) ?></p><p><?= e($vist['laudo']) ?></p><p class="peq">Assinado por <?= e($vist['assinatura_nome']) ?> (<?= e($vist['assinatura_matricula']) ?>) em <?= e(data_br($vist['criado_em'])) ?></p></section><?php endif; ?>
+      <?php if ($filhos): ?><section class="card"><h2><?= count($filhos) ?> aviso(s) de outros moradores somados</h2><ul><?php foreach ($filhos as $f): ?><li><strong><?= e($f['protocolo']) ?></strong> · <?= e(tempo_rel($f['criado_em'])) ?> · <?= e(mb_substr(aviso_relato($f), 0, 100)) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
+      <?php if ($vist): ?><section class="card"><h2>Vistoria<?= $vist['numero'] ? ' · laudo ' . e($vist['numero']) : '' ?></h2><p><strong>Decisão:</strong> <?= e(STATUS[$vist['decisao']] ?? $vist['decisao']) ?></p><p><?= e($vist['laudo']) ?></p><p class="peq">Assinado por <?= e($vist['assinatura_nome']) ?> (<?= e($vist['assinatura_matricula']) ?>) em <?= e(data_br($vist['criado_em'])) ?></p></section><?php endif; ?>
     </div>
 
     <div class="grade">
@@ -73,6 +74,12 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
           <button class="btn btn-peq" type="button" data-acao="encaminhar">Encaminhar e gerar link</button>
           <p class="peq espaco">A secretaria recebe um link sem login para atualizar o caso. O morador vê a resposta no protocolo.</p>
         <?php endif; ?>
+      </section>
+      <section class="card" id="moderacao"><h2>Moderação</h2>
+        <p class="peq">Oculte o relato ou uma foto que exponha terceiros (rosto, placa, casa), tenha ofensa ou nada a ver com o risco. Nada é apagado: a equipe continua vendo o original, e fica registrado quem ocultou e por quê. O morador, a secretaria e a TV deixam de ver.</p>
+        <div class="campo"><label for="mod-motivo">Motivo</label><input id="mod-motivo" type="text" maxlength="200" placeholder="Ex.: foto mostra o rosto de um vizinho"></div>
+        <button class="btn btn-peq btn-claro" type="button" data-moderar="relato" data-ocultar="<?= $a['descricao_oculta'] ? 0 : 1 ?>"><?= $a['descricao_oculta'] ? 'Mostrar o relato de novo' : 'Ocultar o relato' ?></button>
+        <?php if ($fotos): ?><p class="peq espaco">Para as fotos, use o botão embaixo de cada uma.</p><?php endif; ?>
       </section>
       <section class="card"><h2>Nota interna</h2><div class="campo"><textarea id="nota" rows="2" aria-label="Nota interna"></textarea></div><button class="btn btn-peq btn-claro" type="button" data-acao="nota">Registrar nota</button></section>
       <section class="card"><h2>Histórico completo</h2><ol class="linha hist"><?php foreach ($hist as $h): ?><li class="<?= $h['publico'] ? '' : 'priv' ?>"><time><?= e(data_br($h['criado_em'])) ?> · <?= e($h['autor']) ?> <?= $h['publico'] ? '· visível ao morador' : '· interno' ?></time><?= e($h['detalhe']) ?></li><?php endforeach; ?></ol></section>

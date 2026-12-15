@@ -92,7 +92,20 @@ return [
 
     // ---------- Mapa ----------
     'mapa' => ['lat' => -22.5000, 'lng' => -42.1500, 'zoom' => 11],
-    'mapa_tiles' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    // Provedor dos blocos do mapa. O OpenStreetMap público serve para desenvolvimento;
+    // a política dele não permite o tráfego de produção de um serviço público. Em produção,
+    // contrate um provedor (ex.: MapTiler, Stadia, Carto) e restrinja a chave ao domínio.
+    // {chave} na url é trocado pela chave. Exemplo MapTiler:
+    //   'url' => 'https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key={chave}',
+    //   'atribuicao' => '&copy; MapTiler &copy; colaboradores do OpenStreetMap',
+    'mapa_provedor' => [
+        'url' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        'atribuicao' => '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        'chave' => '',
+        'max_zoom' => 19,
+    ],
+    // Página leve do modo crise (public/crise.html), gerada a cada mudança e conferida pelo cron.
+    'crise_estatica' => ['ativo' => true],
     'mostrar_areas_publico' => true,    // pergunta 7 da reunião: mostrar áreas de risco ao público?
 
     // ---------- Demonstração (só fora de produção) ----------

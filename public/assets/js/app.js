@@ -91,7 +91,8 @@
     if (typeof L === 'undefined') { const e = document.getElementById(id); if (e) e.innerHTML = '<p class="caixa-aviso">O mapa não pôde ser carregado.</p>'; return null; }
     L.Icon.Default.imagePath = CA.url('assets/vendor/leaflet/images/');
     const m = L.map(id, { zoomControl: true, scrollWheelZoom: opts.scroll !== false, tap: true }).setView([opts.lat || CA.mapa_cfg.lat, opts.lng || CA.mapa_cfg.lng], opts.zoom || CA.mapa_cfg.zoom);
-    L.tileLayer(CA.tiles, { maxZoom: 19, attribution: '&copy; colaboradores do <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(m);
+    const t = CA.tiles || {};
+    L.tileLayer(t.url, { maxZoom: t.max_zoom || 19, subdomains: t.subdominios || 'abc', attribution: t.atribuicao || '' }).addTo(m);
     return m;
   };
 

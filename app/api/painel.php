@@ -10,7 +10,7 @@ function linha_aviso(array $a): array
         'bairro' => bairro_nome((int) $a['bairro_id']), 'bairro_id' => (int) $a['bairro_id'], 'prioridade' => $a['prioridade'], 'status' => $a['status'], 'status_rotulo' => STATUS[$a['status']],
         'criado_em' => $a['criado_em'], 'espera' => $esp, 'espera_txt' => dur($esp), 'area' => (bool) $a['area_risco_id'], 'lat' => (float) $a['lat'], 'lng' => (float) $a['lng'],
         'agrupados' => (int) ($a['agrupados'] ?? 0), 'agente' => $a['agente_nome'] ?? null, 'escalado' => $escalado, 'origem' => $a['origem'], 'secretaria' => $a['secretaria'],
-        'descricao' => mb_substr((string) $a['descricao'], 0, 140), 'aberto' => in_array($a['status'], STATUS_ABERTOS, true)];
+        'descricao' => mb_substr(aviso_relato($a), 0, 140), 'aberto' => in_array($a['status'], STATUS_ABERTOS, true)];
 }
 
 function api_pn_fila(): void
@@ -178,4 +178,27 @@ function api_pn_camadas(): void
     json_out(['bairros' => array_map(fn($b) => ['id' => (int) $b['id'], 'nome' => $b['nome'], 'geojson' => json_decode($b['geojson'], true)], bairros()),
         'areas' => array_map(fn($a) => ['id' => (int) $a['id'], 'nome' => $a['nome'], 'tipo' => $a['tipo'], 'nivel' => $a['nivel'], 'geojson' => json_decode($a['geojson'], true)], areas_risco()),
         'pontos' => q_all('SELECT id,nome,tipo,lat,lng,capacidade,ocupacao FROM pontos_apoio'), 'interdicoes' => geo_decode(q_all('SELECT id,tipo,nome,geojson FROM interdicoes WHERE ativa=1'))]);
+}
+
+/** Moderação: oculta ou mostra o relato ou uma foto do caso, sem apagar (fica no histórico interno e na auditoria). */
+function api_pn_moderar(): void
+{
+    $d = entrada(); $u = usuario();
+    $a = q_row('SELECT * FROM avisos WHERE id=?', [(int) ($d['id'] ?? 0)]);
+    if (!$a) erro_json('Caso não encontrado.', 404);
+    $ocultar = !empty($d['ocultar']);
+    $motivo = mb_substr(trim((string) ($d['motivo'] ?? '')), 0, 200);
+    if ($ocultar && mb_strlen($motivo) < 5) throw new InvalidArgumentException('Escreva o motivo da moderação (ex.: rosto de terceiro, placa de carro, ofensa).');
+    if (($d['alvo'] ?? '') === 'relato') {
+        q('UPDATE avisos SET descricao_oculta=?, descricao_oculta_motivo=? WHERE id=?', [$ocultar ? 1 : 0, $ocultar ? $motivo : null, $a['id']]);
+        registrar((int) $a['id'], 'moderacao', ($ocultar ? 'Relato ocultado. Motivo: ' . $motivo : 'Relato voltou a aparecer.'), false, $u);
+    } elseif (($d['alvo'] ?? '') === 'foto') {
+        $f = q_row('SELECT id FROM aviso_fotos WHERE id=? AND aviso_id=?', [(int) ($d['foto_id'] ?? 0), $a['id']]);
+        if (!$f) erro_json('Foto não encontrada.', 404);
+        q('UPDATE aviso_fotos SET oculta=?, oculta_motivo=?, oculta_por=?, oculta_em=? WHERE id=?', [$ocultar ? 1 : 0, $ocultar ? $motivo : null, $ocultar ? $u['id'] : null, $ocultar ? agora() : null, $f['id']]);
+        registrar((int) $a['id'], 'moderacao', ($ocultar ? 'Foto ' . $f['id'] . ' ocultada. Motivo: ' . $motivo : 'Foto ' . $f['id'] . ' voltou a aparecer.'), false, $u);
+    } else {
+        throw new InvalidArgumentException('Escolha o que moderar.');
+    }
+    json_out(['ok' => true]);
 }

@@ -6,6 +6,9 @@ cabecalho(['titulo' => 'Modo crise', 'area' => 'painel', 'nav' => 'painel/crise.
 <div class="wrap" id="crise-admin" data-coord="<?= $u['perfil'] === 'coordenador' ? 1 : 0 ?>">
   <div class="cab-pagina"><h1>Modo crise</h1><a class="btn btn-claro btn-peq" target="_blank" href="<?= e(url('')) ?>">Ver a página pública</a></div>
   <section class="card" id="c-estado"></section>
+  <section class="card espaco"><h2>Página leve para divulgar</h2>
+    <p>Em pico de acesso, divulgue <a href="<?= e(url('crise.html')) ?>" target="_blank"><strong><?= e(url_abs('crise.html')) ?></strong></a> (nas redes, no texto do IDAP, no rádio). É uma página simples, sem mapa, que o servidor entrega sem consultar o banco. Ela se atualiza sozinha quando você muda o texto, os abrigos ou as interdições.</p>
+    <p class="peq">Última geração: <?= e(($x = meta_get('crise_estatica_em')) ? data_br($x) : 'ainda não gerada') ?>.</p></section>
   <div class="grade g2 espaco">
     <section class="card"><h2>Texto da página pública</h2>
       <form id="f-crise">

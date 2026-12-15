@@ -15,4 +15,10 @@
     try { await CA.api('pn_caso_acao', { corpo: Object.assign({ id, acao }, dados[acao]()) }); location.reload(); }
     catch (e) { CA.toast(e.message, true); }
   }));
+  CA.$$('[data-moderar]').forEach((b) => b.addEventListener('click', async () => {
+    const ocultar = b.dataset.ocultar === '1';
+    const corpo = { id, alvo: b.dataset.moderar, foto_id: b.dataset.foto || 0, ocultar: ocultar ? 1 : 0, motivo: val('#mod-motivo') };
+    if (ocultar && corpo.motivo.trim().length < 5) { CA.toast('Escreva o motivo no campo "Motivo" da caixa Moderação.', true); const m = CA.$('#mod-motivo'); if (m) m.focus(); return; }
+    try { await CA.api('pn_moderar', { corpo }); location.reload(); } catch (e) { CA.toast(e.message, true); }
+  }));
 })();

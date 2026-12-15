@@ -47,5 +47,12 @@ Plano em `PLANO-FINAL.md`.
   - [x] Morador recebe por e-mail a mudança de status e a resposta do caso, com link do protocolo; pode parar de receber
   - [x] Plantão por Telegram e e-mail: aviso de prioridade alta e escalonamento de caso parado, sem dados pessoais, sem repetir
   - [x] Tela **Envios**: motor, configuração que falta, cron, contagens, erros, eventos, teste e reprocessamento
-- [ ] Etapa 6 — Fluxos (laudo, FIDE, moderação, crise estática, mapas)
+- [x] Etapa 6 — Fluxos (laudo, FIDE, moderação, crise estática, mapas)
+  - [x] Laudo selado: número, versão, código de verificação, SHA-256 do conteúdo e das fotos, corrente entre selos; impresso a partir da cópia selada
+  - [x] Correção do laudo só por nova versão com motivo; a anterior fica marcada como substituída
+  - [x] Assinatura eletrônica simples pelo login (nome do cadastro, não editável); `/verificar/` público, sem dados do morador; `tools/verificar_laudos.php`
+  - [x] Relatório do evento nos 8 blocos do FIDE, com os campos que não saem do sistema preenchidos na tela e guardados por evento; COBRADE; CSV por bloco
+  - [x] Moderação: ocultar relato ou foto com motivo, sem apagar; some do protocolo, da secretaria, da fila e da TV; histórico interno e auditoria
+  - [x] `public/crise.html` gerada a cada mudança do modo crise (e conferida pelo cron), sem script e sem banco; link no painel e na página pública
+  - [x] Provedor de mapas no config (`mapa_provedor`), com chave e atribuição; CSP acompanha o domínio
 - [ ] Etapa 7 — Qualidade e operação (testes, CI, backup, VPS, manuais)

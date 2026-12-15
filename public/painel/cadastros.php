@@ -288,7 +288,7 @@ cabecalho(['titulo' => 'Cadastros', 'area' => 'painel', 'nav' => 'painel/cadastr
     </div>
   </div>
   <?php endif; ?>
-  <script type="application/json" id="geo-dados" nonce="<?= csp_nonce() ?>"><?= json_encode(['itens' => $geo, 'sel' => $id, 'mapa' => cfg('mapa'), 'tiles' => cfg('mapa_tiles')], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
+  <script type="application/json" id="geo-dados" nonce="<?= csp_nonce() ?>"><?= json_encode(['itens' => $geo, 'sel' => $id, 'mapa' => cfg('mapa'), 'tiles' => mapa_provedor()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
 
 <?php elseif ($aba === 'modelos'): ?>
   <div class="grade g2 espaco">

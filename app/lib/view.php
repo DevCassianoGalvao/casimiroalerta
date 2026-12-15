@@ -107,7 +107,7 @@ function rodape(array $o = []): void
         echo '<a class="emerg-b" href="tel:' . e($t['bombeiros']) . '" aria-label="Ligar ' . e($t['bombeiros']) . ', Bombeiros">' . icone('telefone', 20) . '<b>' . e($t['bombeiros']) . '</b><small>Bombeiros</small></a></div></aside>';
     }
     $u = usuario();
-    $ca = ['base' => base(), 'csrf' => csrf_token(), 'tiles' => cfg('mapa_tiles'), 'mapa' => cfg('mapa'),
+    $ca = ['base' => base(), 'csrf' => csrf_token(), 'tiles' => mapa_provedor(), 'mapa' => cfg('mapa'),
         'tel' => cfg('telefones'), 'user' => $u ? ['id' => (int) $u['id'], 'nome' => $u['nome'], 'perfil' => $u['perfil']] : null,
         'escalonamento' => (int) cfg('escalonamento_min'), 'idapLimite' => (int) cfg('idap_limite_caracteres'),
         'nome' => cfg('nome'), 'orgao' => cfg('orgao'), 'cores' => cfg('cores'), 'duplicado' => (int) cfg('duplicado_metros')];

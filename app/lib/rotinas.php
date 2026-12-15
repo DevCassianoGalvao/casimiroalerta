@@ -31,6 +31,7 @@ function rotinas_lista(): array
         'alertas' => [0, 'fila_alertas_processar'],
         'plantao' => [0, fn() => plantao_processar()],
         'escalonamento' => [60, 'rotina_escalonamento'],
+        'crise_estatica' => [0, fn() => crise_estatica_gerar() ? 'página de crise atualizada' : 'sem mudança'],
         'limpeza' => [3600, 'rotina_limpeza'],
         'retencao' => [86400, 'rotina_retencao'],
     ];

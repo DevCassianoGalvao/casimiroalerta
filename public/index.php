@@ -25,7 +25,7 @@ if ($emCrise):
     <?= emblema_nivel($crise['nivel']) ?>
     <h1 class="sem-marca"><?= e($crise['titulo']) ?></h1>
     <p style="max-width:70ch;font-size:1.125rem"><?= e($crise['texto']) ?></p>
-    <p class="peq">Atualizado <?= e(tempo_rel($crise['atualizado_em'])) ?>. Em risco imediato ligue <a href="tel:199" style="color:inherit;font-weight:800">199</a> ou <a href="tel:193" style="color:inherit;font-weight:800">193</a>. Alerta oficial por SMS: <strong><?= e(cfg('telefones.sms_idap')) ?></strong> (IDAP).</p>
+    <p class="peq">Atualizado <?= e(tempo_rel($crise['atualizado_em'])) ?>. Em risco imediato ligue <a href="tel:199" style="color:inherit;font-weight:800">199</a> ou <a href="tel:193" style="color:inherit;font-weight:800">193</a>. Alerta oficial por SMS: <strong><?= e(cfg('telefones.sms_idap')) ?></strong> (IDAP). Internet lenta? Abra a <a href="<?= e(url('crise.html')) ?>" style="color:inherit;font-weight:800">versão leve</a>.</p>
   </div>
 </div>
 <div class="wrap" id="modo-crise" data-hash="">

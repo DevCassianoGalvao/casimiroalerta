@@ -18,7 +18,7 @@ cabecalho(['titulo' => 'Meus casos', 'area' => 'campo', 'js' => ['campo.js']]);
       <div class="fila-topo"><?= emblema_prio($a['prioridade']) ?> <?= emblema_status($a['status']) ?> <?php if ($a['area_risco_id']): ?><span class="etiqueta etiqueta-area">Área de risco</span><?php endif; ?></div>
       <h2><?= icone($c['icone'], 24) ?> <?= e($c['nome']) ?></h2>
       <p><?= e(bairro_nome((int) $a['bairro_id'])) ?><?= $a['endereco'] ? ' · ' . e($a['endereco']) : '' ?></p>
-      <p class="peq"><?= e(mb_substr($a['descricao'], 0, 160)) ?></p>
+      <p class="peq"><?= e(mb_substr(aviso_relato($a), 0, 160)) ?></p>
       <div class="linha-btn">
         <a class="btn btn-claro btn-peq" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=<?= e($ll) ?>"><?= icone('route', 16) ?> Google Maps</a>
         <a class="btn btn-claro btn-peq" target="_blank" rel="noopener" href="https://waze.com/ul?ll=<?= e($ll) ?>&navigate=yes">Waze</a>

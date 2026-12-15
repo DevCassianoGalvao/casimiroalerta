@@ -196,7 +196,7 @@ function csp_nonce(): string
 function cabecalhos_seguranca(): void
 {
     if (PHP_SAPI === 'cli' || headers_sent()) return;
-    $tiles = parse_url((string) cfg('mapa_tiles', ''), PHP_URL_HOST);
+    $tiles = parse_url((string) (mapa_provedor()['url'] ?? ''), PHP_URL_HOST);
     $img = "'self' data: blob:" . ($tiles ? ' https://' . str_replace('{s}', '*', $tiles) : '');
     header("Content-Security-Policy: default-src 'self'; script-src 'self' 'nonce-" . csp_nonce() . "'; style-src 'self' 'unsafe-inline'; img-src $img; font-src 'self'; connect-src 'self'; worker-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
@@ -208,7 +208,7 @@ function cabecalhos_seguranca(): void
     header_remove('X-Powered-By');
 }
 
-foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros', 'envio'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
+foreach (['geo', 'dominio', 'upload', 'view', 'email', 'demo', 'cenarios', 'migrar', 'cripto', 'contas', 'rotinas', 'cadastros', 'envio', 'fluxos'] as $lib) require_once APP_ROOT . "/app/lib/$lib.php";
 
 if (PHP_SAPI !== 'cli') {
     if (cfg('forcar_https', em_producao()) && !https_ativo()) {

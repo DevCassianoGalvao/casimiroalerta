@@ -19,18 +19,25 @@ function api_ag_vistoria_salvar(): void
     if (!in_array($decisao, ['interditado', 'monitorar', 'sem_risco', 'encaminhado'], true)) throw new InvalidArgumentException('Escolha a decisão da vistoria.');
     $laudo = trim((string) ($d['laudo'] ?? ''));
     if (mb_strlen($laudo) < 10) throw new InvalidArgumentException('Escreva o laudo (mínimo de 10 letras).');
-    $nome = trim((string) ($d['assinatura_nome'] ?? ''));
-    if ($nome === '') throw new InvalidArgumentException('Informe o nome para a assinatura.');
+    // Assinatura eletrônica simples: quem assina é o usuário logado (nome do cadastro).
+    $nome = trim((string) $u['nome']);
+    $mat = trim((string) ($d['assinatura_matricula'] ?? '')) ?: (string) ($u['matricula'] ?? '');
+    $ant = q_row('SELECT id,versao,numero FROM vistorias WHERE aviso_id=? ORDER BY versao DESC, id DESC LIMIT 1', [$a['id']]);
+    if ($ant && !$ant['numero']) $ant = laudo_selar((int) $ant['id']); // laudo antigo, ainda sem selo
+    $motivo = trim((string) ($d['motivo_retificacao'] ?? ''));
+    if ($ant && mb_strlen($motivo) < 10) throw new InvalidArgumentException('Este caso já tem laudo. Explique o motivo da nova versão (mínimo de 10 letras).');
     $cat = categoria((int) $a['categoria_id']);
     $chk = []; $marcados = (array) ($d['checklist'] ?? []);
     foreach (json_decode_arr($cat['checklist']) as $item) $chk[$item] = in_array($item, $marcados, true);
     $fotos = salvar_fotos('fotos', 6);
-    q('INSERT INTO vistorias (aviso_id,agente_id,checklist,laudo,decisao,assinatura_nome,assinatura_matricula,criado_em) VALUES (?,?,?,?,?,?,?,?)',
-        [$a['id'], $u['id'], json_encode($chk, JSON_UNESCAPED_UNICODE), mb_substr($laudo, 0, 4000), $decisao, mb_substr($nome, 0, 120), mb_substr((string) ($d['assinatura_matricula'] ?? ''), 0, 30), agora()]);
+    $vid = q_ins('INSERT INTO vistorias (aviso_id,agente_id,checklist,laudo,decisao,assinatura_nome,assinatura_matricula,criado_em,versao,substitui_id,motivo_retificacao) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
+        [$a['id'], $u['id'], json_encode($chk, JSON_UNESCAPED_UNICODE), mb_substr($laudo, 0, 4000), $decisao, mb_substr($nome, 0, 120), mb_substr($mat, 0, 30), agora(),
+         $ant ? (int) $ant['versao'] + 1 : 1, $ant['id'] ?? null, $ant ? mb_substr($motivo, 0, 300) : null]);
     registrar_fotos((int) $a['id'], $fotos, 'vistoria');
+    $v = laudo_selar($vid);
     if (!$a['agente_id']) q('UPDATE avisos SET agente_id=? WHERE id=?', [$u['id'], $a['id']]);
     $a = q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]);
-    registrar((int) $a['id'], 'vistoria', 'Vistoria registrada. Decisão: ' . STATUS[$decisao] . '.', false, $u);
+    registrar((int) $a['id'], 'vistoria', ($ant ? 'Nova versão do laudo ' . $v['numero'] . ' (motivo: ' . mb_substr($motivo, 0, 200) . '). ' : 'Vistoria registrada, laudo ' . $v['numero'] . '. ') . 'Decisão: ' . STATUS[$decisao] . '.', false, $u);
     if ($a['status'] !== 'vistoriado' && $a['status'] !== $decisao) mudar_status($a, 'vistoriado', $u);
     mudar_status(q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]), $decisao, $u, 'Decisão da vistoria.');
     $resp = ['interditado' => 'Local interditado por segurança. Aguarde orientação da equipe e evite o trecho.', 'monitorar' => 'A equipe vistoriou o local e ele ficará em monitoramento.', 'sem_risco' => 'A equipe esteve no local e não encontrou risco.', 'encaminhado' => 'A equipe vistoriou e encaminhou o caso ao órgão responsável.'][$decisao];

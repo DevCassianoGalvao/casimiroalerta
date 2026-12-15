@@ -48,7 +48,7 @@ function pip(array $ring, float $lat, float $lng): bool {
 }
 
 $sql[] = 'SET NAMES utf8mb4;';
-foreach (['meta','usuarios','bairros','areas_risco','categorias','avisos','aviso_fotos','aviso_historico','vistorias','inscritos','inscrito_bairros','modelos_alerta','alertas','alerta_bairros','alerta_envios','crise','pontos_apoio','interdicoes','pedidos_ajuda','familias','danos','vulneraveis','log_acesso','simulacoes','chuva_estacoes','sugestoes','limite_uso','codigos_recuperacao','senha_tokens','sessoes','auditoria','emails_saida','descadastros','pedidos_titular','rotinas','secretarias','configuracoes','webhook_eventos','plantao_avisos'] as $t) $sql[] = "TRUNCATE TABLE $t;";
+foreach (['meta','usuarios','bairros','areas_risco','categorias','avisos','aviso_fotos','aviso_historico','vistorias','inscritos','inscrito_bairros','modelos_alerta','alertas','alerta_bairros','alerta_envios','crise','pontos_apoio','interdicoes','pedidos_ajuda','familias','danos','vulneraveis','log_acesso','simulacoes','chuva_estacoes','sugestoes','limite_uso','codigos_recuperacao','senha_tokens','sessoes','auditoria','emails_saida','descadastros','pedidos_titular','rotinas','secretarias','configuracoes','webhook_eventos','plantao_avisos','eventos_fide'] as $t) $sql[] = "TRUNCATE TABLE $t;";
 ins('meta', ['chave', 'valor'], [['seed_ref', REF], ['datas_ajustadas', '0']]);
 
 // ---------- Usuários (senha de demonstração: demo123) ----------

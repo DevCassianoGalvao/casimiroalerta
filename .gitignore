@@ -3,5 +3,7 @@ public/uploads/*
 !public/uploads/.gitkeep
 !public/uploads/.htaccess
 *.log
+public/crise.html
+public/crise.html.*.tmp
 storage/*
 !storage/.htaccess
