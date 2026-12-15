@@ -19,7 +19,7 @@ cabecalho(['titulo' => 'Painel', 'area' => 'painel', 'nav' => 'painel/', 'mapa' 
         <label><input type="checkbox" data-camada="interd"> Interdições</label>
       </div>
       <div id="mapa" class="mapa mapa-alto"></div>
-      <div class="legenda"><span><i style="background:#B3261E"></i>Prioridade alta</span><span><i style="background:#F28C28"></i>Média</span><span><i style="background:#1D4E89"></i>Monitorar</span><span>Fechados aparecem esmaecidos ("Mostrar encerrados")</span></div>
+      <div class="legenda"><span><i style="background:#E53935"></i>Prioridade alta</span><span><i style="background:#F28C28"></i>Média</span><span><i style="background:#3E8BFF"></i>Monitorar</span><span>Fechados aparecem esmaecidos ("Mostrar encerrados")</span></div>
     </section>
     <section>
       <div class="filtros" id="filtros">

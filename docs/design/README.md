@@ -1,4 +1,10 @@
-# Redesign de UI (dez/2026): antes e depois
+# Design: histórico de antes e depois
+
+## 15/12/2026 · redesign escuro (v0.10.0)
+
+Capturas em `escuro/` (celular 390 px e computador 1366 px, cenário 1 do simulador). O "antes" deste redesign são as capturas de `depois/` (tema claro). Arquivos com o mesmo nome se comparam lado a lado.
+
+## 11/12/2026 · redesign claro
 
 Screenshots tirados com Playwright (Chromium) no celular (390 px) e no desktop (1366 px), com o cenário 1 do simulador rodado. O mapa aparece sem o fundo do OpenStreetMap porque a rede do ambiente de teste bloqueia os tiles. A faixa vermelha de emergência é fixa no rodapé da tela; nas capturas de página inteira ela aparece no meio.
 

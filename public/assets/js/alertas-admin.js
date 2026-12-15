@@ -56,7 +56,7 @@
         const r = await CA.api('pn_alerta_previa', { corpo: dados() });
         CA.$('#previa').srcdoc = r.html; CA.$('#total-dest').textContent = r.total;
         CA.$('#idap').value = r.idap; const lim = r.idap_limite;
-        CA.$('#idap-cont').innerHTML = '<strong style="color:' + (r.idap.length > lim ? 'var(--vermelho)' : 'var(--verde)') + '">' + r.idap.length + '</strong> de ' + lim + ' caracteres';
+        CA.$('#idap-cont').innerHTML = '<strong style="color:' + (r.idap.length > lim ? 'var(--vermelho-txt)' : 'var(--verde-txt)') + '">' + r.idap.length + '</strong> de ' + lim + ' caracteres';
         CA.cardAlerta(CA.$('#card'), { nivel: f.nivel.value, bairros: r.bairros_txt, assunto: f.assunto.value, orientacao: (f.corpo.value.split(/\n\s*\n/)[1] || f.corpo.value.split(/\n\s*\n/)[0] || '').replace(/\n/g, ' ').slice(0, 220), ponto: r.ponto });
       } catch (e) { /* ignora */ }
     }, 350);

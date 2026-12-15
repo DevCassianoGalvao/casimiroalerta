@@ -13,8 +13,8 @@
       const d = await CA.api('pn_camadas');
       d.bairros.forEach((b) => L.geoJSON(b.geojson, { style: CA.estiloBairro(null) }).bindTooltip(CA.esc(b.nome), { sticky: true }).addTo(L_.bairros));
       d.areas.forEach((a) => L.geoJSON(a.geojson, { style: CA.estiloArea(a) }).bindPopup('<strong>' + CA.esc(a.nome) + '</strong><br>' + CA.esc(CA.tipoArea[a.tipo] || a.tipo)).addTo(L_.areas));
-      d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C'), title: p.nome }).bindPopup(CA.esc(p.nome)).addTo(L_.pontos));
-      d.interdicoes.forEach((i) => L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#1D4E89' : '#B3261E', weight: 5 } }).bindPopup(CA.esc(i.nome)).addTo(L_.interd));
+      d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#28935A'), title: p.nome }).bindPopup(CA.esc(p.nome)).addTo(L_.pontos));
+      d.interdicoes.forEach((i) => L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#4DA3FF' : '#FF5252', weight: 5 } }).bindPopup(CA.esc(i.nome)).addTo(L_.interd));
     } catch (e) { /* ignora */ }
   }
 

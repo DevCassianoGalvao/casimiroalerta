@@ -6,6 +6,16 @@ Formato: [versionamento semântico](https://semver.org/lang/pt-BR/). A versão i
 - Para publicar as tags pela primeira vez (do seu computador): `git fetch origin && git tag -a v0.1.0 47eb23a231c9 -m "Protótipo aprovado" && git tag -a v0.9.0 origin/claude/eager-brahmagupta-atm8nd -m "Versão final em homologação" && git push origin v0.1.0 v0.9.0`.
 - Mudança que só corrige: sobe o último número (1.0.1). Função nova sem quebrar nada: o do meio (1.1.0). Mudança que exige ação na instalação (config novo obrigatório, migração que não volta): o primeiro.
 
+## 0.10.0 — 15/12/2026 · redesign escuro (cara de site)
+
+- **Visual novo em todo o sistema** (site público e painel), inspirado nas referências enviadas pelo Cassiano: fundo azul-marinho escuro em degradê, laranja e branco como apoio, títulos grandes, botões em pílula, cartões escuros de borda fina, brilhos suaves.
+- **Tipografia:** Plus Jakarta Sans (variável, servida localmente, 27 KB) no lugar de Atkinson Hyperlegible Next + Barlow Semi Condensed.
+- **Ícones:** uma família só, de contorno (Phosphor regular + categorias de risco e marca redesenhadas só com traço), gerada por `tools/gerar_icones.php`.
+- **Página inicial em formato de site:** atalhos grandes ("Avisar um risco", "Perigo agora? Ligue 199", alertas, o que fazer, protocolo), como funciona em 3 passos, canais de alerta, perguntas frequentes e chamada final.
+- **Painel com barra lateral** no computador (todos os 15 itens visíveis); no celular, abas roláveis.
+- Mapas escurecidos para combinar com o tema; documentos para imprimir (laudo, FIDE, boletim) continuam claros.
+- Acessibilidade mantida: axe (WCAG 2.1 AA) sem falhas, foco visível, alvos grandes, "reduzir movimento" respeitado. Antes/depois em `docs/design/escuro/`.
+
 ## 0.9.0 — 15/12/2026 · versão final em homologação
 
 Construída sobre o protótipo aprovado, em 7 etapas (`ETAPAS-FINAL.md`).
