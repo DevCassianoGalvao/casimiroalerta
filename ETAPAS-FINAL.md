@@ -55,4 +55,11 @@ Plano em `PLANO-FINAL.md`.
   - [x] Moderação: ocultar relato ou foto com motivo, sem apagar; some do protocolo, da secretaria, da fila e da TV; histórico interno e auditoria
   - [x] `public/crise.html` gerada a cada mudança do modo crise (e conferida pelo cron), sem script e sem banco; link no painel e na página pública
   - [x] Provedor de mapas no config (`mapa_provedor`), com chave e atribuição; CSP acompanha o domínio
-- [ ] Etapa 7 — Qualidade e operação (testes, CI, backup, VPS, manuais)
+- [x] Etapa 7 — Qualidade e operação (testes, CI, backup, VPS, manuais)
+  - [x] `tests/run.php`: testes de unidade e de segurança (permissões por perfil, CSRF, cabeçalhos, XSS, SQL, foto assinada, webhook, links vencidos, bloqueio de login, arquivos internos, modo produção)
+  - [x] `tests/e2e/run.js` (Playwright): fluxos do morador, operador, agente, coordenador e alerta; varredura sem erro de JS/CSP
+  - [x] GitHub Actions: PHP 8.1 + MySQL 5.7, PHP 8.3 + MariaDB 10.3 e 10.11, e o e2e
+  - [x] Backup cifrado (banco em PHP puro + fotos + manifesto SHA-256), diário pelo cron, com retenção; restauração conferida e auditada
+  - [x] `/saude.php` para monitor externo (cron, filas, disco, backup, e-mail, mapa, segurança)
+  - [x] `docs/operacao/`: instalação na VPS (Nginx, PHP-FPM, MariaDB, HTTPS, firewall, fail2ban), nginx.conf, backup e manual de operação
+  - [x] `docs/manuais/`: operador, agente, coordenador, secretarias e abrigos

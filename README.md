@@ -29,11 +29,24 @@ O config tem um `ambiente`: `desenvolvimento`, `homologacao` ou `producao`. Fora
 9. **Mapa.** Em desenvolvimento o mapa usa os blocos públicos do OpenStreetMap, que **não podem** ser usados no tráfego de produção de um serviço público. Antes de lançar, contrate um provedor (MapTiler, Stadia, Carto etc.), restrinja a chave ao domínio e preencha o bloco `mapa_provedor` do config (`url` com `{chave}`, `atribuicao`, `chave`).
 10. **Página leve de crise.** O sistema grava `public/crise.html` (HTML puro, sem banco) sempre que o modo crise, os abrigos ou as interdições mudam, e o cron confere a cada minuto. A pasta `public` precisa aceitar escrita pelo PHP. É o link para divulgar em pico de acesso (redes, texto do IDAP, rádio).
 11. **Laudos.** Todo laudo é selado ao salvar a vistoria: recebe número (`LV-AAAA-NNNNN`), código de verificação e hash SHA-256, e não pode mais ser editado; correção gera nova versão com motivo. Qualquer pessoa confere o papel em `/verificar/`. `php tools/verificar_laudos.php` confere todos (rode depois de restaurar um backup).
-12. **Teste.** Abra o site, entre em `/painel/` e confira. As datas do seed se ajustam sozinhas para "agora" no primeiro acesso.
+12. **Backup.** Preencha o bloco `backup` (`ativo => true`, `chave` com `base64_encode(random_bytes(32))`): o cron faz um backup cifrado por dia em `storage/backups` (banco + fotos + manifesto com SHA-256) e mantém os últimos 14. Na mão: `php tools/backup.php` (`--sem-fotos`, `--listar`). Restaurar: `php tools/restaurar.php storage/backups/PASTA`. Copie os backups para fora do servidor e guarde `chave_app` e `backup.chave` fora dele: `docs/operacao/backup.md`.
+13. **Saúde.** `/saude.php` responde `ok`/`alerta`/`falha` (503 em falha) para um monitor externo; com `saude_token` no config, `?t=TOKEN` mostra cada checagem (banco, migrações, cron, filas, fotos, disco, backup, e-mail, mapa, segurança).
+14. **Teste.** Abra o site, entre em `/painel/` e confira. As datas do seed se ajustam sozinhas para "agora" no primeiro acesso.
 
 > Dica: no painel do coordenador, **Simulador → Resetar demonstração** volta tudo ao estado inicial antes de cada apresentação.
 
 **Se o servidor for MySQL/MariaDB antigo:** o código usa só SQL comum (sem funções espaciais, sem tipo JSON). Confirme a versão em *MySQL® Databases* ou no phpMyAdmin (rodapé).
+
+### Testes automáticos
+
+- `php tests/run.php` cria o banco `ca_teste` (ou o de `DB_NOME`), sobe um servidor local e roda os testes de unidade e de segurança (permissões, CSRF, XSS, SQL, fotos assinadas, links vencidos, bloqueio de login, modo produção). Variáveis: `DB_HOST`, `DB_PORTA`, `DB_USUARIO`, `DB_SENHA`, `DB_NOME`. `php tests/run.php laudo` roda só os testes com "laudo" no nome.
+- `npm install && npx playwright install chromium && node tests/e2e/run.js` percorre os fluxos no navegador (morador, operador, agente, coordenador, alerta) e confere que nenhuma página tem erro de JavaScript ou de CSP.
+- O GitHub Actions (`.github/workflows/testes.yml`) roda tudo a cada push em PHP 8.1 + MySQL 5.7, PHP 8.3 + MariaDB 10.3 e PHP 8.3 + MariaDB 10.11.
+- `CASIMIRO_CONFIG=/caminho/config.php` faz o sistema usar outro arquivo de config (testes, restauração de teste).
+
+### Produção (VPS) e operação
+
+`docs/operacao/vps.md` (instalação: Nginx, PHP-FPM, MariaDB, HTTPS, firewall, cron, backup externo), `docs/operacao/nginx.conf`, `docs/operacao/backup.md` e `docs/operacao/manual-operacao.md` (rotina, saúde, incidentes, troca de chaves). Manuais da equipe por perfil: `docs/manuais/`.
 
 ## 2. Rodar no notebook (plano B)
 
