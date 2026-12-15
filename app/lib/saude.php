@@ -34,12 +34,29 @@ function saude_checagens(): array
         $gb = $livre / 1073741824;
         return $gb < 1 ? ['falha', sprintf('%.1f GB livres', $gb)] : ($gb < 5 ? ['alerta', sprintf('%.1f GB livres', $gb)] : ['ok', sprintf('%.0f GB livres', $gb)]);
     });
+    $exec('integridade', function () {
+        $r = json_decode((string) meta_get('integridade'), true);
+        if (!$r) return ['ok', 'ainda não conferida (rotina diária)'];
+        if ($r['problemas']) return ['falha', count($r['problemas']) . ' problema(s) nos laudos ou na auditoria: rode tools/verificar_integridade.php'];
+        return ['ok', "conferida em {$r['em']}: {$r['laudos']} laudos, {$r['auditoria']} registros de auditoria"];
+    });
     $exec('backup', function () {
         if (!cfg('backup.ativo', false)) return [em_producao() ? 'alerta' : 'ok', 'backup automático desligado'];
         $u = meta_get('ultimo_backup');
         if (!$u) return ['alerta', 'nenhum backup ainda'];
         $h = (int) floor((time() - strtotime($u)) / 3600);
-        return $h > 26 ? ['alerta', "último backup há $h h"] : ['ok', "último backup há $h h"];
+        if ($h > 26) return ['alerta', "último backup há $h h"];
+        $cp = json_decode((string) meta_get('backup_copia'), true);
+        if (trim((string) cfg('backup.copia_externa', '')) === '') { if (em_producao()) return ['alerta', "último backup há $h h, sem cópia externa automática (backup.copia_externa)"]; }
+        elseif (!$cp || empty($cp['ok'])) return ['alerta', 'a cópia externa do último backup falhou' . ($cp ? ': ' . mb_substr((string) $cp['saida'], 0, 120) : '')];
+        if (!empty(crise_estado()['ativo'])) {
+            $c = meta_get('ultimo_backup_crise');
+            $min = $c ? (int) floor((time() - strtotime($c)) / 60) : null;
+            $lim = (int) ceil(max(600, (int) cfg('backup.intervalo_crise', 3600)) / 60) * 2;
+            if ($min === null || $min > $lim) return ['alerta', 'modo crise ligado e sem backup de crise recente' . ($min !== null ? " (há $min min)" : '')];
+            return ['ok', "último backup há $h h; de crise há $min min"];
+        }
+        return ['ok', "último backup há $h h"];
     });
     $exec('crise_estatica', function () {
         if (!cfg('crise_estatica.ativo', true)) return ['ok', 'desligada'];

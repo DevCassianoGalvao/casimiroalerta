@@ -130,14 +130,20 @@ function backup_decifrar_arquivo(string $de, string $para, string $chave): void
     if (!$fim) throw new RuntimeException('Arquivo cifrado incompleto: ' . basename($de));
 }
 
-/** Faz um backup completo. Devolve o manifesto. */
-function backup_criar(?bool $comFotos = null): array
+/**
+ * Faz um backup. Devolve o manifesto.
+ * $tipo 'diario' (o normal) ou 'crise' (só o banco, de hora em hora enquanto o modo crise está ligado;
+ * pasta com sufixo -crise e retenção à parte, para não empurrar os diários para fora).
+ */
+function backup_criar(?bool $comFotos = null, string $tipo = 'diario'): array
 {
-    $comFotos ??= (bool) cfg('backup.fotos', true);
-    $nome = date('Ymd-His');
+    $crise = $tipo === 'crise';
+    $comFotos = $crise ? false : ($comFotos ?? (bool) cfg('backup.fotos', true));
+    $nome = date('Ymd-His') . ($crise ? '-crise' : '');
     $dir = backup_pasta() . '/' . $nome;
     if (!@mkdir($dir, 0750, true) && !is_dir($dir)) throw new RuntimeException("Não foi possível criar $dir.");
     $chave = backup_chave();
+    auditoria_encadear(); // o manifesto guarda o último selo da auditoria (âncora fora do banco)
     $arquivos = [];
     $tabelas = backup_dump_sql("$dir/banco.sql.gz");
     $arquivos[] = 'banco.sql.gz';
@@ -149,17 +155,19 @@ function backup_criar(?bool $comFotos = null): array
         $hashes[$a] = ['sha256' => hash_file('sha256', "$dir/$a"), 'bytes' => filesize("$dir/$a")];
     }
     $manifesto = [
-        'sistema' => cfg('nome'), 'criado_em' => agora(), 'ambiente' => ambiente(), 'cifrado' => (bool) $chave,
+        'sistema' => cfg('nome'), 'tipo' => $crise ? 'crise' : 'diario', 'criado_em' => agora(), 'ambiente' => ambiente(), 'cifrado' => (bool) $chave,
         'migracoes' => array_column(q_all('SELECT versao FROM migracoes ORDER BY versao'), 'versao'),
         'tabelas' => $tabelas, 'fotos' => $nFotos, 'arquivos' => $hashes,
         'laudos' => (int) q_val('SELECT COUNT(*) FROM vistorias WHERE hash IS NOT NULL'),
         'ultimo_laudo' => q_val('SELECT hash FROM vistorias WHERE hash IS NOT NULL ORDER BY selado_em DESC, id DESC LIMIT 1'),
+        'ultimo_selo_auditoria' => q_row('SELECT seq, hash FROM auditoria WHERE seq IS NOT NULL ORDER BY seq DESC LIMIT 1') ?: null,
     ];
     file_put_contents("$dir/manifesto.json", json_encode($manifesto, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
-    meta_set('ultimo_backup', agora());
-    meta_set('ultimo_backup_pasta', $nome);
-    backup_limpar_antigos((int) cfg('backup.manter', 14));
-    return $manifesto + ['pasta' => $dir];
+    meta_set($crise ? 'ultimo_backup_crise' : 'ultimo_backup', agora());
+    meta_set($crise ? 'ultimo_backup_crise_pasta' : 'ultimo_backup_pasta', $nome);
+    backup_limpar_antigos((int) cfg('backup.manter', 14), (int) cfg('backup.manter_crise', 48));
+    $copia = backup_copia_externa($dir);
+    return $manifesto + ['pasta' => $dir, 'copia_externa' => $copia];
 }
 
 /** Lista os backups (mais novo primeiro). */
@@ -171,13 +179,20 @@ function backups_lista(): array
     return $l;
 }
 
-function backup_limpar_antigos(int $manter): int
+/** Apaga os backups mais antigos: mantém $manter diários e $manterCrise de crise. */
+function backup_limpar_antigos(int $manter, int $manterCrise = 48): int
 {
     $n = 0;
-    foreach (array_slice(backups_lista(), max(1, $manter)) as $b) {
-        if (!preg_match('/^\d{8}-\d{6}$/', $b['nome'])) continue;
-        foreach (glob($b['pasta'] . '/*') ?: [] as $f) @unlink($f);
-        @rmdir($b['pasta']); $n++;
+    $todos = backups_lista();
+    $grupos = [
+        [array_values(array_filter($todos, fn($b) => preg_match('/^\d{8}-\d{6}$/', $b['nome']))), $manter],
+        [array_values(array_filter($todos, fn($b) => preg_match('/^\d{8}-\d{6}-crise$/', $b['nome']))), $manterCrise],
+    ];
+    foreach ($grupos as [$lista, $max]) {
+        foreach (array_slice($lista, max(1, $max)) as $b) {
+            foreach (glob($b['pasta'] . '/*') ?: [] as $f) @unlink($f);
+            @rmdir($b['pasta']); $n++;
+        }
     }
     return $n;
 }
@@ -247,11 +262,24 @@ function backup_restaurar(string $dir, bool $comFotos, callable $log): array
         }
         $mig = migrar($log);
         $laudos = laudos_conferir_corrente();
-        return ['comandos' => $n, 'fotos' => $fotos, 'migracoes' => count($mig), 'laudos' => $laudos];
+        $aud = auditoria_conferir();
+        $ancora = $m['ultimo_selo_auditoria'] ?? null;
+        if ($ancora && q_val('SELECT hash FROM auditoria WHERE seq=?', [$ancora['seq']]) !== $ancora['hash'])
+            $aud['problemas'][] = "auditoria: o último selo do manifesto ({$ancora['seq']}) não confere com o banco restaurado.";
+        return ['comandos' => $n, 'fotos' => $fotos, 'migracoes' => count($mig), 'laudos' => $laudos, 'auditoria' => $aud];
     } finally {
         foreach (glob("$tmp/*") ?: [] as $f) @unlink($f);
         @rmdir($tmp);
     }
+}
+
+/** Enquanto o modo crise está ligado: backup só do banco a cada hora (backup.intervalo_crise). */
+function rotina_backup_crise(): string
+{
+    if (!cfg('backup.ativo', false)) return 'desligado (backup.ativo)';
+    if (empty(crise_estado()['ativo'])) return 'modo crise desligado';
+    $m = backup_criar(false, 'crise');
+    return 'backup de crise ' . basename($m['pasta']) . ' (' . array_sum($m['tabelas']) . ' linhas' . ($m['cifrado'] ? ', cifrado' : '') . ')';
 }
 
 /** Rotina diária do cron. */

@@ -1,6 +1,6 @@
 # Manual do coordenador
 
-Tudo do `operador.md`, mais as telas abaixo. Coordenador é obrigado a usar a verificação em duas etapas (**Minha conta**). Guarde os códigos de recuperação em lugar seguro.
+Tudo do `operador.md`, mais as telas abaixo. Coordenador (e operador) é obrigado a usar a verificação em duas etapas (**Minha conta**). Guarde os códigos de recuperação em lugar seguro.
 
 ## Usuários
 Criar conta (nome, e-mail, perfil: coordenador, operador ou agente). O sistema mostra uma senha temporária uma única vez: passe-a à pessoa por um canal seguro (pessoalmente ou por telefone). No primeiro acesso ela cria a senha dela. Quem sai da equipe é **desativado**, não apagado (a auditoria precisa do nome). Desativar encerra as sessões abertas da pessoa.

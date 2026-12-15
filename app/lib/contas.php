@@ -164,7 +164,7 @@ function codigo_recuperacao_usar(int $uid, string $codigo): bool
 function exige_2fa(array $u): bool
 {
     if (demo_ativo()) return false;
-    return in_array($u['perfil'], (array) cfg('exigir_2fa', ['coordenador']), true);
+    return in_array($u['perfil'], (array) cfg('exigir_2fa', ['coordenador', 'operador']), true);
 }
 
 // ---------- Sessões registradas ----------

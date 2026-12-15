@@ -40,7 +40,9 @@ return [
     // Chave para cifrar dados sensíveis (segredo do 2FA e, depois, dados pessoais). OBRIGATÓRIA em produção.
     // Gere com: php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"  e guarde uma cópia fora do servidor.
     'chave_app' => '',
-    'exigir_2fa' => ['coordenador'],    // perfis obrigados a usar app autenticador (não vale com 'demo' ligado)
+    // Só durante a troca de chave: a chave velha. Veja docs/operacao/manual-operacao.md ("Trocar a chave_app").
+    'chave_app_anterior' => '',
+    'exigir_2fa' => ['coordenador', 'operador'], // perfis obrigados a usar app autenticador (não vale com 'demo' ligado)
     'login_max_falhas' => 5,            // erros seguidos até bloquear a conta
     'login_bloqueio_min' => 15,         // minutos de bloqueio
     'sessao_inatividade_min' => 30,     // painel: sessão expira após X minutos sem uso
@@ -109,7 +111,9 @@ return [
     // 'chave': 32 bytes em base64 (php -r "echo base64_encode(random_bytes(32));"); sem ela o backup sai aberto.
     // Guarde a chave fora do servidor: sem ela o backup não abre.
     // 'pasta' vazia = storage/backups.
-    'backup' => ['ativo' => false, 'pasta' => '', 'manter' => 14, 'fotos' => true, 'chave' => ''],
+    // Com o modo crise ligado, sai também um backup só do banco a cada 'intervalo_crise' segundos (mantém 'manter_crise').
+    // 'copia_externa': comando rodado depois de cada backup, com {pasta} e {nome}. Ex.: 'rclone copy {pasta} remoto:casimiro-backups/{nome}'.
+    'backup' => ['ativo' => false, 'pasta' => '', 'manter' => 14, 'fotos' => true, 'chave' => '', 'intervalo_crise' => 3600, 'manter_crise' => 48, 'copia_externa' => ''],
     // Token para ver o detalhe de /saude.php (monitoramento). Texto aleatório de 16+ caracteres.
     'saude_token' => '',
     // Página leve do modo crise (public/crise.html), gerada a cada mudança e conferida pelo cron.

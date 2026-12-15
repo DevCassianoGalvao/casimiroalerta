@@ -116,6 +116,36 @@ teste('cripto: hash de e-mail é estável e ignora maiúsculas', function () {
     igual(email_hash('Ana@Exemplo.com '), email_hash('ana@exemplo.com'));
     afirmar(strlen(email_hash('x@y.z')) === 64);
 });
+teste('cripto: troca da chave_app recifra tudo e a chave velha deixa de abrir', function () {
+    $k1 = cfg('chave_app'); $k2 = base64_encode(random_bytes(32));
+    $id = (int) q_val('SELECT id FROM avisos ORDER BY id LIMIT 1');
+    q('UPDATE avisos SET telefone=? WHERE id=?', [cifrar('22 99999-0000'), $id]);
+    $cfg = function (string $nova, string $ant) {
+        $f = tempnam(sys_get_temp_dir(), 'cfgtroca') . '.php';
+        file_put_contents($f, "<?php \$c = require " . var_export(__DIR__ . '/config.teste.php', true) . "; \$c['chave_app'] = " . var_export($nova, true) . "; \$c['chave_app_anterior'] = " . var_export($ant, true) . "; return \$c;");
+        return $f;
+    };
+    $rodar = function (string $cfgArq, string $args) {
+        exec('CASIMIRO_CONFIG=' . escapeshellarg($cfgArq) . ' php ' . escapeshellarg(APP_ROOT . '/tools/trocar_chave.php') . " $args 2>&1", $o, $st);
+        return [$st, implode("\n", $o)];
+    };
+    $troca = $cfg($k2, $k1); $so2 = $cfg($k2, ''); $volta = $cfg($k1, $k2);
+    try {
+        [$st, $o] = $rodar($troca, ''); igual(0, $st, $o); afirmar(str_contains($o, 'pendentes. Rode com --aplicar'), 'conferência acusa pendências');
+        [$st, $o] = $rodar($troca, '--aplicar'); igual(0, $st, $o); afirmar(str_contains($o, '0 pendentes'), $o);
+        $v = (string) q_val('SELECT telefone FROM avisos WHERE id=?', [$id]);
+        igual(null, decifrar_com($v, base64_decode($k1)), 'chave velha não abre mais');
+        exec('CASIMIRO_CONFIG=' . escapeshellarg($so2) . ' php -r ' . escapeshellarg('require "' . APP_ROOT . '/app/bootstrap.php"; echo decifrar_linha(q_row("SELECT telefone FROM avisos WHERE id=' . $id . '"), "avisos")["telefone"];'), $o2);
+        igual('22 99999-0000', implode('', $o2), 'só a chave nova abre');
+        $bad = $cfg(base64_encode(random_bytes(32)), base64_encode(random_bytes(32)));
+        [$st, $o] = $rodar($bad, ''); igual(1, $st, 'chaves erradas acusam falha');
+        @unlink($bad);
+    } finally {
+        $rodar($volta, '--aplicar');
+        foreach ([$troca, $so2, $volta] as $f) @unlink($f);
+    }
+    igual('22 99999-0000', decifrar((string) q_val('SELECT telefone FROM avisos WHERE id=?', [$id])), 'voltou para a chave do teste');
+});
 teste('protocolo: código de consulta é curto e fixo para o mesmo token', function () {
     $c = protocolo_codigo('abc123'); igual($c, protocolo_codigo('abc123')); afirmar(strlen($c) >= 6 && $c !== protocolo_codigo('abc124'));
 });
@@ -210,6 +240,60 @@ teste('backup: cifra, confere, restaura banco e fotos', function () {
 // ---------------------------------------------------------------------------
 // Permissões (pelo servidor)
 // ---------------------------------------------------------------------------
+teste('backup de crise: só com o modo crise, sem fotos e com retenção à parte', function () {
+    $orig = $GLOBALS['CFG']['backup']; $crise = crise_estado();
+    $GLOBALS['CFG']['backup'] = ['ativo' => true, 'pasta' => sys_get_temp_dir() . '/casimiro-teste-bk-crise-' . getmypid(), 'manter' => 2, 'manter_crise' => 2, 'chave' => '', 'fotos' => true];
+    try {
+        q('UPDATE crise SET ativo=0 WHERE id=1');
+        igual('modo crise desligado', rotina_backup_crise());
+        q('UPDATE crise SET ativo=1 WHERE id=1');
+        backup_criar(); sleep(1);
+        for ($i = 0; $i < 3; $i++) { afirmar(str_starts_with(rotina_backup_crise(), 'backup de crise'), 'gera'); sleep(1); }
+        $l = backups_lista();
+        $cr = array_values(array_filter($l, fn($b) => ($b['tipo'] ?? '') === 'crise'));
+        $di = array_values(array_filter($l, fn($b) => ($b['tipo'] ?? '') === 'diario'));
+        igual(2, count($cr), 'mantém 2 de crise'); igual(1, count($di), 'o diário não foi empurrado para fora');
+        afirmar(str_ends_with($cr[0]['nome'], '-crise') && $cr[0]['fotos'] === null, 'só o banco');
+        igual([], backup_conferir($cr[0]['pasta']), 'confere');
+    } finally {
+        foreach (glob($GLOBALS['CFG']['backup']['pasta'] . '/*/*') ?: [] as $f) @unlink($f);
+        foreach (glob($GLOBALS['CFG']['backup']['pasta'] . '/*') ?: [] as $d) @rmdir($d);
+        @rmdir($GLOBALS['CFG']['backup']['pasta']);
+        $GLOBALS['CFG']['backup'] = $orig; q('UPDATE crise SET ativo=? WHERE id=1', [(int) $crise['ativo']]);
+    }
+});
+teste('auditoria: corrente de hashes acusa alteração e registro apagado', function () {
+    for ($i = 0; $i < 3; $i++) auditar('teste_corrente', 'avisos', $i, "registro $i", ['id' => null, 'nome' => 'teste']);
+    auditoria_encadear();
+    $r = auditoria_conferir(); igual([], $r['problemas'], 'corrente íntegra'); afirmar($r['total'] >= 3);
+    igual(0, (int) q_val('SELECT COUNT(*) FROM auditoria WHERE hash IS NULL'), 'tudo selado');
+    $alvo = q_row("SELECT * FROM auditoria WHERE acao='teste_corrente' ORDER BY seq LIMIT 1 OFFSET 1");
+    q('UPDATE auditoria SET detalhe=? WHERE id=?', ['adulterado', $alvo['id']]);
+    try { afirmar(str_contains(implode(' ', auditoria_conferir()['problemas']), "selo {$alvo['seq']}"), 'alteração aparece'); }
+    finally { q('UPDATE auditoria SET detalhe=? WHERE id=?', [$alvo['detalhe'], $alvo['id']]); }
+    q('DELETE FROM auditoria WHERE id=?', [$alvo['id']]);
+    try { afirmar(str_contains(implode(' ', auditoria_conferir()['problemas']), 'registro apagado'), 'apagado aparece'); }
+    finally {
+        $cols = array_keys($alvo);
+        q('INSERT INTO auditoria (`' . implode('`,`', $cols) . '`) VALUES (' . implode(',', array_fill(0, count($cols), '?')) . ')', array_values($alvo));
+    }
+    igual([], auditoria_conferir()['problemas'], 'voltou a conferir');
+    $i = integridade_conferir(); igual([], $i['problemas']);
+});
+teste('backup: cópia externa roda o comando e registra falha', function () {
+    $orig = $GLOBALS['CFG']['backup'];
+    $dest = sys_get_temp_dir() . '/casimiro-teste-copia-' . getmypid();
+    try {
+        $GLOBALS['CFG']['backup']['copia_externa'] = 'mkdir -p ' . escapeshellarg($dest) . ' && cp -r {pasta} ' . escapeshellarg($dest) . '/{nome}';
+        $orig_dir = sys_get_temp_dir() . '/casimiro-teste-origem-' . getmypid() . '/20261215-030000'; @mkdir($orig_dir, 0700, true); file_put_contents("$orig_dir/manifesto.json", '{}');
+        $r = backup_copia_externa($orig_dir); afirmar($r['ok'], 'comando ok: ' . $r['saida']);
+        afirmar(is_file("$dest/20261215-030000/manifesto.json"), 'copiou');
+        exec('rm -rf ' . escapeshellarg(dirname($orig_dir)));
+        $GLOBALS['CFG']['backup']['copia_externa'] = 'false';
+        $r = backup_copia_externa(sys_get_temp_dir()); afirmar(!$r['ok'], 'falha registrada');
+        igual(false, json_decode((string) meta_get('backup_copia'), true)['ok']);
+    } finally { $GLOBALS['CFG']['backup'] = $orig; exec('rm -rf ' . escapeshellarg($dest)); meta_set('backup_copia', ''); }
+});
 teste('permissões: anônimo não usa API do painel', function () {
     foreach (['pn_fila', 'co_crise_toggle', 'ag_caminho'] as $a) afirmar(in_array(api(null, $a)['status'], [401, 403], true), "$a aberto para anônimo");
 });

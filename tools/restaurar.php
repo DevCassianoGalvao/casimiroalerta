@@ -5,7 +5,7 @@
  *   php tools/restaurar.php <pasta> --sem-fotos
  *   php tools/restaurar.php <pasta> --sim        não pergunta (uso em teste/automação; recusado em produção)
  * Em produção, além de digitar RESTAURAR, é preciso passar --producao.
- * Depois de restaurar, confere a corrente dos laudos.
+ * Depois de restaurar, confere a corrente dos laudos e a da auditoria (com o último selo guardado no manifesto).
  */
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -27,4 +27,5 @@ if (!$sim) {
 $r = backup_restaurar($dir, !in_array('--sem-fotos', $argv, true), fn($t) => print("$t\n"));
 auditar('backup_restaurar', null, null, basename($dir) . ' (' . $r['comandos'] . ' comandos)');
 echo "Laudos selados: {$r['laudos']['total']}. " . ($r['laudos']['problemas'] ? "PROBLEMAS:\n - " . implode("\n - ", $r['laudos']['problemas']) : 'Corrente confere.') . "\n";
+echo "Auditoria: {$r['auditoria']['total']} registros selados. " . ($r['auditoria']['problemas'] ? "PROBLEMAS:\n - " . implode("\n - ", $r['auditoria']['problemas']) : 'Corrente confere.') . "\n";
 echo "Pronto.\n";

@@ -1,7 +1,7 @@
 # Manual do operador (plantão)
 
 ## Entrar
-`/painel` → e-mail e senha (e o código do aplicativo autenticador, se a verificação em duas etapas estiver ativa). Esqueceu a senha: **Esqueci a senha** na tela de login. Depois de 5 erros a conta trava por alguns minutos.
+`/painel` → e-mail e senha e o código do aplicativo autenticador (a verificação em duas etapas é obrigatória para o operador; no primeiro acesso o sistema mostra o QR Code para ativar). Esqueceu a senha: **Esqueci a senha** na tela de login. Depois de 5 erros a conta trava por alguns minutos.
 
 ## Fila e mapa
 A tela inicial é a **Fila do plantão**: os casos abertos, os mais urgentes primeiro, e o mapa ao lado.

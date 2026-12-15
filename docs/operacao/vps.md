@@ -133,10 +133,11 @@ Uma linha só: filas de e-mail, plantão, escalonamento, página de crise, limpe
 
 ## 8. Backup fora do servidor
 
-O backup diário fica em `storage/backups`. **Isso não basta:** se a VPS se perder, os backups vão junto. Copie para fora todo dia. Exemplo com `rclone` para um armazenamento de objetos (S3, Backblaze B2, Wasabi etc.):
+O backup diário fica em `storage/backups`. **Isso não basta:** se a VPS se perder, os backups vão junto. Configure o `rclone` para um armazenamento de objetos (S3, Backblaze B2, Wasabi etc.; `rclone config` como o usuário `casimiro`) e ponha no config:
+```php
+'copia_externa' => 'rclone copy {pasta} remoto:casimiro-backups/{nome}',
 ```
-30 3 * * * rclone copy /home/casimiro/app/storage/backups remoto:casimiro-backups --max-age 48h
-```
+O sistema roda o comando depois de cada backup (diário e de crise) e a saúde acusa se a cópia falhar ou se não houver cópia configurada em produção. Use um bucket com retenção/bloqueio de objeto (object lock): assim nem quem invadir o servidor consegue apagar as cópias.
 Detalhes e teste de restauração em `docs/operacao/backup.md`.
 
 ## 9. Monitoramento
@@ -152,7 +153,7 @@ sudo -iu casimiro
 cd app && php tools/backup.php --sem-fotos     # antes de qualquer atualização
 git pull --ff-only
 php tools/migrar.php
-php tools/verificar_laudos.php
+php tools/verificar_integridade.php
 ```
 Sem passo de build. Se algo der errado: `git checkout <commit anterior>` e, se a migração mexeu em dados, `php tools/restaurar.php <pasta> --producao`.
 

@@ -18,6 +18,8 @@ Com `backup.chave` no config, os dois arquivos saem cifrados (`.enc`, libsodium)
 
 Com `'backup' => ['ativo' => true, ...]`, o cron faz um backup por dia e mantém os últimos `manter` (padrão 14). A saúde (`/saude.php`) avisa se o último backup tiver mais de 26 horas.
 
+**Durante o modo crise** sai também um backup só do banco a cada hora (`backup.intervalo_crise`), em pastas `AAAAMMDD-HHMMSS-crise`, com retenção à parte (`manter_crise`, padrão 48): no pior caso perde-se uma hora de avisos e vistorias, não um dia. As fotos continuam no backup diário. A saúde avisa se o modo crise estiver ligado sem backup de crise recente. Copie também essas pastas para fora (o `rclone copy --max-age 48h` já pega).
+
 ## Cópia para fora do servidor (obrigatório)
 
 Backup que fica só no servidor some junto com ele. Copie todo dia:
@@ -47,7 +49,7 @@ Backup que nunca foi restaurado não é backup. Num banco à parte:
 mysql -e "CREATE DATABASE casimiro_teste_restauracao CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
 # copie app/config.php para /tmp/config.restauracao.php e troque db.nome para casimiro_teste_restauracao
 CASIMIRO_CONFIG=/tmp/config.restauracao.php php tools/restaurar.php storage/backups/ULTIMO --sem-fotos
-CASIMIRO_CONFIG=/tmp/config.restauracao.php php tools/verificar_laudos.php
+CASIMIRO_CONFIG=/tmp/config.restauracao.php php tools/verificar_integridade.php
 mysql -e "DROP DATABASE casimiro_teste_restauracao"
 ```
 Anote a data e o resultado no registro de operação. Em produção o `restaurar.php` pede `--producao` também nesse banco, porque o ambiente vem do config.

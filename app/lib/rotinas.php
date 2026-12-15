@@ -32,9 +32,12 @@ function rotinas_lista(): array
         'plantao' => [0, fn() => plantao_processar()],
         'escalonamento' => [60, 'rotina_escalonamento'],
         'crise_estatica' => [0, fn() => crise_estatica_gerar() ? 'página de crise atualizada' : 'sem mudança'],
+        'auditoria_selo' => [0, fn() => auditoria_encadear() . ' registros selados'],
+        'integridade' => [86400, 'rotina_integridade'],
         'limpeza' => [3600, 'rotina_limpeza'],
         'retencao' => [86400, 'rotina_retencao'],
         'backup' => [86400, 'rotina_backup'],
+        'backup_crise' => [max(600, (int) cfg('backup.intervalo_crise', 3600)), 'rotina_backup_crise'],
     ];
 }
 

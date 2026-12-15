@@ -9,7 +9,7 @@ Para o responsável técnico. Instalação na VPS: `vps.md`. Backup: `backup.md`
 | Sempre | Monitor externo em `/saude.php` | alerta por e-mail/Telegram quando der 503 |
 | Toda semana | Olhar a tela **Envios** (coordenador) | erros de e-mail, fila parada, devoluções e reclamações de spam |
 | Toda semana | Atualizações do servidor | `unattended-upgrades` faz as de segurança; reinicie quando pedir (`/var/run/reboot-required`) |
-| Todo mês | Conferir os laudos | `php tools/verificar_laudos.php` (sai com erro se algum laudo foi alterado) |
+| Todo mês | Conferir laudos e auditoria | `php tools/verificar_integridade.php` (o cron já confere todo dia; sai com erro se algum laudo ou registro de auditoria foi alterado) |
 | Todo mês | Revisar contas | tela **Usuários**: desativar quem saiu da equipe; tela **Auditoria**: acessos estranhos |
 | A cada 3 meses | Teste de restauração | `backup.md` |
 | Todo ano | Trocar tokens | `saude_token`, `brevo.webhook_token`, `sala_token`, `telegram.bot_token` (ver abaixo) |
@@ -35,9 +35,12 @@ Uma linha, a cada minuto: `php tools/cron.php`. Cada rotina tem o seu intervalo:
 | `plantao` | todo minuto | avisa o plantão (Telegram + e-mail) |
 | `escalonamento` | 1 min | caso urgente sem resposta vai para o plantão |
 | `crise_estatica` | todo minuto | regera `crise.html` se o modo crise mudou |
+| `auditoria_selo` | todo minuto | sela os registros novos da auditoria na corrente de hashes |
 | `limpeza` | 1 h | antispam, links e sessões vencidas |
 | `retencao` | 1 dia | aplica os prazos de guarda da LGPD (bloco `retencao` do config) |
 | `backup` | 1 dia | backup automático (se `backup.ativo`) |
+| `backup_crise` | 1 h | com o modo crise ligado: backup só do banco |
+| `integridade` | 1 dia | confere laudos e auditoria; problema aparece na saúde |
 
 Para rodar uma rotina na mão: `php tools/cron.php`. A saúde acusa falha se o cron ficar mais de 10 minutos parado.
 
@@ -53,7 +56,8 @@ Sem token: só `ok`, `alerta` ou `falha` (503). Com `?t=saude_token`: cada checa
 | fila_emails | e-mails parados ou com erro | tela Envios; chave do Brevo; limite da conta |
 | fotos | pasta sem escrita | permissões de `storage/avisos` (dono = usuário do PHP) |
 | disco | pouco espaço | apagar backups antigos (já copiados para fora), logs |
-| backup | mais de 26 h sem backup | `php tools/backup.php` na mão e ver o erro |
+| backup | mais de 26 h sem backup, cópia externa falhou ou ausente, modo crise sem backup recente | `php tools/backup.php` na mão e ver o erro; testar o comando de `copia_externa` |
+| integridade | laudo ou auditoria alterados | `php tools/verificar_integridade.php`; tratar como incidente (roteiro de incidente) e comparar com o último selo guardado no manifesto do backup |
 | crise_estatica | página desatualizada | permissão de escrita em `public/` para `crise.html` |
 | email | motor simulado em produção | `email.motor = 'brevo'` e `base_url` |
 | mapa | (só informa) | o mapa usa o OSM público; se o fundo do mapa parar de carregar, preencher `mapa_provedor` |
@@ -81,7 +85,19 @@ Sem token: só `ok`, `alerta` ou `falha` (503). Com `?t=saude_token`: cada checa
 | `telegram.bot_token` | gerar outro no @BotFather e trocar no config | testar pela tela Envios |
 | senha do banco | `ALTER USER` no MariaDB e config | fazer as duas coisas juntas |
 | `backup.chave` | trocar no config | **os backups antigos continuam precisando da chave antiga: guarde as duas** |
-| `chave_app` | **não troque sem planejar**: ela abre os contatos cifrados | precisa de rotina de re-cifra; fale com o desenvolvedor |
+| `chave_app` | ver "Trocar a chave_app" abaixo | backups antigos continuam na chave velha: guarde-a com eles |
+
+### Trocar a chave_app
+
+Faça se a chave vazou ou se alguém que a conhecia saiu da equipe. O sistema continua no ar durante a troca.
+
+1. Gere a nova: `php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"`.
+2. No `app/config.php`: `'chave_app' => 'NOVA'` e `'chave_app_anterior' => 'VELHA'`. A partir daí o sistema lê com as duas e grava com a nova.
+3. Confira: `php tools/trocar_chave.php` (só conta, não muda nada).
+4. Recifre: `php tools/trocar_chave.php --aplicar`. Tem de terminar com "0 pendentes" e nenhum valor que "não abre".
+5. Apague `chave_app_anterior` do config e guarde a chave velha no cofre, junto dos backups feitos com ela.
+
+Efeitos: links de foto abertos naquele momento deixam de abrir (vencem em poucas horas de qualquer forma); os hashes de e-mail antigos (descadastros, eventos do Brevo) deixam de bater, o que só afeta estatística. As contas com verificação em duas etapas continuam funcionando (o segredo é recifrado).
 
 ## Pedidos de titular (LGPD)
 
