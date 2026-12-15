@@ -13,6 +13,7 @@ Aqui a lógica muda:
 Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe. As outras opções são Alerta Casimiro, Casimiro Seguro e Defesa Civil na Mão.
 
 ## Situação atual
+- **Estado de hoje, pendências e próximos passos: `ESTADO.md`** (ler sempre antes de começar; atualizar no fim de cada rodada).
 - Já existe uma proposta comercial em PDF, que foi apresentada ou vai ser apresentada à Prefeitura: `docs/Casimiro-Alerta-Proposta.pdf`. O PRD segue essa proposta.
 - **Protótipo de demonstração construído** (dez/2026) conforme `PLANO.md`: todos os módulos M1 a M6, extras E1 a E11 e simulador com 4 cenários. Como instalar e o roteiro: `README.md`. Andamento: `ETAPAS.md`.
 - **Projeto aprovado pela Prefeitura em 14/12/2026.** Começa a versão final. O que falta está em `VERSAO-FINAL.md`; o plano de ação, com a análise de LGPD de Casimiro de Abreu, em `PLANO-FINAL.md`; o andamento em `ETAPAS-FINAL.md`.
@@ -45,6 +46,8 @@ Nome de trabalho: **Casimiro Alerta**. Não está fechado: a Prefeitura escolhe.
 
 20. **Qualidade e operação (15/12/2026):** mudança só sobe com `php tests/run.php` e `node tests/e2e/run.js` passando (o GitHub Actions roda os dois em MySQL 5.7, MariaDB 10.3 e 10.11). Teste novo entra em `tests/`; `CASIMIRO_CONFIG` aponta outro config. Backup por `tools/backup.php` (cifrado com `backup.chave`, diário no cron) e restauração por `tools/restaurar.php`; `chave_app` e `backup.chave` guardadas fora do servidor. Monitor externo em `/saude.php` (`saude_checagens()`, `app/lib/saude.php`). Produção e operação em `docs/operacao/`; manuais por perfil em `docs/manuais/`.
 21. **Mapa (15/12/2026):** o Cassiano decidiu usar os blocos públicos do OpenStreetMap também em produção, ciente da política de uso (sem garantia, uso pesado proibido, pode bloquear). Se houver bloqueio ou lentidão, trocar pelo bloco `mapa_provedor` do config (provedor contratado ou blocos servidos da própria VPS), sem mudar código.
+22. **Rodada pós-etapas (15/12/2026):** 2FA obrigatório para coordenador e operador; troca da `chave_app` por `chave_app_anterior` + `tools/trocar_chave.php` (dado cifrado novo com outra chave entra em `campos_cifrados_todos()`); auditoria selada por corrente de hashes (`app/lib/integridade.php`, rotina `auditoria_selo`; nunca dar UPDATE/DELETE em `auditoria` fora da retenção) e `tools/verificar_integridade.php`; backup só do banco a cada hora no modo crise (`backup_crise`) e cópia externa por `backup.copia_externa`; PHPStan nível 5 (`phpstan.neon`) e axe (WCAG 2.1 AA) nos testes, ambos obrigatórios no CI; teste de carga `tests/carga.php`; RIPD em `docs/lgpd/ripd.md`. Aviso de erro do PHP pelo Telegram ficou **em espera** (decisão do Cassiano).
+23. **Versões e estado (15/12/2026):** versão em `VERSION`, histórico em `CHANGELOG.md`, tag `vX.Y.Z` a cada versão (semver; 1.0.0 = lançamento). `ESTADO.md` é o retrato do projeto e é atualizado ao fim de cada rodada, junto com o CHANGELOG.
 
 ## Stack
 PHP 8 + MySQL sem framework, hospedagem própria com cPanel e deploy por Git ("Update from Remote" + "Deploy HEAD Commit"), mesmo padrão do Friburgo no Mapa. Front em HTML, CSS e JavaScript puro. Mapa com Leaflet + OpenStreetMap.

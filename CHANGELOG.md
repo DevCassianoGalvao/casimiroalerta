@@ -1,0 +1,21 @@
+# Histórico de versões
+
+Formato: [versionamento semântico](https://semver.org/lang/pt-BR/). A versão instalada está no arquivo `VERSION` (aparece em `/saude.php?t=TOKEN` e no manifesto de cada backup). Cada versão tem uma tag `vX.Y.Z` no Git; para voltar: `git checkout vX.Y.Z` e `php tools/migrar.php` (migrações não voltam sozinhas: se a versão nova mudou o banco, restaure o backup feito antes da atualização).
+
+- **1.0.0** será a versão do lançamento em produção (VPS).
+- Mudança que só corrige: sobe o último número (1.0.1). Função nova sem quebrar nada: o do meio (1.1.0). Mudança que exige ação na instalação (config novo obrigatório, migração que não volta): o primeiro.
+
+## 0.9.0 — 15/12/2026 · versão final em homologação
+
+Construída sobre o protótipo aprovado, em 7 etapas (`ETAPAS-FINAL.md`).
+- **Fundação:** migrações de banco, ambientes (desenvolvimento/homologação/produção), demonstração desligada em produção, CSP com nonce e cabeçalhos de segurança.
+- **Contas:** senha forte, bloqueio por tentativas, verificação em duas etapas (obrigatória para coordenador e operador), sessões, auditoria de ações e de consultas a dados pessoais.
+- **Proteção de dados:** dados pessoais cifrados, fotos privadas com link assinado, links sem login com validade, antispam, prazos de guarda automáticos, pedidos de titular, documentos de LGPD e RIPD.
+- **Cadastros:** categorias, bairros, áreas, modelos, secretarias e configurações pela tela; importação de polígonos oficiais (GeoJSON/KML/KMZ).
+- **Comunicação:** e-mail real pelo Brevo com filas no cron, webhooks, dupla confirmação e descadastro; aviso ao plantão.
+- **Fluxos:** laudo selado e verificável, retificação por nova versão, FIDE, moderação, página leve de crise.
+- **Qualidade e operação:** testes automáticos (unidade, segurança, ponta a ponta, acessibilidade WCAG 2.1 AA) e PHPStan no GitHub Actions em MySQL 5.7, MariaDB 10.3 e 10.11; backup cifrado diário e a cada hora no modo crise, com cópia externa; auditoria selada por corrente de hashes; troca da chave de criptografia; saúde para monitor externo; teste de carga; guia da VPS, manual de operação e manuais da equipe.
+
+## 0.1.0 — 14/12/2026 · protótipo de demonstração
+
+Todos os módulos da proposta com dados fictícios, simulador de eventos, e-mail e notificações simulados. Apresentado e aprovado pela Prefeitura em 14/12/2026.

@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 
+/** Versão instalada (arquivo VERSION na raiz; ver CHANGELOG.md). */
+function versao_sistema(): string
+{
+    $v = @file_get_contents(APP_ROOT . '/VERSION');
+    return $v === false ? 'desconhecida' : trim($v);
+}
+
 /*
  * Checagens de saúde para monitoramento (public/saude.php e tela Envios).
  * Cada checagem devolve ['ok' | 'alerta' | 'falha', mensagem].

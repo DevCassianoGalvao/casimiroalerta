@@ -63,3 +63,9 @@ Plano em `PLANO-FINAL.md`.
   - [x] `/saude.php` para monitor externo (cron, filas, disco, backup, e-mail, mapa, segurança)
   - [x] `docs/operacao/`: instalação na VPS (Nginx, PHP-FPM, MariaDB, HTTPS, firewall, fail2ban), nginx.conf, backup e manual de operação
   - [x] `docs/manuais/`: operador, agente, coordenador, secretarias e abrigos
+- [x] Rodada pós-etapas (segurança, backup e qualidade)
+  - [x] 2FA obrigatório para o operador; troca da `chave_app` sem parar o sistema
+  - [x] Auditoria encadeada por hash; conferência diária de laudos e auditoria (`tools/verificar_integridade.php`)
+  - [x] Backup a cada hora no modo crise; cópia externa automática com alerta na saúde
+  - [x] PHPStan nível 5 e acessibilidade (axe, WCAG 2.1 AA) no CI
+  - [x] Teste de carga (`tests/carga.php`), RIPD, versões (`VERSION`, `CHANGELOG.md`, tags) e `ESTADO.md`

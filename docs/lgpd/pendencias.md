@@ -6,3 +6,4 @@
 4. Parecer sobre o cadastro de pessoas vulneráveis (dado de saúde).
 5. Revisar e aprovar: política de privacidade, termo de uso, cláusulas do contrato.
 6. Definir quem, na Prefeitura, guarda a cópia da `chave_app` (sem ela, os dados cifrados não podem ser lidos).
+7. Revisar e aprovar o RIPD (`ripd.md`), com as medidas da seção 6 que dependem da Prefeitura (pentest, cofre de senhas, texto sobre mapa e e-mail na política de privacidade).

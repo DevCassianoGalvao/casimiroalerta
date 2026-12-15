@@ -7,6 +7,7 @@ O config tem um `ambiente`: `desenvolvimento`, `homologacao` ou `producao`. Fora
 
 - Stack: HTML, CSS e JavaScript puros · PHP 8 sem framework e sem Composer · MySQL 5.7+ / MariaDB 10.3+ (sem funções espaciais).
 - Mapas: Leaflet + OpenStreetMap. Bibliotecas (Leaflet, Leaflet.heat, Chart.js, qrcode-generator) já estão em `public/assets/vendor`, sem CDN.
+- **Estado atual e pendências: `ESTADO.md`.** Versão: `VERSION` e `CHANGELOG.md`.
 - Contexto, decisões e requisitos: `CLAUDE.md`, `PRD.md`, `PLANO.md`. Andamento das etapas: `ETAPAS.md`.
 
 ---
@@ -43,6 +44,9 @@ O config tem um `ambiente`: `desenvolvimento`, `homologacao` ou `producao`. Fora
 - `npm install && npx playwright install chromium && node tests/e2e/run.js` percorre os fluxos no navegador (morador, operador, agente, coordenador, alerta) e confere que nenhuma página tem erro de JavaScript ou de CSP.
 - O GitHub Actions (`.github/workflows/testes.yml`) roda tudo a cada push em PHP 8.1 + MySQL 5.7, PHP 8.3 + MariaDB 10.3 e PHP 8.3 + MariaDB 10.11.
 - `CASIMIRO_CONFIG=/caminho/config.php` faz o sistema usar outro arquivo de config (testes, restauração de teste).
+
+- `php tests/carga.php https://ENDERECO --simultaneos=200 --segundos=60` simula o pico de um evento (só leitura; rode de outro computador, na homologação). Meta: p95 < 2 s e erros < 1%.
+- Análise estática com `php phpstan.phar analyse` (baixe o `phpstan.phar` do GitHub do PHPStan; o CI já faz).
 
 ### Produção (VPS) e operação
 

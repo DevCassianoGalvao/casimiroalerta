@@ -19,6 +19,7 @@ http_response_code($st === 'falha' ? 503 : 200);
 $tok = (string) cfg('saude_token', '');
 $out = ['status' => $st, 'em' => date('c')];
 if (strlen($tok) >= 16 && hash_equals($tok, (string) ($_GET['t'] ?? ''))) {
+    $out['versao'] = versao_sistema();
     foreach ($c as $k => [$s, $msg]) $out['checagens'][$k] = ['status' => $s, 'detalhe' => $msg];
 }
 echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);

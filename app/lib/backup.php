@@ -155,7 +155,7 @@ function backup_criar(?bool $comFotos = null, string $tipo = 'diario'): array
         $hashes[$a] = ['sha256' => hash_file('sha256', "$dir/$a"), 'bytes' => filesize("$dir/$a")];
     }
     $manifesto = [
-        'sistema' => cfg('nome'), 'tipo' => $crise ? 'crise' : 'diario', 'criado_em' => agora(), 'ambiente' => ambiente(), 'cifrado' => (bool) $chave,
+        'sistema' => cfg('nome'), 'versao' => versao_sistema(), 'tipo' => $crise ? 'crise' : 'diario', 'criado_em' => agora(), 'ambiente' => ambiente(), 'cifrado' => (bool) $chave,
         'migracoes' => array_column(q_all('SELECT versao FROM migracoes ORDER BY versao'), 'versao'),
         'tabelas' => $tabelas, 'fotos' => $nFotos, 'arquivos' => $hashes,
         'laudos' => (int) q_val('SELECT COUNT(*) FROM vistorias WHERE hash IS NOT NULL'),

@@ -29,4 +29,4 @@ Registro das operações de tratamento (LGPD, art. 37). **Rascunho para revisão
 - **Nenhum** compartilhamento para fins comerciais, eleitorais ou de propaganda.
 
 ## Medidas de segurança (art. 46)
-HTTPS obrigatório; contas individuais; senha mínima de 12 caracteres e bloqueio de senhas comuns; 2FA obrigatório para coordenação; bloqueio por tentativas; sessão que expira; cifragem (libsodium) de contato do morador, vulneráveis, famílias e pedidos de titulares; fotos fora da pasta pública com link assinado; registro de toda consulta a dado pessoal; retenção automática; cópias de segurança; cabeçalhos de segurança (CSP, HSTS).
+HTTPS obrigatório; contas individuais; senha mínima de 12 caracteres e bloqueio de senhas comuns; 2FA obrigatório para coordenação e operação; bloqueio por tentativas; sessão que expira; cifragem (libsodium) de contato do morador, vulneráveis, famílias e pedidos de titulares; fotos fora da pasta pública com link assinado; registro de toda consulta a dado pessoal, com a auditoria selada por corrente de hashes; retenção automática; cópias de segurança; cabeçalhos de segurança (CSP, HSTS).
