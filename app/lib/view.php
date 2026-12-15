@@ -39,13 +39,13 @@ function cabecalho(array $o = []): void
     echo '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">';
     echo '<title>' . e($titulo) . '</title>';
     echo '<meta name="description" content="' . e($o['descricao'] ?? 'Avise riscos, acompanhe alertas e saiba o que fazer. Defesa Civil de Casimiro de Abreu.') . '">';
-    echo '<meta name="theme-color" content="' . e($c['azul']) . '"><link rel="icon" href="' . e(asset('img/favicon.svg')) . '" type="image/svg+xml">';
-    echo '<link rel="preload" href="' . e(url('assets/vendor/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>';
-    echo '<link rel="preload" href="' . e(url('assets/vendor/fonts/barlow-semi-condensed-latin-700-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>';
+    echo '<meta name="theme-color" content="' . '#040C18"><link rel="icon" href="' . e(asset('img/favicon.svg')) . '" type="image/svg+xml">';
+    echo '<link rel="preload" href="' . e(url('assets/vendor/fonts/plus-jakarta-sans-latin-wght-normal.woff2')) . '" as="font" type="font/woff2" crossorigin>';
     echo '<link rel="stylesheet" href="' . e(asset('css/app.css')) . '">';
     if (!empty($o['mapa'])) echo '<link rel="stylesheet" href="' . e(asset('vendor/leaflet/leaflet.css')) . '">';
-    echo '<style>:root{--azul:' . e($c['azul']) . ';--azul2:' . e($c['azul_claro']) . ';--laranja:' . e($c['laranja']) . ';--laranja-texto:' . e($c['laranja_texto']) . ';--fundo:' . e($c['fundo']) . '}</style>';
-    echo '</head><body class="area-' . e($area) . ' ' . e($o['classe'] ?? '') . '">';
+    echo '<style>:root{--azul:' . e($c['azul']) . ';--azul2:' . e($c['azul_claro']) . ';--laranja:' . e($c['laranja']) . ';--laranja-texto:' . e($c['laranja_texto']) . '}</style>';
+    $lateral = $area === 'painel' && empty($o['sem_nav']) && $u;
+    echo '</head><body class="area-' . e($area) . ($lateral ? ' com-lateral' : '') . ' ' . e($o['classe'] ?? '') . '">';
     echo '<a class="pular" href="#conteudo">Pular para o conteúdo</a>';
     if (demo_ativo()) echo '<div class="faixa-demo" role="note">' . e(cfg('faixa_demo')) . '</div>';
     elseif (ambiente() === 'homologacao') echo '<div class="faixa-demo" role="note">Ambiente de homologação · não use para casos reais</div>';
@@ -53,7 +53,7 @@ function cabecalho(array $o = []): void
     if ($area === 'publico') {
         // [link, rótulo, rótulo curto (celular), ícone]
         $nav = [['', 'Início', 'Início', 'home'], ['aviso/', 'Avisar um risco', 'Avisar', 'alert'], ['alertas/', 'Alertas', 'Alertas', 'bell'], ['guia/', 'O que fazer', 'O que fazer', 'shield'], ['protocolo/', 'Meu protocolo', 'Protocolo', 'list']];
-        echo '<header class="topo topo-pub"><div class="wrap topo-in"><a class="marca" href="' . e(url()) . '">' . icone('escudo', 40, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>' . e(cfg('orgao')) . '</small></span></a>';
+        echo '<header class="topo topo-pub"><div class="wrap topo-in"><a class="marca" href="' . e(url()) . '">' . icone('escudo', 42, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>' . e(cfg('orgao')) . '</small></span></a>';
         echo '<nav class="nav" aria-label="Principal">';
         foreach ($nav as [$h, $t, $c, $i]) {
             $cls = trim((($o['nav'] ?? '') === $h ? 'ativo' : '') . ($h === 'aviso/' ? ' nav-destaque' : ''));
@@ -67,7 +67,7 @@ function cabecalho(array $o = []): void
             ['painel/recuperacao.php', 'Recuperação', 'casa', ['coordenador', 'operador']], ['painel/prevencao.php', 'Prevenção', 'shield', ['coordenador', 'operador']],
             ['painel/simulador.php', 'Simulador', 'play', ['coordenador']], ['campo/', 'Campo', 'camera', ['coordenador', 'agente', 'operador']],
             ['painel/cadastros.php', 'Cadastros', 'edit', ['coordenador']], ['painel/envios.php', 'Envios', 'send', ['coordenador']], ['painel/usuarios.php', 'Usuários', 'pessoas', ['coordenador']], ['painel/auditoria.php', 'Auditoria', 'lupa', ['coordenador']], ['painel/titular.php', 'LGPD', 'shield', ['coordenador']]];
-        echo '<header class="topo topo-painel"><div class="wrap topo-in"><a class="marca" href="' . e(url('painel/')) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>Painel · ' . e(cfg('orgao')) . '</small></span></a>';
+        echo '<header class="topo topo-painel"><div class="wrap topo-in"><a class="marca" href="' . e(url('painel/')) . '">' . icone('escudo', 40, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>Painel · ' . e(cfg('orgao')) . '</small></span></a>';
         if ($u) echo '<div class="usuario"><a href="' . e(url('painel/conta.php')) . '" title="Minha conta">' . icone('user', 16) . '<span>' . e($u['nome']) . ' · ' . e(PERFIL_ROTULO[$u['perfil']] ?? $u['perfil']) . '</span></a><a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
         echo '</div>';
         if ($u) {
@@ -77,7 +77,7 @@ function cabecalho(array $o = []): void
         }
         echo '</header>';
     } elseif ($area === 'campo') {
-        echo '<header class="topo topo-painel topo-campo"><div class="wrap topo-in"><a class="marca" href="' . e(url('campo/')) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>Vistoria em campo</strong><small>' . e(cfg('nome')) . '</small></span></a>';
+        echo '<header class="topo topo-painel topo-campo"><div class="wrap topo-in"><a class="marca" href="' . e(url('campo/')) . '">' . icone('escudo', 40, 'marca-ic') . '<span><strong>Vistoria em campo</strong><small>' . e(cfg('nome')) . '</small></span></a>';
         if ($u) echo '<div class="usuario"><a href="' . e(url('painel/conta.php')) . '" title="Minha conta">' . icone('user', 16) . '<span>' . e($u['nome']) . '</span></a>' . (in_array($u['perfil'], ['coordenador', 'operador'], true) ? '<a href="' . e(url('painel/')) . '">Painel</a>' : '') . '<a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
         echo '</div></header>';
     }
@@ -94,7 +94,7 @@ function rodape(array $o = []): void
     if ($area === 'publico' || $area === 'campo') {
         $t = cfg('telefones');
         echo '<footer class="rodape"><div class="wrap"><div class="rodape-grade">';
-        echo '<div><a class="marca" href="' . e(url()) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>' . e(cfg('orgao')) . '</small></span></a>';
+        echo '<div><a class="marca" href="' . e(url()) . '">' . icone('escudo', 40, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>' . e(cfg('orgao')) . '</small></span></a>';
         echo '<p class="peq">' . e(cfg('cidade')) . '. Avise riscos, acompanhe alertas e saiba o que fazer. ' . e(cfg('aviso_email')) . '</p></div>';
         echo '<div><h2>Emergência</h2><ul class="tels"><li><b><a href="tel:' . e($t['defesa_civil']) . '">' . e($t['defesa_civil']) . '</a></b> Defesa Civil</li><li><b><a href="tel:' . e($t['bombeiros']) . '">' . e($t['bombeiros']) . '</a></b> Bombeiros</li><li><b><a href="tel:' . e($t['samu']) . '">' . e($t['samu']) . '</a></b> SAMU</li></ul></div>';
         echo '<div><h2>Alerta oficial</h2><p>Cadastre o seu CEP no <strong>SMS ' . e($t['sms_idap']) . '</strong> (IDAP) e receba os alertas oficiais por SMS, WhatsApp e TV.</p><ul><li><a href="' . e(url('alertas/sms.php')) . '">Como se cadastrar</a></li><li><a href="' . e(url('privacidade.php')) . '">Privacidade e LGPD</a></li><li><a href="' . e(url('painel/')) . '">Acesso da Defesa Civil</a></li></ul></div>';

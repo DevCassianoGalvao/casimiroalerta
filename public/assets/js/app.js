@@ -81,7 +81,7 @@
     return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 
-  CA.cor = { informativo: '#1D4E89', amarelo: '#FFC83D', laranja: '#F28C28', vermelho: '#B3261E', alta: '#B3261E', media: '#F28C28', monitorar: '#1D4E89' };
+  CA.cor = { informativo: '#3E8BFF', amarelo: '#FFC83D', laranja: '#F28C28', vermelho: '#E53935', alta: '#E53935', media: '#F28C28', monitorar: '#3E8BFF' };
   CA.nivelRot = { informativo: 'Informativo', amarelo: 'Atenção', laranja: 'Alerta', vermelho: 'Máximo' };
   CA.statusRot = { novo: 'Novo', em_analise: 'Em análise', equipe_a_caminho: 'Equipe a caminho', vistoriado: 'Vistoriado', interditado: 'Interditado', monitorar: 'Em monitoramento', sem_risco: 'Sem risco', encaminhado: 'Encaminhado', encerrado: 'Encerrado', agrupado: 'Somado a outro caso' };
 
@@ -97,12 +97,12 @@
   };
 
   CA.estiloBairro = function (nivel) {
-    if (!nivel) return { color: '#1D4E89', weight: 1.5, fillColor: '#1D4E89', fillOpacity: 0.05, dashArray: '4 4' };
+    if (!nivel) return { color: '#6F9BD6', weight: 1.4, fillColor: '#3E8BFF', fillOpacity: 0.06, dashArray: '4 4' };
     return { color: CA.cor[nivel], weight: 2.5, fillColor: CA.cor[nivel], fillOpacity: 0.28 };
   };
   CA.estiloArea = function (a) {
     const alto = a.nivel === 'alto' || a.nivel === 'muito_alto';
-    return { color: alto ? '#7A1F18' : '#8A4B00', weight: a.nivel === 'muito_alto' ? 3 : 2, fillColor: alto ? '#B3261E' : '#F28C28', fillOpacity: 0.28, dashArray: '6 4' };
+    return { color: alto ? '#FF8A80' : '#FFB066', weight: a.nivel === 'muito_alto' ? 3 : 2, fillColor: alto ? '#E53935' : '#F28C28', fillOpacity: 0.3, dashArray: '6 4' };
   };
   CA.nivelArea = { muito_alto: 'muito alto', alto: 'alto', medio: 'médio' };
   CA.tipoArea = { inundacao: 'Inundação', deslizamento: 'Deslizamento', erosao: 'Erosão / ressaca', alagamento: 'Alagamento' };
@@ -198,3 +198,12 @@ document.addEventListener('submit', async function (e) {
   e.preventDefault();
   if (await CA.confirmar(f.dataset.confirmar, 'Confirmar')) { f.dataset.confirmado = '1'; f.submit(); }
 });
+
+/* Entrada suave dos blocos ao rolar (respeita "reduzir movimento"). */
+(function () {
+  const els = document.querySelectorAll('.revela');
+  if (!els.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.documentElement.classList.add('js-revela');
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visivel'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((el) => io.observe(el));
+})();

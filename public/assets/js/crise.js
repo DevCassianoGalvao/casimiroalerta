@@ -6,7 +6,7 @@
 
   async function carregar() {
     dados = await CA.api('pn_crise_dados'); const c = dados.crise;
-    CA.$('#c-estado').innerHTML = '<div class="cab-pagina" style="margin:0"><div><h2 style="margin:0">Estado: <span style="color:' + (c.ativo === '1' || c.ativo === 1 ? 'var(--vermelho)' : 'var(--verde)') + '">' + (Number(c.ativo) ? 'MODO CRISE LIGADO' : 'Normal (desligado)') + '</span></h2>' +
+    CA.$('#c-estado').innerHTML = '<div class="cab-pagina" style="margin:0"><div><h2 style="margin:0">Estado: <span style="color:' + (c.ativo === '1' || c.ativo === 1 ? 'var(--vermelho-txt)' : 'var(--verde-txt)') + '">' + (Number(c.ativo) ? 'MODO CRISE LIGADO' : 'Normal (desligado)') + '</span></h2>' +
       '<p class="peq" style="margin:4px 0 0">' + dados.respostas.seguro + ' pessoas disseram "estou seguro" · ' + dados.respostas.ajuda + ' pedidos de ajuda recebidos' + (Number(c.por_simulacao) ? ' · ligado pela simulação' : '') + '</p></div>' +
       (coord ? '<button class="btn ' + (Number(c.ativo) ? 'btn-claro' : 'btn-perigo') + ' btn-grande" id="b-toggle" type="button">' + (Number(c.ativo) ? 'Desligar modo crise' : 'Ligar modo crise') + '</button>' : '<span class="peq">Só o coordenador liga ou desliga o modo crise.</span>') + '</div>';
     if (coord) CA.$('#b-toggle').onclick = alternar;
@@ -50,8 +50,8 @@
 
   function desenharInterd() {
     camada.clearLayers();
-    dados.interdicoes.forEach((i) => { if (Number(i.ativa)) L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#1D4E89' : '#B3261E', weight: 5 }, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, color: '#B3261E' }) }).bindTooltip(CA.esc(i.nome)).addTo(camada); });
-    dados.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C'), title: p.nome }).bindTooltip(CA.esc(p.nome)).addTo(camada));
+    dados.interdicoes.forEach((i) => { if (Number(i.ativa)) L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#4DA3FF' : '#FF5252', weight: 5 }, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, color: '#FF5252' }) }).bindTooltip(CA.esc(i.nome)).addTo(camada); });
+    dados.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#28935A'), title: p.nome }).bindTooltip(CA.esc(p.nome)).addTo(camada));
     CA.$('#t-interd').innerHTML = '<tr><th>Nome</th><th>Tipo</th><th>Ativa</th><th></th></tr>' + (dados.interdicoes.map((i) => '<tr data-id="' + i.id + '"><td>' + CA.esc(i.nome) + '<div class="peq">' + CA.esc(i.motivo || '') + '</div></td><td>' + (i.tipo === 'rota' ? 'Rota' : 'Interdição') + '</td><td><label class="check"><input type="checkbox" data-tog ' + (Number(i.ativa) ? 'checked' : '') + ' aria-label="Ativa"></label></td><td><button class="btn btn-peq btn-claro" data-del type="button" aria-label="Excluir">✕</button></td></tr>').join('') || '<tr><td colspan="4">Nenhuma ainda.</td></tr>');
     CA.$$('#t-interd [data-tog]').forEach((c) => c.onchange = async () => { await CA.api('pn_interd_toggle', { corpo: { id: Number(c.closest('tr').dataset.id) } }); carregar(); });
     CA.$$('#t-interd [data-del]').forEach((b) => b.onclick = async () => { await CA.api('pn_interd_excluir', { corpo: { id: Number(b.closest('tr').dataset.id) } }); carregar(); });

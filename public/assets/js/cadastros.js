@@ -11,7 +11,7 @@
   d.itens.forEach((it) => {
     if (!it.g) return;
     let estilo;
-    if (it.acao) estilo = { color: it.acao === 'criar' ? '#1B6B3A' : '#1D4E89', weight: 2, fillOpacity: 0.18, fillColor: it.acao === 'criar' ? '#2E9E5B' : '#1D4E89' };
+    if (it.acao) estilo = { color: it.acao === 'criar' ? '#1B6B3A' : '#4DA3FF', weight: 2, fillOpacity: 0.18, fillColor: it.acao === 'criar' ? '#2E9E5B' : '#4DA3FF' };
     else if (it.area) estilo = Object.assign(CA.estiloArea(it), it.ativo === false ? { dashArray: '2 6', fillOpacity: 0.05 } : {});
     else estilo = CA.estiloBairro(null);
     if (d.sel && it.id === d.sel) estilo = Object.assign({}, estilo, { weight: 4, fillOpacity: 0.35 });

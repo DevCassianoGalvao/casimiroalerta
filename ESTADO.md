@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-**Atualizado em 15/12/2026 · versão 0.9.0** (`VERSION`, histórico em `CHANGELOG.md`)
+**Atualizado em 15/12/2026 · versão 0.10.0** (`VERSION`, histórico em `CHANGELOG.md`)
 
 Este arquivo responde "de onde a gente está partindo". Atualize no fim de cada rodada de trabalho.
 
@@ -16,6 +16,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 | 14/12/2026 | Apresentado e **aprovado pela Prefeitura** · v0.1.0 |
 | 15/12/2026 | Versão final: 7 etapas concluídas (`PLANO-FINAL.md`, `ETAPAS-FINAL.md`) · v0.9.0 |
 | 15/12/2026 | Rodada de segurança, backup e qualidade (ver "O que mudou por último") |
+| 15/12/2026 | Redesign escuro com cara de site (público e painel) · v0.10.0 |
 | a definir | Homologação na VPS, treinamento, lançamento · v1.0.0 |
 
 ## O que o sistema tem hoje
@@ -44,7 +45,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 - [ ] Rodar o teste de carga na VPS (meta: 200 simultâneos, p95 < 2 s, < 1% de erros)
 - [ ] Ensaio completo de recuperação: VPS nova a partir do backup, cronometrado
 - [ ] Corrigir o que o pentest encontrar
-- [ ] Identidade visual definitiva (cores da Prefeitura e da Defesa Civil) e nome do sistema
+- [ ] Nome do sistema e validação do visual escuro (v0.10.0) com a Prefeitura
 - [ ] Marcar a v1.0.0 no lançamento
 - [ ] Publicar as tags `v0.1.0` e `v0.9.0` no GitHub (o ambiente do Claude não tem permissão para enviar tags; comandos na mensagem desta rodada e no `CHANGELOG.md`)
 

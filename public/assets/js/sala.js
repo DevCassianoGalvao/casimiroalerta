@@ -31,7 +31,7 @@
       ['mm_1h', 'mm_24h', 'mm_72h'].map((k, i) => { const acima = e[k] >= lim(d)[i]; return '<div style="background:#143560"><b style="color:' + (acima ? '#FF8A80' : '#fff') + '">' + Number(e[k]).toFixed(0) + '</b><span class="peq">mm/' + ['1h', '24h', '72h'][i] + '</span></div>'; }).join('') + '</div></div>').join('');
     g.clearLayers(); const pts = [];
     d.itens.forEach((a) => { L.marker([a.lat, a.lng], { icon: CA.pino(a.prioridade), title: a.categoria }).addTo(g).bindTooltip(CA.esc(a.categoria)); pts.push([a.lat, a.lng]); });
-    d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto(p.situacao === 'lotado' ? '#B3261E' : p.situacao === 'quase' ? '#C99700' : '#1B6E3C') }).addTo(g).bindTooltip(CA.esc(p.nome)));
+    d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto(p.situacao === 'lotado' ? '#FF5252' : p.situacao === 'quase' ? '#FFC83D' : '#28935A') }).addTo(g).bindTooltip(CA.esc(p.nome)));
     d.interdicoes.forEach((i) => L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#4DA3FF' : '#FF5252', weight: 6 } }).addTo(g));
     if (!fit && pts.length) { m.fitBounds(pts, { padding: [30, 30], maxZoom: 13 }); fit = true; }
   }

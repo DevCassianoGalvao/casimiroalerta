@@ -21,11 +21,11 @@
     if (crise) {
       (d.interdicoes || []).forEach((i) => {
         const rota = i.tipo === 'rota';
-        const l = L.geoJSON(i.geojson, { style: { color: rota ? '#1D4E89' : '#B3261E', weight: 6, opacity: .9, dashArray: rota ? '2 10' : null, lineCap: 'round' } }).addTo(grupo);
+        const l = L.geoJSON(i.geojson, { style: { color: rota ? '#4DA3FF' : '#FF5252', weight: 6, opacity: .9, dashArray: rota ? '2 10' : null, lineCap: 'round' } }).addTo(grupo);
         l.bindPopup('<strong>' + (rota ? 'Rota recomendada: ' : 'Interditada: ') + CA.esc(i.nome) + '</strong>' + (i.motivo ? '<br>' + CA.esc(i.motivo) : ''));
       });
       (d.pontos || []).forEach((p) => {
-        const cor = p.situacao === 'lotado' ? '#B3261E' : (p.situacao === 'quase' ? '#C99700' : '#1B6E3C');
+        const cor = p.situacao === 'lotado' ? '#FF5252' : (p.situacao === 'quase' ? '#FFC83D' : '#28935A');
         L.marker([p.lat, p.lng], { icon: CA.ponto(cor), title: p.nome }).addTo(grupo)
           .bindPopup('<strong>' + CA.esc(p.nome) + '</strong><br>' + CA.esc(p.endereco || '') + '<br>' + (p.capacidade ? p.ocupacao + '/' + p.capacidade + ' vagas ocupadas' : 'Ponto de doações'));
       });

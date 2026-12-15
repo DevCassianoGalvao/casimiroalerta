@@ -13,7 +13,7 @@ function arte_paisagem(string $classe = 'heroi-arte'): string
         $chuva .= 'M' . $x . ' ' . $y . 'l-9 22';
     }
     return '<svg class="' . e($classe) . '" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">'
-        . '<path d="' . $chuva . '" stroke="#fff" stroke-opacity=".16" stroke-width="2.5" stroke-linecap="round"/>'
+        . '<path d="' . $chuva . '" stroke="#fff" stroke-opacity=".09" stroke-width="2" stroke-linecap="round"/>'
         // serra ao fundo
         . '<path d="M0 168 92 118l58 22 90-62 80 52 80-36 70 32 92-70 78 56 82-26 78 40 82-62 78 52 80-22 80 36 80-26V240H0Z" fill="#163D66"/>'
         // sinal de alerta no alto da serra
