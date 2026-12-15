@@ -75,7 +75,7 @@ function http_json(string $metodo, string $url, array $cab, ?array $corpo, int $
     $ctx = stream_context_create(['http' => ['method' => $metodo, 'header' => implode("\r\n", $h), 'content' => $corpo !== null ? json_encode($corpo, JSON_UNESCAPED_UNICODE) : '', 'timeout' => $timeout, 'ignore_errors' => true]]);
     $r = @file_get_contents($url, false, $ctx);
     $st = 0;
-    foreach ($http_response_header ?? [] as $l) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $l, $m)) $st = (int) $m[1];
+    foreach ($http_response_header as $l) if (preg_match('#^HTTP/\S+\s+(\d{3})#', $l, $m)) $st = (int) $m[1];
     return ['status' => $r === false ? 0 : $st, 'json' => $r === false ? null : json_decode($r, true), 'erro' => $r === false ? 'falha de rede' : null];
 }
 

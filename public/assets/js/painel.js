@@ -13,7 +13,7 @@
       const d = await CA.api('pn_camadas');
       d.bairros.forEach((b) => L.geoJSON(b.geojson, { style: CA.estiloBairro(null) }).bindTooltip(CA.esc(b.nome), { sticky: true }).addTo(L_.bairros));
       d.areas.forEach((a) => L.geoJSON(a.geojson, { style: CA.estiloArea(a) }).bindPopup('<strong>' + CA.esc(a.nome) + '</strong><br>' + CA.esc(CA.tipoArea[a.tipo] || a.tipo)).addTo(L_.areas));
-      d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C') }).bindPopup(CA.esc(p.nome)).addTo(L_.pontos));
+      d.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C'), title: p.nome }).bindPopup(CA.esc(p.nome)).addTo(L_.pontos));
       d.interdicoes.forEach((i) => L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#1D4E89' : '#B3261E', weight: 5 } }).bindPopup(CA.esc(i.nome)).addTo(L_.interd));
     } catch (e) { /* ignora */ }
   }
@@ -57,7 +57,7 @@
     L_.avisos.clearLayers();
     const pts = [];
     d.itens.forEach((a) => {
-      L.marker([a.lat, a.lng], { icon: CA.pino(a.prioridade, !a.aberto) }).addTo(L_.avisos)
+      L.marker([a.lat, a.lng], { icon: CA.pino(a.prioridade, !a.aberto), title: a.categoria + ', ' + a.bairro + ' (' + a.protocolo + ')' }).addTo(L_.avisos)
         .bindPopup('<strong>' + CA.esc(a.categoria) + '</strong><br>' + CA.esc(a.bairro) + ' · ' + CA.esc(a.status_rotulo) + '<br><a href="' + CA.url('painel/caso.php?id=' + a.id) + '">Abrir caso ' + CA.esc(a.protocolo) + '</a>');
       pts.push([a.lat, a.lng]);
     });

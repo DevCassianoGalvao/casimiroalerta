@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($acao === 'sessoes') {
             $n = sessoes_revogar($id); auditar('usuario_sessoes_encerrar', 'usuarios', $id, "$n"); flash("$n sessão(ões) encerrada(s).");
         }
-        if (!$temp) redirecionar(url('painel/usuarios.php' . ($id ? '?id=' . $id : '')));
+        if (!$temp) redirecionar(url('painel/usuarios.php?id=' . $id));
     } catch (InvalidArgumentException $e) { $erro = $e->getMessage(); }
 }
 

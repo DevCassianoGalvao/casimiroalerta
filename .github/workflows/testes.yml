@@ -1,7 +1,8 @@
 # Testes automáticos a cada push e pull request.
 # Roda o lint do PHP, os testes de regras/permissões/segurança (tests/run.php) em
 # MySQL 5.7, MariaDB 10.3 e MariaDB 10.11 (versões que o sistema promete suportar)
-# e os testes de ponta a ponta no navegador (tests/e2e/run.js).
+# os testes de ponta a ponta no navegador com acessibilidade (tests/e2e/run.js)
+# e a análise estática (PHPStan).
 name: Testes
 
 on:
@@ -12,6 +13,21 @@ permissions:
   contents: read
 
 jobs:
+  analise:
+    name: Análise estática (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sodium, pdo_mysql, gd, zip, mbstring
+          coverage: none
+      - name: PHPStan (nível 5, phpstan.neon)
+        run: |
+          curl -sSL -o phpstan.phar https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar
+          php phpstan.phar analyse --no-progress --memory-limit=1G
+
   php:
     name: PHP ${{ matrix.php }} + ${{ matrix.banco }}
     runs-on: ubuntu-latest
@@ -78,7 +94,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - name: Testes de ponta a ponta
         run: node tests/e2e/run.js

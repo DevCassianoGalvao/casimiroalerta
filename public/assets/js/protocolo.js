@@ -6,7 +6,7 @@
     if (window.CA && CA.mapa) {
       const lat = +m.dataset.lat, lng = +m.dataset.lng;
       const mp = CA.mapa('mapa-prot', { lat: lat, lng: lng, zoom: 16 });
-      if (mp) L.marker([lat, lng], { icon: CA.pino('alta') }).addTo(mp);
+      if (mp) L.marker([lat, lng], { icon: CA.pino('alta'), title: 'Local do aviso' }).addTo(mp);
     }
     setTimeout(function () { location.replace(location.href); }, 60000);
   });

@@ -13,6 +13,7 @@ const { chromium } = require('playwright');
 const { execFileSync, spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const RAIZ = path.resolve(__dirname, '../..');
 const PORTA = 8790;
@@ -142,12 +143,20 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
     // ---------- 6. Páginas sem erro de JavaScript nem de CSP ----------
     console.log('Varredura de páginas');
     const pub = ['', 'aviso/', 'alertas/', 'guia/', 'privacidade.php', 'meus-dados.php', 'verificar/', 'protocolo/?t=' + tok];
-    for (const u of pub) { const r = await pp.goto(B + u); if (r.status() >= 400) errs.push(u + ' HTTP ' + r.status()); await pp.waitForTimeout(300); }
+    const a11y = [];
+    const axe = async (page, u) => {
+      // axe-core (WCAG 2.0/2.1 A e AA). Roda pelo canal de teste do navegador, sem furar a CSP da página.
+      await page.evaluate(AXE);
+      const r = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
+      for (const v of r.violations) if (['serious', 'critical'].includes(v.impact)) a11y.push(`${u}: ${v.id} (${v.impact}, ${v.nodes.length}x) ${v.nodes[0].target.join(' ')}`);
+    };
+    for (const u of pub) { const r = await pp.goto(B + u); if (r.status() >= 400) errs.push(u + ' HTTP ' + r.status()); await pp.waitForTimeout(300); await axe(pp, u || '/'); }
     const priv = ['painel/', 'painel/caso.php?id=' + aid, 'painel/novo.php', 'painel/alertas.php', 'painel/crise.php', 'painel/sala.php', 'painel/relatorios.php', 'painel/recuperacao.php',
       'painel/prevencao.php', 'painel/vulneraveis.php', 'painel/boletim.php', 'painel/placas.php', 'painel/relatorio_evento.php', 'campo/', 'campo/laudo.php?id=' + aid,
       'painel/titular.php', 'painel/conta.php', 'painel/usuarios.php', 'painel/auditoria.php', 'painel/cadastros.php', 'painel/cadastros.php?aba=config', 'painel/envios.php'];
-    for (const u of priv) { const r = await pg.goto(B + u); if (r.status() >= 400) errs.push(u + ' HTTP ' + r.status()); await pg.waitForTimeout(400); }
+    for (const u of priv) { const r = await pg.goto(B + u); if (r.status() >= 400) errs.push(u + ' HTTP ' + r.status()); await pg.waitForTimeout(400); await axe(pg, u); }
     t('nenhum erro de JavaScript ou CSP', errs.length === 0, errs.slice(0, 8).join(' | '));
+    t('acessibilidade (axe, WCAG 2.1 AA): nenhuma falha séria ou crítica', a11y.length === 0, '\n      ' + a11y.join('\n      '));
   } catch (e) {
     t('execução', false, e.stack || String(e));
   } finally {

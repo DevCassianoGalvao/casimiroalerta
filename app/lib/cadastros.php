@@ -216,8 +216,8 @@ function geo_ler_kml(string $xml): array
         $props = [];
         $nome = $xp->query('./*[local-name()="name"]', $pm)->item(0);
         if ($nome) $props['name'] = trim($nome->textContent);
-        foreach ($xp->query('.//*[local-name()="Data"]', $pm) as $d) { $v = $xp->query('./*[local-name()="value"]', $d)->item(0); if ($v) $props[$d->getAttribute('name')] = trim($v->textContent); }
-        foreach ($xp->query('.//*[local-name()="SimpleData"]', $pm) as $d) $props[$d->getAttribute('name')] = trim($d->textContent);
+        foreach ($xp->query('.//*[local-name()="Data"]', $pm) as $d) { $v = $xp->query('./*[local-name()="value"]', $d)->item(0); if ($v && $d instanceof DOMElement) $props[$d->getAttribute('name')] = trim($v->textContent); }
+        foreach ($xp->query('.//*[local-name()="SimpleData"]', $pm) as $d) if ($d instanceof DOMElement) $props[$d->getAttribute('name')] = trim($d->textContent);
         $desc = $xp->query('./*[local-name()="description"]', $pm)->item(0);
         if ($desc) $props['descricao_kml'] = mb_substr(trim(strip_tags($desc->textContent)), 0, 255);
         $polis = [];

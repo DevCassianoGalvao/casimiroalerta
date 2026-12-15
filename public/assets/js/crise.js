@@ -51,7 +51,7 @@
   function desenharInterd() {
     camada.clearLayers();
     dados.interdicoes.forEach((i) => { if (Number(i.ativa)) L.geoJSON(i.geojson, { style: { color: i.tipo === 'rota' ? '#1D4E89' : '#B3261E', weight: 5 }, pointToLayer: (f, ll) => L.circleMarker(ll, { radius: 8, color: '#B3261E' }) }).bindTooltip(CA.esc(i.nome)).addTo(camada); });
-    dados.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C') }).bindTooltip(CA.esc(p.nome)).addTo(camada));
+    dados.pontos.forEach((p) => L.marker([p.lat, p.lng], { icon: CA.ponto('#1B6E3C'), title: p.nome }).bindTooltip(CA.esc(p.nome)).addTo(camada));
     CA.$('#t-interd').innerHTML = '<tr><th>Nome</th><th>Tipo</th><th>Ativa</th><th></th></tr>' + (dados.interdicoes.map((i) => '<tr data-id="' + i.id + '"><td>' + CA.esc(i.nome) + '<div class="peq">' + CA.esc(i.motivo || '') + '</div></td><td>' + (i.tipo === 'rota' ? 'Rota' : 'Interdição') + '</td><td><label class="check"><input type="checkbox" data-tog ' + (Number(i.ativa) ? 'checked' : '') + ' aria-label="Ativa"></label></td><td><button class="btn btn-peq btn-claro" data-del type="button" aria-label="Excluir">✕</button></td></tr>').join('') || '<tr><td colspan="4">Nenhuma ainda.</td></tr>');
     CA.$$('#t-interd [data-tog]').forEach((c) => c.onchange = async () => { await CA.api('pn_interd_toggle', { corpo: { id: Number(c.closest('tr').dataset.id) } }); carregar(); });
     CA.$$('#t-interd [data-del]').forEach((b) => b.onclick = async () => { await CA.api('pn_interd_excluir', { corpo: { id: Number(b.closest('tr').dataset.id) } }); carregar(); });

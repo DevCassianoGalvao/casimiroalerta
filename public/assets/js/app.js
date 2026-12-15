@@ -107,6 +107,11 @@
   CA.nivelArea = { muito_alto: 'muito alto', alto: 'alto', medio: 'médio' };
   CA.tipoArea = { inundacao: 'Inundação', deslizamento: 'Deslizamento', erosao: 'Erosão / ressaca', alagamento: 'Alagamento' };
 
+  // Acessibilidade: marcador clicável sem nome vira "botão sem nome" para o leitor de tela.
+  if (window.L && L.Marker && !L.Marker._casimiroTitulo) {
+    L.Marker._casimiroTitulo = true;
+    L.Marker.addInitHook(function () { if (!this.options.title) this.options.title = this.options.alt && this.options.alt !== 'Marker' ? this.options.alt : 'Ponto no mapa'; });
+  }
   CA.pino = function (prio, fechado) {
     return L.divIcon({ className: '', html: '<div class="pino ' + prio + (fechado ? ' fechado' : '') + '"></div>', iconSize: [26, 26], iconAnchor: [13, 26], popupAnchor: [0, -24] });
   };

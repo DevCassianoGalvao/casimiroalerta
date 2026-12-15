@@ -128,7 +128,7 @@ foreach ($C as [$id, $slug, $nome, $prio, $ic, $ori, $chk]) $rows[] = [$id, $slu
 ins('categorias', ['id', 'slug', 'nome', 'prioridade_padrao', 'icone', 'orientacao', 'checklist', 'ordem'], $rows);
 
 // ---------- Pontos de apoio ----------
-$token = fn() => bin2hex(random_bytes(10));
+$token = fn(int $bytes = 10) => bin2hex(random_bytes($bytes));
 $P = [
     [1, 'Escola Municipal (exemplo) – Centro', 'abrigo', 'Rua Fictícia, 100 – Centro', 1, -22.4800, -42.2010, 120, 18, 'Marta Oliveira (fictícia)', '(22) 90000-0001'],
     [2, 'Ginásio Poliesportivo (exemplo) – Barra de São João', 'abrigo', 'Av. Fictícia, 250 – Barra de São João', 2, -22.5800, -41.9940, 200, 42, 'Paulo Teixeira (fictício)', '(22) 90000-0002'],
@@ -192,7 +192,7 @@ $desc = [
     8 => ['Poste inclinado perto de casa.', 'Muro de arrimo com sinais de fragilidade.', 'Cabo solto na rua depois do vento.', 'Buraco grande abrindo na calçada.'],
 ];
 $nomes = ['Moradora (fictícia)', 'Morador (fictício)', 'Maria Silva (fictícia)', 'João Pereira (fictício)', 'Ana Costa (fictícia)', 'Carlos Souza (fictício)', 'Fernanda Dias (fictícia)'];
-$gerarPonto = function (int $bid) use ($bairroPoly, $areaPoly, $A): array {
+$gerarPonto = function (int $bid) use ($bairroPoly): array {
     // 45% dos avisos de áreas com área de risco caem dentro dela (tendência realista)
     for ($t = 0; $t < 80; $t++) {
         $anel = $bairroPoly[$bid];
@@ -202,7 +202,7 @@ $gerarPonto = function (int $bid) use ($bairroPoly, $areaPoly, $A): array {
     }
     return [array_sum(array_column($anel, 1)) / count($anel), array_sum(array_column($anel, 0)) / count($anel)];
 };
-$pontoEmArea = function (int $bid) use ($A, $areaPoly, $bairroPoly): ?array {
+$pontoEmArea = function (int $bid) use ($A, $areaPoly): ?array {
     foreach ($A as $a) if ($a[5] === $bid) {
         $anel = $areaPoly[$a[0]]; $lo = min(array_column($anel, 1)); $la = max(array_column($anel, 1)); $l0 = min(array_column($anel, 0)); $l1 = max(array_column($anel, 0));
         for ($t = 0; $t < 60; $t++) { $lat = rnd($lo, $la); $lng = rnd($l0, $l1); if (pip($anel, $lat, $lng)) return [$lat, $lng, $a[0]]; }
@@ -225,7 +225,7 @@ for ($i = 0; $i < $N; $i++) {
     $aberto = $i < count($estadoAberto);
     if ($aberto) {
         [$stFinal, $prio, $catForcada, $minAtras] = $estadoAberto[$i];
-        $cat = [2 => 2, 4 => 4, 6 => 6, 1 => 1, 3 => 3, 5 => 5][$catForcada] ?? 5;
+        $cat = $catForcada;
         $ts = $ref - $minAtras * 60;
     } else {
         // data aleatória em 12 meses ponderada por mês
@@ -352,7 +352,7 @@ foreach ($A15 as $k => [$mid, $bs, $h, $st]) {
     }
 }
 // o inscrito demo recebeu os 3 mais recentes
-foreach ([1, 2, 3] as $aid) if (in_array($aid, [1, 2]) || true) $env[] = [$aid, 401, 'morador.demo@exemplo.com', $token(8), 'entregue', $aid === 3 ? 1 : 0, dt($ref - ($aid === 1 ? 5 : ($aid === 2 ? 30 : 288)) * 3600 + 90)];
+foreach ([1, 2, 3] as $aid) $env[] = [$aid, 401, 'morador.demo@exemplo.com', $token(8), 'entregue', $aid === 3 ? 1 : 0, dt($ref - ($aid === 1 ? 5 : ($aid === 2 ? 30 : 288)) * 3600 + 90)];
 ins('alertas', ['id', 'titulo', 'nivel', 'alcance', 'assunto', 'corpo', 'ponto_apoio_id', 'texto_idap', 'status', 'usuario_id', 'total', 'entregues', 'abertos', 'erros', 'retifica_id', 'simulacao_id', 'criado_em'], $al);
 ins('alerta_bairros', ['alerta_id', 'bairro_id'], $alB);
 ins('alerta_envios', ['alerta_id', 'inscrito_id', 'email', 'token', 'status', 'aberto', 'criado_em'], $env);

@@ -11,7 +11,7 @@ cabecalho(['titulo' => 'Sala de situação', 'area' => 'sala', 'sem_nav' => true
   <div class="indicadores" id="s-ind"></div>
   <div class="sala-grade">
     <div id="mapa" class="mapa" aria-label="Mapa ao vivo"></div>
-    <div class="sala-col">
+    <div class="sala-col" tabindex="0" role="region" aria-label="Casos e alertas">
       <section class="card"><h3>Alertas ativos</h3><div id="s-alertas"></div></section>
       <section class="card"><h3>Fila do plantão</h3><div class="fila" id="s-fila" style="max-height:none"></div></section>
       <section class="card"><h3>Abrigos e pontos de apoio</h3><div id="s-pontos"></div></section>

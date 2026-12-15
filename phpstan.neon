@@ -1,0 +1,12 @@
+# Análise estática (PHPStan). Rode: php phpstan.phar analyse  (o CI baixa o phpstan.phar)
+parameters:
+    level: 5
+    paths:
+        - app
+        - public
+        - tools
+    excludePaths:
+        - app/config.php
+    bootstrapFiles:
+        - tools/phpstan-bootstrap.php
+    reportUnmatchedIgnoredErrors: true

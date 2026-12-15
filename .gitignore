@@ -8,3 +8,4 @@ public/crise.html.*.tmp
 storage/*
 !storage/.htaccess
 node_modules/
+phpstan.phar

@@ -3,7 +3,7 @@
   const raiz = CA.$('#caso'); if (!raiz) return;
   const id = Number(raiz.dataset.id), lat = +raiz.dataset.lat, lng = +raiz.dataset.lng;
   const m = CA.mapa('mapa-caso', { lat, lng, zoom: 16 });
-  if (m) { L.marker([lat, lng], { icon: CA.pino(raiz.dataset.prio) }).addTo(m); CA.api('pn_camadas').then((d) => d.areas.forEach((a) => L.geoJSON(a.geojson, { style: CA.estiloArea(a) }).addTo(m))).catch(() => {}); }
+  if (m) { L.marker([lat, lng], { icon: CA.pino(raiz.dataset.prio), title: 'Local do aviso' }).addTo(m); CA.api('pn_camadas').then((d) => d.areas.forEach((a) => L.geoJSON(a.geojson, { style: CA.estiloArea(a) }).addTo(m))).catch(() => {}); }
   const val = (s) => { const e = CA.$(s); return e ? e.value : ''; };
   const dados = {
     status: () => ({ status: val('#novo-status') }), atribuir: () => ({ agente_id: val('#agente') }), prioridade: () => ({ prioridade: val('#prioridade') }),

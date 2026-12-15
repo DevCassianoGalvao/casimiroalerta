@@ -59,7 +59,7 @@ function cabecalho(array $o = []): void
             $cls = trim((($o['nav'] ?? '') === $h ? 'ativo' : '') . ($h === 'aviso/' ? ' nav-destaque' : ''));
             echo '<a href="' . e(url($h)) . '" class="' . $cls . '"' . (($o['nav'] ?? '') === $h ? ' aria-current="page"' : '') . '>' . icone($i, 18) . '<span class="rot-longa">' . e($t) . '</span><span class="rot-curta">' . e($c) . '</span></a>';
         }
-        echo '</nav><a class="acesso-dc" href="' . e(url('painel/')) . '" aria-label="Acesso da Defesa Civil (painel)">' . icone('cadeado', 18) . '<span>Painel</span></a></div></header>';
+        echo '</nav><a class="acesso-dc" href="' . e(url('painel/')) . '" aria-label="Painel da Defesa Civil">' . icone('cadeado', 18) . '<span>Painel</span></a></div></header>';
     } elseif ($area === 'painel' && empty($o['sem_nav'])) {
         $itens = [['painel/', 'Fila e mapa', 'map', ['coordenador', 'operador']], ['painel/novo.php', 'Aviso por telefone', 'phone', ['coordenador', 'operador']],
             ['painel/alertas.php', 'Alertas', 'mail', ['coordenador', 'operador']], ['painel/crise.php', 'Modo crise', 'alert', ['coordenador', 'operador']],
@@ -103,8 +103,8 @@ function rodape(array $o = []): void
     if (empty($o['sem_emergencia'])) {
         $t = cfg('telefones');
         echo '<aside class="emergencia" aria-label="Emergência"><div class="wrap emerg-in"><span class="emerg-t">' . icone('siren', 24) . '<span>Emergência agora?</span></span>';
-        echo '<a class="emerg-b" href="tel:' . e($t['defesa_civil']) . '" aria-label="Ligar ' . e($t['defesa_civil']) . ', Defesa Civil">' . icone('telefone', 20) . '<b>' . e($t['defesa_civil']) . '</b><small>Defesa<br>Civil</small></a>';
-        echo '<a class="emerg-b" href="tel:' . e($t['bombeiros']) . '" aria-label="Ligar ' . e($t['bombeiros']) . ', Bombeiros">' . icone('telefone', 20) . '<b>' . e($t['bombeiros']) . '</b><small>Bombeiros</small></a></div></aside>';
+        echo '<a class="emerg-b" href="tel:' . e($t['defesa_civil']) . '">' . icone('telefone', 20) . '<span class="sr">Ligar </span><b>' . e($t['defesa_civil']) . '</b> <small>Defesa <br>Civil</small></a>';
+        echo '<a class="emerg-b" href="tel:' . e($t['bombeiros']) . '">' . icone('telefone', 20) . '<span class="sr">Ligar </span><b>' . e($t['bombeiros']) . '</b> <small>Bombeiros</small></a></div></aside>';
     }
     $u = usuario();
     $ca = ['base' => base(), 'csrf' => csrf_token(), 'tiles' => mapa_provedor(), 'mapa' => cfg('mapa'),

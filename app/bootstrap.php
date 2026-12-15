@@ -153,7 +153,7 @@ function ip_cliente(): string
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
     if (cfg('confiar_proxy')) {
-        $fwd = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? (explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0] ?? '');
+        $fwd = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_FOR'] ?? ''))[0];
         if (filter_var(trim((string) $fwd), FILTER_VALIDATE_IP)) $ip = trim((string) $fwd);
     }
     return substr($ip, 0, 45);
