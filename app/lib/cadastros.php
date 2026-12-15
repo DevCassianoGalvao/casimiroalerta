@@ -97,7 +97,7 @@ function config_valor_do_form(string $chave, $bruto)
 function config_valor_arquivo(string $chave)
 {
     static $arq = null;
-    $arq ??= require (is_file(APP_ROOT . '/app/config.php') ? APP_ROOT . '/app/config.php' : APP_ROOT . '/app/config.example.php');
+    $arq ??= require $GLOBALS['CFG_ARQUIVO']; // o mesmo arquivo que o bootstrap carregou
     $v = $arq;
     foreach (explode('.', $chave) as $p) { if (!is_array($v) || !array_key_exists($p, $v)) return null; $v = $v[$p]; }
     return $v;

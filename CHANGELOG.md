@@ -3,6 +3,7 @@
 Formato: [versionamento semântico](https://semver.org/lang/pt-BR/). A versão instalada está no arquivo `VERSION` (aparece em `/saude.php?t=TOKEN` e no manifesto de cada backup). Cada versão tem uma tag `vX.Y.Z` no Git; para voltar: `git checkout vX.Y.Z` e `php tools/migrar.php` (migrações não voltam sozinhas: se a versão nova mudou o banco, restaure o backup feito antes da atualização).
 
 - **1.0.0** será a versão do lançamento em produção (VPS).
+- Para publicar as tags pela primeira vez (do seu computador): `git fetch origin && git tag -a v0.1.0 47eb23a231c9 -m "Protótipo aprovado" && git tag -a v0.9.0 origin/claude/eager-brahmagupta-atm8nd -m "Versão final em homologação" && git push origin v0.1.0 v0.9.0`.
 - Mudança que só corrige: sobe o último número (1.0.1). Função nova sem quebrar nada: o do meio (1.1.0). Mudança que exige ação na instalação (config novo obrigatório, migração que não volta): o primeiro.
 
 ## 0.9.0 — 15/12/2026 · versão final em homologação

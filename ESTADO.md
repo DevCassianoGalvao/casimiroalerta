@@ -46,6 +46,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 - [ ] Corrigir o que o pentest encontrar
 - [ ] Identidade visual definitiva (cores da Prefeitura e da Defesa Civil) e nome do sistema
 - [ ] Marcar a v1.0.0 no lançamento
+- [ ] Publicar as tags `v0.1.0` e `v0.9.0` no GitHub (o ambiente do Claude não tem permissão para enviar tags; comandos na mensagem desta rodada e no `CHANGELOG.md`)
 
 ### Da Prefeitura / do Cassiano
 - [ ] **Domínio/subdomínio** da homologação e da produção (precisa de HTTPS)

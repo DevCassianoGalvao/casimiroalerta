@@ -4,7 +4,8 @@ declare(strict_types=1);
 define('APP_ROOT', dirname(__DIR__));
 
 // CASIMIRO_CONFIG aponta outro arquivo (testes automáticos). No servidor, fica sem definir.
-$GLOBALS['CFG'] = require (getenv('CASIMIRO_CONFIG') ?: (is_file(APP_ROOT . '/app/config.php') ? APP_ROOT . '/app/config.php' : APP_ROOT . '/app/config.example.php'));
+$GLOBALS['CFG_ARQUIVO'] = (string) (getenv('CASIMIRO_CONFIG') ?: (is_file(APP_ROOT . '/app/config.php') ? APP_ROOT . '/app/config.php' : APP_ROOT . '/app/config.example.php'));
+$GLOBALS['CFG'] = require $GLOBALS['CFG_ARQUIVO'];
 date_default_timezone_set(cfg('timezone', 'America/Sao_Paulo'));
 mb_internal_encoding('UTF-8');
 
