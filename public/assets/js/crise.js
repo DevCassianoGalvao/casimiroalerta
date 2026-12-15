@@ -29,10 +29,14 @@
       '<td><select data-k="tipo" aria-label="Tipo">' + [['abrigo', 'Abrigo'], ['apoio', 'Ponto de apoio'], ['doacao', 'Doações']].map((o) => '<option value="' + o[0] + '"' + (o[0] === p.tipo ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select></td>' +
       '<td><input type="number" min="0" data-k="capacidade" value="' + p.capacidade + '" style="width:90px" aria-label="Capacidade"></td><td><input type="number" min="0" data-k="ocupacao" value="' + p.ocupacao + '" style="width:90px" aria-label="Ocupação"></td>' +
       '<td><span class="lotacao lot-' + p.situacao + '">' + { vagas: 'Vagas', quase: 'Quase lotado', lotado: 'Lotado' }[p.situacao] + '</span></td>' +
-      '<td><button class="btn btn-peq btn-claro" type="button" data-link="' + CA.esc(p.link) + '">' + 'Copiar link</button></td>' +
+      '<td><div class="linha-btn"><button class="btn btn-peq btn-claro" type="button" data-link="' + CA.esc(p.link) + '">Copiar link</button><button class="btn btn-peq btn-claro" type="button" data-novo-link title="O link atual deixa de funcionar">Novo link</button></div>' + (p.link_vale_ate ? '<span class="peq">Vale até ' + CA.esc(p.link_vale_ate) + '</span>' : '') + '</td>' +
       '<td><div class="linha-btn"><button class="btn btn-peq" data-salvar type="button">Salvar</button><button class="btn btn-peq btn-claro" data-del type="button" aria-label="Excluir">✕</button></div>' +
       '<input type="hidden" data-k="responsavel" value="' + CA.esc(p.responsavel || '') + '"><input type="hidden" data-k="telefone" value="' + CA.esc(p.telefone || '') + '"></td></tr>').join('');
     CA.$$('[data-link]', t).forEach((b) => b.onclick = () => CA.copiar(b.dataset.link));
+    CA.$$('[data-novo-link]', t).forEach((b) => b.onclick = async () => {
+      if (!(await CA.confirmar('Gerar um novo link para este ponto? O link atual deixa de funcionar na hora.', 'Gerar novo link'))) return;
+      try { await CA.api('pn_ponto_novo_link', { corpo: { id: Number(b.closest('tr').dataset.id) } }); CA.toast('Novo link gerado. Envie ao responsável.'); carregar(); } catch (e) { CA.toast(e.message, true); }
+    });
     CA.$$('[data-salvar]', t).forEach((b) => b.onclick = async () => {
       const tr = b.closest('tr'); const o = { id: Number(tr.dataset.id) }; CA.$$('[data-k]', tr).forEach((i) => { o[i.dataset.k] = i.value; });
       try { await CA.api('pn_ponto_salvar', { corpo: o }); CA.toast('Ponto salvo.'); carregar(); } catch (e) { CA.toast(e.message, true); }

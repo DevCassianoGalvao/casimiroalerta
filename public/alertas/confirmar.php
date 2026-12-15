@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 $i = q_row('SELECT * FROM inscritos WHERE token=?', [(string) ($_GET['t'] ?? '')]);
-if ($i) q('UPDATE inscritos SET confirmado=1 WHERE id=?', [$i['id']]);
+if ($i) { q('UPDATE inscritos SET confirmado=1, confirmado_em=COALESCE(confirmado_em, ?) WHERE id=?', [agora(), $i['id']]); q('DELETE FROM descadastros WHERE email_hash=?', [email_hash($i['email'])]); }
 cabecalho(['titulo' => 'Cadastro confirmado', 'nav' => 'alertas/']);
 ?>
 <div class="wrap estreito"><div class="card"><h1><?= $i ? icone('check', 28) . ' Cadastro confirmado' : 'Link inválido' ?></h1>

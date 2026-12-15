@@ -66,7 +66,7 @@ function cabecalho(array $o = []): void
             ['painel/sala.php', 'Sala de situação', 'tv', ['coordenador', 'operador']], ['painel/relatorios.php', 'Relatórios', 'chart', ['coordenador', 'operador']],
             ['painel/recuperacao.php', 'Recuperação', 'casa', ['coordenador', 'operador']], ['painel/prevencao.php', 'Prevenção', 'shield', ['coordenador', 'operador']],
             ['painel/simulador.php', 'Simulador', 'play', ['coordenador']], ['campo/', 'Campo', 'camera', ['coordenador', 'agente', 'operador']],
-            ['painel/usuarios.php', 'Usuários', 'pessoas', ['coordenador']], ['painel/auditoria.php', 'Auditoria', 'lupa', ['coordenador']]];
+            ['painel/usuarios.php', 'Usuários', 'pessoas', ['coordenador']], ['painel/auditoria.php', 'Auditoria', 'lupa', ['coordenador']], ['painel/titular.php', 'LGPD', 'shield', ['coordenador']]];
         echo '<header class="topo topo-painel"><div class="wrap topo-in"><a class="marca" href="' . e(url('painel/')) . '">' . icone('escudo', 34, 'marca-ic') . '<span><strong>' . e(cfg('nome')) . '</strong><small>Painel · ' . e(cfg('orgao')) . '</small></span></a>';
         if ($u) echo '<div class="usuario"><a href="' . e(url('painel/conta.php')) . '" title="Minha conta">' . icone('user', 16) . '<span>' . e($u['nome']) . ' · ' . e(PERFIL_ROTULO[$u['perfil']] ?? $u['perfil']) . '</span></a><a href="' . e(url('painel/sair.php')) . '">' . icone('sair', 16) . 'Sair</a></div>';
         echo '</div>';

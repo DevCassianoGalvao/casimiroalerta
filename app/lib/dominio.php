@@ -126,13 +126,13 @@ function criar_aviso(array $d): array
 
     $prio = $d['prioridade'] ?? calcular_prioridade($cat, $area);
     $status = $pai ? 'agrupado' : 'novo';
-    $id = q_ins('INSERT INTO avisos (protocolo,token,categoria_id,bairro_id,area_risco_id,lat,lng,endereco,descricao,nome,telefone,email,prioridade,status,origem,operador_id,caso_pai_id,simulacao_id,criado_em,atualizado_em)
-                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    $cif = fn($v, int $max) => cifrar(mb_substr(trim((string) $v), 0, $max) ?: null); // contato do morador fica cifrado
+    $id = q_ins('INSERT INTO avisos (protocolo,token,categoria_id,bairro_id,area_risco_id,lat,lng,endereco,descricao,nome,telefone,email,prioridade,status,origem,operador_id,caso_pai_id,simulacao_id,criado_em,atualizado_em,dispositivo)
+                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
         [protocolo_novo(), token(16), $cat['id'], $bairro, $area['id'] ?? null, $lat, $lng, mb_substr((string) ($d['endereco'] ?? ''), 0, 200),
-         mb_substr((string) ($d['descricao'] ?? ''), 0, 2000), mb_substr((string) ($d['nome'] ?? ''), 0, 120) ?: null,
-         mb_substr((string) ($d['telefone'] ?? ''), 0, 30) ?: null, mb_substr((string) ($d['email'] ?? ''), 0, 160) ?: null,
-         $prio, $status, $d['origem'] ?? 'web', $d['operador']['id'] ?? null, $pai['id'] ?? null, $d['simulacao_id'] ?? null, $quando, $quando]);
-    foreach ($d['fotos'] ?? [] as $f) q('INSERT INTO aviso_fotos (aviso_id,arquivo,origem,criado_em) VALUES (?,?,?,?)', [$id, $f, 'morador', $quando]);
+         mb_substr((string) ($d['descricao'] ?? ''), 0, 2000), $cif($d['nome'] ?? '', 120), $cif($d['telefone'] ?? '', 30), $cif($d['email'] ?? '', 160),
+         $prio, $status, $d['origem'] ?? 'web', $d['operador']['id'] ?? null, $pai['id'] ?? null, $d['simulacao_id'] ?? null, $quando, $quando, $d['dispositivo'] ?? null]);
+    registrar_fotos($id, $d['fotos'] ?? [], 'morador', $quando);
     $origem = ['web' => 'pelo site', 'telefone' => 'por telefone (registrado pela Defesa Civil)', 'crise' => 'pelo modo crise', 'simulacao' => 'pela simulação'][$d['origem'] ?? 'web'] ?? '';
     registrar($id, 'criado', "Aviso recebido $origem.", true, $d['operador'] ?? null, ($d['operador'] ?? null) ? null : 'Morador', $quando);
     if ($area) registrar($id, 'area_risco', 'Local dentro de área de risco mapeada: ' . $area['nome'] . '. Prioridade elevada.', false, null, 'Sistema', $quando);
@@ -188,10 +188,78 @@ function crise_estado(): array
     return q_row('SELECT * FROM crise WHERE id=1') ?: ['ativo' => 0, 'nivel' => 'laranja', 'titulo' => '', 'texto' => ''];
 }
 
-function foto_url(string $arquivo): string
+/**
+ * Link da foto. Fotos reais ficam fora da pasta pública: o link é assinado (HMAC) e vale por algumas horas.
+ * Só gera o link quem já tem acesso à página (painel, link do morador, link da secretaria).
+ */
+/** Data de validade de um link sem login (abrigo, secretaria). Prazos no config. */
+function link_expira(string $tipo): string
+{
+    $dias = (int) cfg('validade_links_dias.' . $tipo, $tipo === 'abrigo' ? 30 : 60);
+    return date('Y-m-d H:i:s', time() + max(1, $dias) * 86400);
+}
+
+/** Código de consulta do protocolo: quem só tem o número precisa dele para ver o andamento. Derivado do token secreto. */
+function protocolo_codigo(string $token): string
+{
+    $alf = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    $h = hash('sha256', 'consulta|' . $token, true);
+    $c = '';
+    for ($i = 0; $i < 6; $i++) $c .= $alf[ord($h[$i]) % strlen($alf)];
+    return $c;
+}
+
+/** Identificador do aparelho (cookie aleatório). Devolve o hash, que é o que fica gravado. */
+function dispositivo_id(): string
+{
+    $c = (string) ($_COOKIE['ca_d'] ?? '');
+    if (!preg_match('/^[a-f0-9]{32}$/', $c)) {
+        $c = bin2hex(random_bytes(16));
+        if (PHP_SAPI !== 'cli' && !headers_sent()) setcookie('ca_d', $c, ['expires' => time() + 365 * 86400, 'path' => base() ?: '/', 'secure' => https_ativo(), 'httponly' => true, 'samesite' => 'Lax']);
+        $_COOKIE['ca_d'] = $c;
+    }
+    return hash('sha256', 'disp|' . $c);
+}
+
+/** Aparelho com avisos falsos recentes fica impedido de enviar pelo site (ainda pode ligar 199). */
+function dispositivo_bloqueado(string $disp): bool
+{
+    $n = (int) q_val('SELECT COUNT(*) FROM avisos WHERE dispositivo=? AND trote=1 AND criado_em > ?', [$disp, date('Y-m-d H:i:s', time() - 90 * 86400)]);
+    return $n >= (int) cfg('trotes_para_bloquear', 2);
+}
+
+/** Cadastra pessoa que precisa de ajuda para sair de casa. Dados cifrados (dado de saúde = sensível). */
+function vulneravel_inserir(array $d, string $origem): int
+{
+    $c = fn(string $k, int $max) => cifrar(mb_substr(trim((string) ($d[$k] ?? '')), 0, $max) ?: null);
+    return q_ins('INSERT INTO vulneraveis (nome,endereco,bairro_id,necessidade,contato,telefone,observacao,cadastrado_por,criado_em,revisado_em) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        [cifrar(mb_substr(trim((string) ($d['nome'] ?? '')), 0, 120) ?: 'Sem nome'), $c('endereco', 200), (int) ($d['bairro_id'] ?? 0) ?: null,
+         in_array($d['necessidade'] ?? '', ['acamado', 'idoso_sozinho', 'deficiencia', 'outro'], true) ? $d['necessidade'] : 'outro',
+         $c('contato', 120), $c('telefone', 30), $c('observacao', 300), $origem, agora(), agora()]);
+}
+
+/** Descadastro: apaga o e-mail (inscrição e histórico de envios) e guarda só um hash para não reenviar. */
+function inscrito_descadastrar(array $i): void
+{
+    $h = email_hash((string) $i['email']);
+    q('INSERT IGNORE INTO descadastros (email_hash, criado_em) VALUES (?,?)', [$h, agora()]);
+    q('UPDATE alerta_envios SET email=? WHERE inscrito_id=?', ['descadastrado', $i['id']]);
+    q('DELETE FROM inscrito_bairros WHERE inscrito_id=?', [$i['id']]);
+    q('DELETE FROM inscritos WHERE id=?', [$i['id']]);
+}
+
+function email_hash(string $email): string { return hash_hmac('sha256', strtolower(trim($email)), chave_app()); }
+
+function foto_url(string $arquivo, int $validadeSeg = 4 * 3600): string
 {
     if (str_starts_with($arquivo, 'ilus:')) return url('assets/img/cat/' . preg_replace('/[^a-z0-9_-]/', '', substr($arquivo, 5)) . '.svg');
-    return url('uploads/avisos/' . rawurlencode($arquivo));
+    $exp = (intdiv(time(), 600) * 600) + $validadeSeg; // arredonda para o navegador aproveitar o cache
+    return url('foto.php?f=' . rawurlencode($arquivo) . '&e=' . $exp . '&s=' . foto_assinatura($arquivo, $exp));
+}
+
+function foto_assinatura(string $arquivo, int $exp): string
+{
+    return substr(hash_hmac('sha256', 'foto|' . $arquivo . '|' . $exp, chave_app()), 0, 32);
 }
 
 function json_decode_arr(?string $s): array { $a = json_decode((string) $s, true); return is_array($a) ? $a : []; }

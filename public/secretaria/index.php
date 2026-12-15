@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 sessao();
-$a = q_row('SELECT * FROM avisos WHERE secretaria_token=?', [(string) ($_GET['t'] ?? '')]);
+$a = q_row('SELECT * FROM avisos WHERE secretaria_token=? AND (secretaria_token_expira_em IS NULL OR secretaria_token_expira_em > NOW())', [(string) ($_GET['t'] ?? '')]);
 cabecalho(['titulo' => 'Caso encaminhado', 'area' => 'simples', 'js' => ['secretaria.js']]);
 ?>
 <div class="wrap estreito">

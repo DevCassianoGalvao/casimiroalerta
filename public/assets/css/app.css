@@ -616,3 +616,4 @@ details.card > :last-child{margin-bottom:20px}
 .senha-temp{font-size:1.3rem;letter-spacing:.05em;padding:10px 14px;background:var(--amarelo-100);border-radius:var(--raio-s);display:inline-block;user-select:all}
 .filtros-aud{display:flex;flex-wrap:wrap;gap:var(--e2);align-items:flex-end}
 .filtros-aud .campo{margin:0;min-width:150px}
+.codigo-consulta{font-family:var(--f-titulo, inherit);letter-spacing:.12em;font-size:1.15em}

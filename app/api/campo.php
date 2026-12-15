@@ -27,7 +27,7 @@ function api_ag_vistoria_salvar(): void
     $fotos = salvar_fotos('fotos', 6);
     q('INSERT INTO vistorias (aviso_id,agente_id,checklist,laudo,decisao,assinatura_nome,assinatura_matricula,criado_em) VALUES (?,?,?,?,?,?,?,?)',
         [$a['id'], $u['id'], json_encode($chk, JSON_UNESCAPED_UNICODE), mb_substr($laudo, 0, 4000), $decisao, mb_substr($nome, 0, 120), mb_substr((string) ($d['assinatura_matricula'] ?? ''), 0, 30), agora()]);
-    foreach ($fotos as $f) q('INSERT INTO aviso_fotos (aviso_id,arquivo,origem,criado_em) VALUES (?,?,?,?)', [$a['id'], $f, 'vistoria', agora()]);
+    registrar_fotos((int) $a['id'], $fotos, 'vistoria');
     if (!$a['agente_id']) q('UPDATE avisos SET agente_id=? WHERE id=?', [$u['id'], $a['id']]);
     $a = q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]);
     registrar((int) $a['id'], 'vistoria', 'Vistoria registrada. Decisão: ' . STATUS[$decisao] . '.', false, $u);
@@ -42,7 +42,7 @@ function api_ag_vistoria_salvar(): void
 function api_pub_secretaria_atualizar(): void
 {
     $d = entrada();
-    $a = q_row('SELECT * FROM avisos WHERE secretaria_token=?', [(string) ($d['t'] ?? '')]);
+    $a = q_row('SELECT * FROM avisos WHERE secretaria_token=? AND (secretaria_token_expira_em IS NULL OR secretaria_token_expira_em > NOW())', [(string) ($d['t'] ?? '')]);
     if (!$a) erro_json('Link inválido.', 404);
     $sit = $d['situacao'] ?? '';
     if (!in_array($sit, ['Recebido', 'Em andamento', 'Resolvido'], true)) throw new InvalidArgumentException('Escolha a situação.');

@@ -3,6 +3,7 @@ require __DIR__ . '/../../app/bootstrap.php';
 $u = exigir_login(['coordenador', 'operador']);
 $a = q_row('SELECT * FROM avisos WHERE id=?', [(int) ($_GET['id'] ?? 0)]);
 if (!$a) { http_response_code(404); cabecalho(['area' => 'painel']); echo '<div class="wrap"><p>Caso não encontrado.</p></div>'; rodape(); exit; }
+foreach (['nome', 'telefone', 'email'] as $k) $a[$k] = decifrar($a[$k]);
 if ($a['nome'] || $a['telefone'] || $a['email']) log_acesso($u, 'avisos', (int) $a['id'], 'abriu o caso ' . $a['protocolo'] . ' (contato do morador)');
 $cat = categoria((int) $a['categoria_id']);
 $fotos = q_all('SELECT arquivo,origem FROM aviso_fotos WHERE aviso_id=? ORDER BY id', [$a['id']]);
@@ -28,6 +29,8 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
         <p><?= e($a['descricao']) ?></p>
         <p class="peq">Recebido em <?= e(data_br($a['criado_em'])) ?> (<?= e(tempo_rel($a['criado_em'])) ?>) · origem: <?= e($a['origem']) ?> · bairro: <strong><?= e(bairro_nome((int) $a['bairro_id'])) ?></strong><?= $a['endereco'] ? ' · ' . e($a['endereco']) : '' ?></p>
         <?php if ($area): ?><p class="caixa-aviso">Local dentro de área de risco mapeada: <strong><?= e($area['nome']) ?></strong>.</p><?php endif; ?>
+        <p class="peq">Código de consulta do morador: <strong class="codigo-consulta"><?= e(protocolo_codigo($a['token'])) ?></strong> (informe junto com o protocolo a quem avisou por telefone).</p>
+        <?php if ($a['trote']): ?><p class="caixa-perigo">Marcado como <strong>aviso falso (trote)</strong>.</p><?php endif; ?>
         <?php if ($a['nome'] || $a['telefone'] || $a['email']): ?><p class="peq"><strong>Contato do morador:</strong> <?= e(trim(($a['nome'] ?: '') . ' ' . ($a['telefone'] ?: '') . ' ' . ($a['email'] ?: ''))) ?></p><?php else: ?><p class="peq">Aviso anônimo (sem contato).</p><?php endif; ?>
         <?php if ($fotos): ?><div class="fotos"><?php foreach ($fotos as $f): ?><a href="<?= e(foto_url($f['arquivo'])) ?>" target="_blank"><img src="<?= e(foto_url($f['arquivo'])) ?>" alt="Foto do caso (<?= e($f['origem']) ?>)" loading="lazy"></a><?php endforeach; ?></div><?php endif; ?>
       </section>
@@ -42,6 +45,7 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
         <div class="campo"><label for="novo-status">Mudar status</label>
           <select id="novo-status"><?php foreach (STATUS as $k => $v): if ($k === 'agrupado') continue; ?><option value="<?= e($k) ?>" <?= $k === $a['status'] ? 'selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?></select></div>
         <button class="btn btn-peq" type="button" data-acao="status">Atualizar status</button>
+        <?php if (!$a['trote']): ?><button class="btn btn-peq btn-claro" type="button" data-acao="trote" data-confirma="Marcar este aviso como falso (trote)? O caso é encerrado e, se o mesmo aparelho repetir, ele fica impedido de enviar avisos pelo site.">Marcar como trote</button><?php endif; ?>
         <hr style="border:0;border-top:1px solid var(--borda);margin:14px 0">
         <div class="campo"><label for="agente">Atribuir a um agente</label>
           <select id="agente"><option value="">— ninguém —</option><?php foreach ($agentes as $g): ?><option value="<?= (int) $g['id'] ?>" <?= (int) $a['agente_id'] === (int) $g['id'] ? 'selected' : '' ?>><?= e($g['nome']) ?></option><?php endforeach; ?></select></div>
@@ -62,7 +66,7 @@ cabecalho(['titulo' => 'Caso ' . $a['protocolo'], 'area' => 'painel', 'nav' => '
         <h2>Encaminhar a outra secretaria</h2>
         <?php if ($a['secretaria']): $lk = url_abs('secretaria/?t=' . $a['secretaria_token']); ?>
           <p>Encaminhado a <strong><?= e($a['secretaria']) ?></strong> · situação: <strong><?= e($a['secretaria_status']) ?></strong></p>
-          <div class="campo"><label for="lk">Link sem login para a secretaria</label><input id="lk" type="text" readonly value="<?= e($lk) ?>"></div>
+          <div class="campo"><label for="lk">Link sem login para a secretaria</label><input id="lk" type="text" readonly value="<?= e($lk) ?>"><?php if ($a['secretaria_token_expira_em']): ?><span class="peq">Vale até <?= e(data_br($a['secretaria_token_expira_em'])) ?>. Encaminhar de novo gera outro link e cancela este.</span><?php endif; ?></div>
           <div class="linha-btn"><button class="btn btn-peq btn-claro" type="button" data-copiar="#lk"><?= icone('copy', 16) ?> Copiar link</a></button><a class="btn btn-peq btn-claro" target="_blank" href="<?= e($lk) ?>">Abrir como a secretaria</a></div>
         <?php else: ?>
           <div class="campo"><label for="sec">Secretaria</label><select id="sec"><?php foreach (SECRETARIAS as $s): ?><option><?= e($s) ?></option><?php endforeach; ?></select></div>

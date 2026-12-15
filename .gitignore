@@ -3,3 +3,5 @@ public/uploads/*
 !public/uploads/.gitkeep
 !public/uploads/.htaccess
 *.log
+storage/*
+!storage/.htaccess

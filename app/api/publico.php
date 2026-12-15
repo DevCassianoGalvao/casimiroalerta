@@ -77,10 +77,14 @@ function api_pub_aviso_criar(): void
     $d = $_POST;
     if (!empty($d['website'])) json_out(['ok' => true, 'protocolo' => 'CA-0000-000000', 'token' => '', 'url' => url('')]); // honeypot
     $cid = preg_replace('/[^a-z0-9]/i', '', (string) ($d['cid'] ?? ''));
-    if ($cid && isset($_SESSION['cid'][$cid])) { $a = q_row('SELECT protocolo,token FROM avisos WHERE id=?', [$_SESSION['cid'][$cid]]); if ($a) json_out(['ok' => true, 'protocolo' => $a['protocolo'], 'token' => $a['token'], 'url' => url('protocolo/?t=' . $a['token'])]); }
+    if ($cid && isset($_SESSION['cid'][$cid])) { $a = q_row('SELECT protocolo,token FROM avisos WHERE id=?', [$_SESSION['cid'][$cid]]); if ($a) json_out(['ok' => true, 'codigo' => protocolo_codigo($a['token']), 'protocolo' => $a['protocolo'], 'token' => $a['token'], 'url' => url('protocolo/?t=' . $a['token'])]); }
     $t0 = (int) ($d['t'] ?? 0);
     if ($t0 && (time() - intdiv($t0, 1000)) < (int) cfg('tempo_minimo_form_seg')) erro_json('Preencha o formulário com calma e envie de novo.', 429);
-    if (!limite_uso('aviso:' . ip_cliente(), (int) cfg('limite_avisos_ip_hora'), 3600)) erro_json('Muitos avisos deste aparelho em pouco tempo. Aguarde um pouco.', 429);
+    $disp = dispositivo_id();
+    if (dispositivo_bloqueado($disp)) erro_json('Não foi possível registrar o aviso por este aparelho. Em emergência ligue 199 (Defesa Civil) ou 193 (Bombeiros).', 403);
+    // Limite por aparelho (baixo) e por IP (alto: muitas casas saem pelo mesmo IP da operadora).
+    if (!limite_uso('aviso-d:' . $disp, (int) cfg('limite_avisos_dispositivo_hora', 10), 3600) || !limite_uso('aviso:' . ip_cliente(), (int) cfg('limite_avisos_ip_hora', 60), 3600))
+        erro_json('Muitos avisos deste aparelho em pouco tempo. Aguarde um pouco. Em emergência ligue 199.', 429);
     $cat = categoria((int) ($d['categoria_id'] ?? 0));
     if (!$cat || $cat['slug'] === 'pedido-ajuda') throw new InvalidArgumentException('Escolha o tipo de risco.');
     $lat = (float) ($d['lat'] ?? 0); $lng = (float) ($d['lng'] ?? 0);
@@ -91,17 +95,21 @@ function api_pub_aviso_criar(): void
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) throw new InvalidArgumentException('E-mail inválido.');
     $fotos = salvar_fotos('fotos', 4);
     $a = criar_aviso(['categoria_id' => $cat['id'], 'lat' => $lat, 'lng' => $lng, 'descricao' => $desc, 'endereco' => $d['endereco'] ?? '', 'nome' => $d['nome'] ?? '',
-        'telefone' => $d['telefone'] ?? '', 'email' => $email, 'origem' => 'web', 'somar_ao' => (int) ($d['somar_ao'] ?? 0), 'fotos' => $fotos]);
+        'telefone' => $d['telefone'] ?? '', 'email' => $email, 'origem' => 'web', 'somar_ao' => (int) ($d['somar_ao'] ?? 0), 'fotos' => $fotos, 'dispositivo' => $disp]);
     if ($cid) $_SESSION['cid'][$cid] = $a['id'];
-    json_out(['ok' => true, 'protocolo' => $a['protocolo'], 'token' => $a['token'], 'url' => url('protocolo/?t=' . $a['token']), 'prioridade' => $a['prioridade'], 'area' => (bool) $a['area_risco_id']]);
+    json_out(['ok' => true, 'protocolo' => $a['protocolo'], 'codigo' => protocolo_codigo($a['token']), 'token' => $a['token'], 'url' => url('protocolo/?t=' . $a['token']), 'prioridade' => $a['prioridade'], 'area' => (bool) $a['area_risco_id']]);
 }
 
 function api_pub_protocolo(): void
 {
     $a = null;
     if (!empty($_GET['t'])) $a = q_row('SELECT * FROM avisos WHERE token=?', [(string) $_GET['t']]);
-    elseif (!empty($_GET['p'])) $a = q_row('SELECT * FROM avisos WHERE protocolo=?', [strtoupper(trim((string) $_GET['p']))]);
-    if (!$a) erro_json('Protocolo não encontrado.', 404);
+    elseif (!empty($_GET['p'])) {
+        if (!limite_uso('protocolo:' . ip_cliente(), 30, 3600)) erro_json('Muitas consultas. Aguarde um pouco.', 429);
+        $a = q_row('SELECT * FROM avisos WHERE protocolo=?', [strtoupper(trim((string) $_GET['p']))]);
+        if ($a && !hash_equals(protocolo_codigo($a['token']), strtoupper(trim((string) ($_GET['c'] ?? ''))))) $a = null;
+    }
+    if (!$a) erro_json('Protocolo ou código não conferem.', 404);
     $completo = !empty($_GET['t']);
     $hist = q_all('SELECT acao,detalhe,autor,criado_em FROM aviso_historico WHERE aviso_id=? AND publico=1 ORDER BY id', [$a['id']]);
     $out = ['protocolo' => $a['protocolo'], 'status' => $a['status'], 'status_rotulo' => STATUS[$a['status']], 'categoria' => categoria((int) $a['categoria_id'])['nome'],
@@ -114,7 +122,8 @@ function api_pub_crise_resposta(): void
 {
     $d = entrada();
     $tipo = ($d['tipo'] ?? '') === 'ajuda' ? 'ajuda' : 'seguro';
-    if (!limite_uso('crise:' . ip_cliente(), 20, 3600)) erro_json('Muitos envios deste aparelho. Aguarde um pouco.', 429);
+    $disp = dispositivo_id();
+    if (!limite_uso('crise-d:' . $disp, 10, 3600) || !limite_uso('crise:' . ip_cliente(), 60, 3600)) erro_json('Muitos envios deste aparelho. Aguarde um pouco. Em emergência ligue 199.', 429);
     $lat = isset($d['lat']) && $d['lat'] !== '' ? (float) $d['lat'] : null;
     $lng = isset($d['lng']) && $d['lng'] !== '' ? (float) $d['lng'] : null;
     $insc = null; $envio = null;
@@ -134,9 +143,9 @@ function api_pub_crise_resposta(): void
         }
         $cat = categoria_slug('pedido-ajuda');
         $a = criar_aviso(['categoria_id' => $cat['id'], 'lat' => $lat, 'lng' => $lng, 'prioridade' => 'alta', 'origem' => 'crise',
-            'descricao' => 'PEDIDO DE AJUDA pelo modo crise. ' . trim((string) ($d['mensagem'] ?? '')), 'nome' => $d['nome'] ?? '', 'telefone' => $d['telefone'] ?? '']);
+            'descricao' => 'PEDIDO DE AJUDA pelo modo crise. ' . trim((string) ($d['mensagem'] ?? '')), 'nome' => $d['nome'] ?? '', 'telefone' => $d['telefone'] ?? '', 'dispositivo' => $disp]);
         $avisoId = (int) $a['id']; $protocolo = $a['protocolo']; $tokenAviso = $a['token'];
     }
     q('INSERT INTO pedidos_ajuda (tipo,inscrito_id,aviso_id,lat,lng,criado_em) VALUES (?,?,?,?,?,?)', [$tipo, $insc, $avisoId, $lat, $lng, agora()]);
-    json_out(['ok' => true, 'tipo' => $tipo, 'protocolo' => $protocolo, 'url' => $tokenAviso ? url('protocolo/?t=' . $tokenAviso) : null]);
+    json_out(['ok' => true, 'tipo' => $tipo, 'protocolo' => $protocolo, 'codigo' => $tokenAviso ? protocolo_codigo($tokenAviso) : null, 'url' => $tokenAviso ? url('protocolo/?t=' . $tokenAviso) : null]);
 }

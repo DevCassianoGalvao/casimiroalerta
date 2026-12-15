@@ -15,6 +15,27 @@ return [
     'hsts' => false,                    // Strict-Transport-Security (padrão: só em produção)
     'confiar_proxy' => false,           // true só atrás de proxy/CDN confiável (lê X-Forwarded-Proto e o IP real)
 
+    // ---------- LGPD ----------
+    'controlador' => 'Prefeitura Municipal de Casimiro de Abreu',
+    // Encarregado pelo tratamento de dados (DPO). Hoje: Ouvidoria Municipal (Ato 0763/2026). Confirme os contatos oficiais.
+    'encarregado' => ['nome' => 'Ouvidoria Municipal', 'email' => '', 'telefone' => '', 'endereco' => '', 'ato' => 'Ato 0763/2026'],
+    'privacidade_versao' => '2026-12',  // muda quando o texto da política mudar (fica gravado em cada aceite)
+    'privacidade_data' => '15/12/2026',
+    // Prazos de guarda (em dias). Sugestão técnica: validar com a Procuradoria e a tabela de temporalidade do município.
+    'retencao' => [
+        'contato_aviso_dias' => 730,            // nome/telefone/e-mail do morador, contados do encerramento do aviso
+        'fotos_dias' => 1825,                   // fotos de avisos sem vistoria (as do laudo ficam)
+        'inscrito_nao_confirmado_dias' => 7,
+        'vulneravel_sem_revisao_dias' => 730,
+        'familias_dias' => 1825,                // depois disso, anonimizadas
+        'auditoria_dias' => 1825,
+        'emails_dias' => 90,                    // cópia dos e-mails enviados
+        'localizacao_resposta_dias' => 365,     // localização do "estou seguro / preciso de ajuda"
+    ],
+    'validade_links_dias' => ['abrigo' => 30, 'secretaria' => 60],
+    'limite_avisos_dispositivo_hora' => 10,
+    'trotes_para_bloquear' => 2,        // avisos falsos do mesmo aparelho em 90 dias
+
     // ---------- Segurança das contas ----------
     // Chave para cifrar dados sensíveis (segredo do 2FA e, depois, dados pessoais). OBRIGATÓRIA em produção.
     // Gere com: php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"  e guarde uma cópia fora do servidor.
@@ -65,7 +86,7 @@ return [
     'duplicado_metros' => 150,
     'escalonamento_min' => 10,         // caso de prioridade alta parado há mais de X min fica destacado
     'tempo_minimo_form_seg' => 3,      // antispam
-    'limite_avisos_ip_hora' => 30,     // antispam (alto de propósito: demonstração)
+    'limite_avisos_ip_hora' => 60,     // antispam por IP (alto: muitas casas saem pelo mesmo IP da operadora)
     'chuva' => ['limite_1h' => 30, 'limite_24h' => 80, 'limite_72h' => 140],
     'agrupar_prioridade_alta' => 3,    // a partir de N avisos agrupados o caso sobe para alta
 
@@ -84,7 +105,7 @@ return [
     'base_url' => '',                   // vazio = detectar. Ex.: https://alerta.exemplo.com.br
     'base_path' => '',                  // só se o site ficar numa subpasta do domínio. Ex.: '/casimiroalerta'
     'timezone' => 'America/Sao_Paulo',
-    'upload_dir' => dirname(__DIR__) . '/public/uploads/avisos',
+    'upload_dir' => dirname(__DIR__) . '/storage/avisos', // FORA da pasta pública; as fotos saem por public/foto.php
     'upload_max_mb' => 8,
 
     // E-mail: SIMULADO no protótipo. Nada sai de verdade.

@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 /**
  * Valida e salva uma foto enviada. Reencoda com GD (remove EXIF e qualquer carga embutida),
- * limita a 1600 px e devolve o nome do arquivo. Lança InvalidArgumentException se inválida.
+ * limita a 1600 px e devolve ['arquivo', 'sha256', 'sha256_original']. Lança InvalidArgumentException se inválida.
+ * As fotos ficam FORA da pasta pública (cfg upload_dir) e são servidas por public/foto.php com link assinado.
  */
-function salvar_foto(array $f): string
+function salvar_foto(array $f): array
 {
     if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) throw new InvalidArgumentException('Falha no envio da foto.');
     if ($f['size'] > cfg('upload_max_mb', 8) * 1048576) throw new InvalidArgumentException('Foto muito grande.');
@@ -28,11 +29,29 @@ function salvar_foto(array $f): string
         imagecopyresampled($novo, $img, 0, 0, 0, 0, imagesx($novo), imagesy($novo), $w, $h);
         $img = $novo;
     }
-    $dir = cfg('upload_dir');
-    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    $orig = hash_file('sha256', $f['tmp_name']);
+    $dir = pasta_fotos();
     $nome = bin2hex(random_bytes(12)) . '.jpg';
     if (!imagejpeg($img, $dir . '/' . $nome, 82)) throw new InvalidArgumentException('Não foi possível salvar a foto.');
-    return $nome;
+    @chmod($dir . '/' . $nome, 0640);
+    return ['arquivo' => $nome, 'sha256' => hash_file('sha256', $dir . '/' . $nome), 'sha256_original' => $orig];
+}
+
+function pasta_fotos(): string
+{
+    $dir = rtrim((string) cfg('upload_dir', APP_ROOT . '/storage/avisos'), '/');
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    return $dir;
+}
+
+/** Grava as fotos salvas na tabela aviso_fotos. */
+function registrar_fotos(int $avisoId, array $fotos, string $origem, ?string $quando = null): void
+{
+    foreach ($fotos as $f) {
+        if (is_string($f)) $f = ['arquivo' => $f, 'sha256' => null, 'sha256_original' => null];
+        q('INSERT INTO aviso_fotos (aviso_id,arquivo,origem,sha256,sha256_original,criado_em) VALUES (?,?,?,?,?,?)',
+            [$avisoId, $f['arquivo'], $origem, $f['sha256'], $f['sha256_original'], $quando ?? agora()]);
+    }
 }
 
 /** Salva todas as fotos do campo $campo ($_FILES). Máx. $max. */

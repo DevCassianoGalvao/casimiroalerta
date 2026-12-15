@@ -22,6 +22,9 @@ function demo_garantir_datas(): void
         $ref = strtotime((string) meta_get('seed_ref'));
         $delta = max(0, time() - $ref);
         foreach (DEMO_COLUNAS_DATA as $t => $cols) foreach ($cols as $c) q("UPDATE `$t` SET `$c` = DATE_ADD(`$c`, INTERVAL ? SECOND) WHERE `$c` IS NOT NULL", [$delta]);
+        q('UPDATE pontos_apoio SET token_expira_em=? WHERE token_expira_em IS NULL', [link_expira('abrigo')]);
+        q('UPDATE avisos SET secretaria_token_expira_em=? WHERE secretaria_token IS NOT NULL AND secretaria_token_expira_em IS NULL', [link_expira('secretaria')]);
+        cifrar_pendentes(); // o seed é texto aberto; no banco fica como em produção
         meta_set('ultimo_reset', agora());
     } catch (Throwable $e) { /* banco ainda não instalado */ }
 }
@@ -29,8 +32,7 @@ function demo_garantir_datas(): void
 function demo_resetar(): void
 {
     if (!demo_ativo()) throw new RuntimeException('Reset de demonstração bloqueado fora do ambiente de demonstração.');
-    $dir = cfg('upload_dir');
-    foreach (glob($dir . '/*') ?: [] as $f) if (is_file($f) && basename($f) !== '.gitkeep') @unlink($f);
+    foreach (glob(pasta_fotos() . '/*.jpg') ?: [] as $f) @unlink($f);
     $sql = file_get_contents(APP_ROOT . '/sql/seed-demo.sql');
     $pdo = db();
     foreach (explode(";\n", $sql) as $cmd) {

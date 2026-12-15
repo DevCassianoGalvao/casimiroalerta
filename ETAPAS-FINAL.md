@@ -19,7 +19,17 @@ Plano em `PLANO-FINAL.md`.
   - [x] Bloqueio por conta (5 erros = 15 min) além do limite por IP
   - [x] Sessões registradas: expiram por inatividade (30 min painel, 240 min campo), lista em "Minha conta", encerrar uma ou todas
   - [x] Trilha de auditoria (`auditoria`): logins, falhas, ações POST da API, contas, exportações e consulta a dados pessoais (caso com contato, famílias, vulneráveis); tela com filtro e CSV
-- [ ] Etapa 3 — Proteção de dados (fotos, links, protocolo, antispam, criptografia, retenção, titular)
+- [x] Etapa 3 — Proteção de dados (fotos, links, protocolo, antispam, criptografia, retenção, titular)
+  - [x] Fotos em `storage/avisos` (fora do public), servidas por `foto.php` com HMAC e validade; SHA-256 da foto gravada e do original; `tools/mover_fotos.php`
+  - [x] Links de abrigo e secretaria com validade (`validade_links_dias`) e botão "Novo link"
+  - [x] Consulta de protocolo pelo número exige o código de consulta (6 caracteres); limite de 30 consultas/h por IP
+  - [x] Antispam por aparelho (cookie com hash), limite por aparelho e por IP; "Marcar como trote" e bloqueio do aparelho após N trotes em 90 dias
+  - [x] Cifra (libsodium) de contato do aviso, famílias, vulneráveis e pedidos do titular; `tools/cifrar_dados.php`; o reset da demonstração cifra o seed
+  - [x] Vulneráveis com revisão periódica; famílias anonimizadas no prazo
+  - [x] Aceite versionado no cadastro de alertas (versão, data, IP); descadastro só por POST, apaga o e-mail e guarda só o hash
+  - [x] Rotinas de retenção e limpeza em `tools/cron.php` (`rotinas`), prazos no config
+  - [x] Política de privacidade, pedido do titular (art. 18) com protocolo e prazo de 15 dias, tela **LGPD** no painel
+  - [x] `docs/lgpd/`: inventário, política, termo de uso, roteiro de incidente, cláusulas para o contrato, pendências com a Prefeitura
 - [ ] Etapa 4 — Cadastros administrativos e importação de dados oficiais
 - [ ] Etapa 5 — Comunicação real (Brevo, fila, webhooks, Telegram)
 - [ ] Etapa 6 — Fluxos (laudo, FIDE, moderação, crise estática, mapas)

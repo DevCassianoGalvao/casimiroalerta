@@ -7,7 +7,8 @@ if ($ev === '') { $x = q_val('SELECT evento FROM familias ORDER BY id DESC LIMIT
 if (($_GET['csv'] ?? '') === '1') {
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="evento-familias-danos.csv"'); echo "\xEF\xBB\xBF"; $o = fopen('php://output', 'w');
     fputcsv($o, ['Bloco', 'Evento', 'Item', 'Bairro', 'Detalhe 1', 'Detalhe 2'], ';');
-    foreach (q_all('SELECT f.*,b.nome bairro FROM familias f LEFT JOIN bairros b ON b.id=f.bairro_id WHERE f.evento=?', [$ev]) as $f) fputcsv($o, ['Danos humanos', $ev, $f['responsavel'], $f['bairro'], $f['situacao'], $f['pessoas'] . ' pessoas'], ';');
+    log_acesso(usuario(), 'familias', null, 'CSV do evento "' . mb_substr($ev, 0, 80) . '"');
+    foreach (decifrar_linhas(q_all('SELECT f.*,b.nome bairro FROM familias f LEFT JOIN bairros b ON b.id=f.bairro_id WHERE f.evento=?', [$ev]), 'familias') as $f) fputcsv($o, ['Danos humanos', $ev, $f['responsavel'], $f['bairro'], $f['situacao'], $f['pessoas'] . ' pessoas'], ';');
     foreach (q_all('SELECT d.*,b.nome bairro FROM danos d LEFT JOIN bairros b ON b.id=d.bairro_id WHERE d.evento=?', [$ev]) as $d) fputcsv($o, [in_array($d['tipo'], ['residencia']) ? 'Danos materiais (habitações)' : 'Danos em infraestrutura pública', $ev, $d['tipo'], $d['bairro'], $d['gravidade'], $d['descricao']], ';');
     exit;
 }

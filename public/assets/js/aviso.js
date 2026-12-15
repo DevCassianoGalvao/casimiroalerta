@@ -143,6 +143,7 @@
       const r = await CA.api('pub_aviso_criar', { corpo: fd });
       try { localStorage.removeItem(CHAVE); } catch (e) { /* ok */ }
       CA.$('#protocolo-num').textContent = r.protocolo;
+      CA.$('#codigo-num').textContent = r.codigo || '';
       CA.$('#link-acompanhar').href = r.url;
       if (r.area) { const a = CA.$('#aviso-area'); a.textContent = 'O local está em área de risco mapeada: o aviso entrou com prioridade elevada.'; a.classList.remove('oculto'); }
       form.classList.add('oculto'); CA.$('#etapas').classList.add('oculto'); CA.$('#sucesso').classList.remove('oculto'); window.scrollTo({ top: 0 });

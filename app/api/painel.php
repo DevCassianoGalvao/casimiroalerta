@@ -84,10 +84,15 @@ function api_pn_caso_acao(): void
         case 'encaminhar': // E7
             $sec = $d['secretaria'] ?? '';
             if (!in_array($sec, SECRETARIAS, true)) throw new InvalidArgumentException('Escolha a secretaria.');
-            $tk = $a['secretaria_token'] ?: token(10);
-            q('UPDATE avisos SET secretaria=?, secretaria_token=?, secretaria_status=?, atualizado_em=? WHERE id=?', [$sec, $tk, 'Recebido', agora(), $a['id']]);
+            // Sempre um link novo: o anterior (se houver) deixa de valer.
+            q('UPDATE avisos SET secretaria=?, secretaria_token=?, secretaria_token_expira_em=?, secretaria_status=?, atualizado_em=? WHERE id=?', [$sec, token(16), link_expira('secretaria'), 'Recebido', agora(), $a['id']]);
             registrar((int) $a['id'], 'encaminhado', "Encaminhado à secretaria de $sec (link sem login enviado).", true, $u);
             mudar_status(q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]), 'encaminhado', $u, "Secretaria: $sec");
+            break;
+        case 'trote':
+            q('UPDATE avisos SET trote=1, atualizado_em=? WHERE id=?', [agora(), $a['id']]);
+            registrar((int) $a['id'], 'trote', 'Marcado como aviso falso (trote).', false, $u);
+            if ($a['status'] !== 'encerrado') mudar_status(q_row('SELECT * FROM avisos WHERE id=?', [$a['id']]), 'encerrado', $u, 'Aviso falso.');
             break;
         default: throw new InvalidArgumentException('Ação inválida.');
     }

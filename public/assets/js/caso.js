@@ -7,10 +7,11 @@
   const val = (s) => { const e = CA.$(s); return e ? e.value : ''; };
   const dados = {
     status: () => ({ status: val('#novo-status') }), atribuir: () => ({ agente_id: val('#agente') }), prioridade: () => ({ prioridade: val('#prioridade') }),
-    resposta: () => ({ texto: val('#resposta') }), nota: () => ({ texto: val('#nota') }), encaminhar: () => ({ secretaria: val('#sec') }),
+    resposta: () => ({ texto: val('#resposta') }), nota: () => ({ texto: val('#nota') }), encaminhar: () => ({ secretaria: val('#sec') }), trote: () => ({}),
   };
   CA.$$('[data-acao]').forEach((b) => b.addEventListener('click', async () => {
     const acao = b.dataset.acao;
+    if (b.dataset.confirma && !(await CA.confirmar(b.dataset.confirma, b.textContent))) return;
     try { await CA.api('pn_caso_acao', { corpo: Object.assign({ id, acao }, dados[acao]()) }); location.reload(); }
     catch (e) { CA.toast(e.message, true); }
   }));

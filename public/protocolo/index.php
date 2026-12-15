@@ -3,14 +3,22 @@ require __DIR__ . '/../../app/bootstrap.php';
 sessao();
 $a = null; $erro = null; $completo = false;
 if (!empty($_GET['t'])) { $a = q_row('SELECT * FROM avisos WHERE token=?', [(string) $_GET['t']]); $completo = (bool) $a; if (!$a) $erro = 'Link de acompanhamento inválido.'; }
-elseif (!empty($_GET['p'])) { $a = q_row('SELECT * FROM avisos WHERE protocolo=?', [strtoupper(trim((string) $_GET['p']))]); if (!$a) $erro = 'Protocolo não encontrado. Confira o número (ex.: CA-2026-000123).'; }
+elseif (!empty($_GET['p'])) {
+    if (!limite_uso('protocolo:' . ip_cliente(), 30, 3600)) $erro = 'Muitas consultas deste aparelho. Aguarde um pouco ou use o link de acompanhamento.';
+    else {
+        $a = q_row('SELECT * FROM avisos WHERE protocolo=?', [strtoupper(trim((string) $_GET['p']))]);
+        if ($a && !hash_equals(protocolo_codigo($a['token']), strtoupper(trim((string) ($_GET['c'] ?? ''))))) $a = null;
+        if (!$a) $erro = 'Protocolo ou código não conferem. Confira os dois (ex.: CA-2026-000123 e o código de 6 letras e números).';
+    }
+}
 cabecalho(['titulo' => 'Meu protocolo', 'nav' => 'protocolo/', 'mapa' => (bool) ($a && $completo), 'js' => ['cadastro.js', 'protocolo.js']]);
 ?>
 <div class="wrap estreito">
   <h1>Acompanhar um aviso</h1>
   <?php if (!$a): ?>
     <?php if ($erro): ?><div class="aviso-flash flash-erro" role="alert"><?= e($erro) ?></div><?php endif; ?>
-    <form class="card" method="get"><div class="campo"><label for="p">Número do protocolo</label><input id="p" name="p" type="text" placeholder="CA-2026-000123" required autocapitalize="characters"></div><button class="btn btn-laranja" type="submit">Consultar</button>
+    <form class="card" method="get"><div class="campo"><label for="p">Número do protocolo</label><input id="p" name="p" type="text" placeholder="CA-2026-000123" required autocapitalize="characters" value="<?= e((string) ($_GET['p'] ?? '')) ?>"></div>
+      <div class="campo"><label for="c">Código de consulta</label><input id="c" name="c" type="text" placeholder="6 letras e números" required autocapitalize="characters" maxlength="6" autocomplete="off"><span class="peq">Aparece junto com o protocolo quando o aviso é registrado.</span></div><button class="btn btn-laranja" type="submit">Consultar</button>
       <p class="dica espaco">Dica: use o link que apareceu quando você enviou o aviso para ver todos os detalhes.</p></form>
   <?php else:
     $cat = categoria((int) $a['categoria_id']);

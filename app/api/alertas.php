@@ -16,7 +16,9 @@ function api_pub_inscrever(): void
     if (empty($d['aceite'])) throw new InvalidArgumentException('É preciso aceitar o uso dos dados (LGPD) para se cadastrar.');
     $i = q_row('SELECT * FROM inscritos WHERE email=?', [$email]);
     if ($i) q('DELETE FROM inscrito_bairros WHERE inscrito_id=?', [$i['id']]);
-    else { $id = q_ins('INSERT INTO inscritos (email,token,confirmado,criado_em) VALUES (?,?,0,?)', [$email, token(10), agora()]); $i = q_row('SELECT * FROM inscritos WHERE id=?', [$id]); }
+    else { $id = q_ins('INSERT INTO inscritos (email,token,confirmado,criado_em) VALUES (?,?,0,?)', [$email, token(16), agora()]); $i = q_row('SELECT * FROM inscritos WHERE id=?', [$id]); }
+    // Consentimento (LGPD art. 8º): guarda a versão do texto aceito, quando e de onde.
+    q('UPDATE inscritos SET aceite_versao=?, aceite_em=?, aceite_ip=? WHERE id=?', [(string) cfg('privacidade_versao', '1'), agora(), ip_cliente(), $i['id']]);
     foreach ($bs as $b) q('INSERT INTO inscrito_bairros (inscrito_id,bairro_id) VALUES (?,?)', [$i['id'], $b]);
     json_out(['ok' => true, 'ja_confirmado' => (bool) $i['confirmado'], 'caixa' => demo_ativo() ? url('demo/caixa.php?email=' . urlencode($email)) : null]);
 }

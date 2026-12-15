@@ -18,7 +18,7 @@ O config tem um `ambiente`: `desenvolvimento`, `homologacao` ou `producao`. Fora
 3. **Configurar.** Copie `app/config.example.php` para `app/config.php` (no Gerenciador de Arquivos) e preencha o bloco `db` (host, nome, usuário, senha) e o `ambiente`. Nome, cores, telefones e textos também ficam nesse arquivo. Se for usar a TV da sala de situação sem login, defina `sala_token` com um valor longo e aleatório.
 4. **Criar as tabelas (SSH ou Terminal do cPanel).** `php tools/instalar.php` aplica as migrações, carrega os dados iniciais e pede nome, e-mail e senha do primeiro coordenador. Para a demonstração com dados fictícios: `php tools/instalar.php --demo` (recusado em produção). Depois de cada deploy: `php tools/migrar.php` (seguro rodar várias vezes; `--status` só lista o que falta). Sem SSH: importe no phpMyAdmin os arquivos de `sql/migrations/` em ordem e depois `sql/seed-inicial.sql` (ou `sql/seed-demo.sql`).
 5. **Deploy pelo Git.** Edite `.cpanel.yml` (troque `CPANELUSER` e a pasta de destino). Em *Git™ Version Control* → o repositório → **Update from Remote** e **Deploy HEAD Commit**. O deploy não sobrescreve `app/config.php` nem as fotos enviadas.
-6. **Permissão de escrita** em `public/uploads/avisos` (755; o deploy já cria a pasta).
+6. **Fotos e cron.** As fotos ficam fora da pasta pública, em `storage/avisos` (o deploy cria a pasta com 750; o `.htaccess` de `storage/` nega acesso direto) e são servidas por `foto.php` com link assinado. No *Cron Jobs* do cPanel, crie `*/5 * * * * php /home/USUARIO/casimiro-alerta/tools/cron.php` (limpeza e prazos de guarda da LGPD; `--forcar --verbose` para rodar na mão). Quem vem do protótipo roda uma vez `php tools/mover_fotos.php` (tira as fotos de `public/uploads`) e, com a `chave_app` preenchida, `php tools/cifrar_dados.php` (cifra contato de avisos, famílias e vulneráveis).
 7. **Teste.** Abra o site, entre em `/painel/` e confira. As datas do seed se ajustam sozinhas para "agora" no primeiro acesso.
 
 > Dica: no painel do coordenador, **Simulador → Resetar demonstração** volta tudo ao estado inicial antes de cada apresentação.
@@ -83,7 +83,9 @@ public/        raiz do site (document root): index.php, aviso/, protocolo/, aler
                painel/, campo/, abrigo/, secretaria/, demo/ (só fora de produção), api/ (JSON), assets/, sw.js
 app/           config, bootstrap (conexão, sessão, CSRF), lib/ (geo, domínio, e-mail simulado, simulador), api/
 sql/           migrations/ (NNN_*.sql, aplicadas em ordem), seed-inicial.sql, seed-demo.sql (gerado por tools/gerar_seed.php)
-tools/         instalar.php, migrar.php, gerar_seed.php, gerar_icones.php
+tools/         instalar.php, migrar.php, cron.php, mover_fotos.php, cifrar_dados.php, gerar_seed.php, gerar_icones.php
+storage/       fotos dos avisos (fora do document root; não vai para o Git)
+docs/lgpd/     inventário de dados, política, termo de uso, roteiro de incidente, cláusulas e pendências
 .cpanel.yml    deploy pelo Git
 ```
 
@@ -92,6 +94,8 @@ API: `public/api/?a=<ação>`. Prefixos: `pub_` público, `pn_` operador/coorden
 ## 6. Segurança básica (mesmo sendo demo)
 
 `password_hash`, CSRF em todos os POST, escape de saída, PDO com prepared statements, upload validado (tipo real, tamanho, reencode com GD sem EXIF, pasta sem execução de PHP), antispam (honeypot, tempo mínimo, limite por IP), cookie de sessão `HttpOnly` + `SameSite`. Versão final (Etapa 2): contas individuais com senha forte, 2FA por app autenticador (obrigatório para coordenador), bloqueio por tentativas, sessões que expiram e podem ser encerradas, trilha de auditoria. Primeiro acesso de cada pessoa: o coordenador cria a conta em **Usuários** e passa a senha temporária; a pessoa troca e, se for coordenador, ativa o 2FA. Em produção, preencha `chave_app` no config (instruções no `config.example.php`).
+
+Proteção de dados (Etapa 3): contato do morador, famílias, vulneráveis e pedidos de titular cifrados no banco (libsodium, `chave_app`); fotos privadas com link assinado de validade curta e hash SHA-256; links sem login (abrigo, secretaria) com validade e botão para gerar outro; consulta de protocolo pelo número exige o código de 6 letras entregue ao morador; limite por aparelho e bloqueio após trotes; descadastro só por POST, apagando o e-mail; política de privacidade (`/privacidade.php`) e pedido do titular (`/meus-dados.php`, tratado em **Painel → LGPD**); prazos de guarda no bloco `retencao` do config, aplicados pelo cron. Dados do encarregado ficam no config (`encarregado`). Documentos em `docs/lgpd/`.
 
 ## 7. Limites do protótipo
 

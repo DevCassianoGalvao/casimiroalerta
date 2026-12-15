@@ -4,7 +4,7 @@ declare(strict_types=1);
 function api_pn_crise_dados(): void
 {
     $pts = q_all('SELECT * FROM pontos_apoio ORDER BY tipo, nome');
-    foreach ($pts as &$p) { $p['situacao'] = lotacao_situacao((int) $p['capacidade'], (int) $p['ocupacao']); $p['link'] = url_abs('abrigo/?t=' . $p['token']); }
+    foreach ($pts as &$p) { $p['situacao'] = lotacao_situacao((int) $p['capacidade'], (int) $p['ocupacao']); $p['link'] = url_abs('abrigo/?t=' . $p['token']); $p['link_vale_ate'] = $p['token_expira_em'] ? data_br($p['token_expira_em']) : null; }
     json_out(['crise' => crise_estado(), 'pontos' => $pts, 'interdicoes' => geo_decode(q_all('SELECT * FROM interdicoes ORDER BY id DESC')),
         'respostas' => ['seguro' => (int) q_val('SELECT COUNT(*) FROM pedidos_ajuda WHERE tipo="seguro"'), 'ajuda' => (int) q_val('SELECT COUNT(*) FROM pedidos_ajuda WHERE tipo="ajuda"')]]);
 }
@@ -41,11 +41,20 @@ function api_pn_ponto_salvar(): void
     } else {
         if (abs($lat) < 1) { $lat = (float) cfg('mapa.lat'); $lng = (float) cfg('mapa.lng'); }
         q_ins('INSERT INTO pontos_apoio (nome,tipo,endereco,capacidade,ocupacao,responsavel,telefone,lat,lng,ocupacao_base,token,atualizado_em,bairro_id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-            array_merge($campos, [$lat, $lng, 0, token(10), agora(), detectar_bairro($lat, $lng)]));
+            array_merge($campos, [$lat, $lng, 0, token(16), agora(), detectar_bairro($lat, $lng)]));
+        q('UPDATE pontos_apoio SET token_expira_em=? WHERE id=LAST_INSERT_ID()', [link_expira('abrigo')]);
     }
     json_out(['ok' => true]);
 }
 function api_pn_ponto_excluir(): void { q('DELETE FROM pontos_apoio WHERE id=?', [(int) (entrada()['id'] ?? 0)]); json_out(['ok' => true]); }
+
+/** Gera um novo link para o responsável do ponto (o anterior deixa de valer). */
+function api_pn_ponto_novo_link(): void
+{
+    $id = (int) (entrada()['id'] ?? 0);
+    q('UPDATE pontos_apoio SET token=?, token_expira_em=? WHERE id=?', [token(16), link_expira('abrigo'), $id]);
+    json_out(['ok' => true]);
+}
 
 function api_pn_interd_salvar(): void
 {
@@ -63,14 +72,14 @@ function api_pn_interd_excluir(): void { q('DELETE FROM interdicoes WHERE id=?',
 /** E6: o responsável do abrigo atualiza a lotação com um link secreto, sem login. */
 function api_pub_abrigo(): void
 {
-    $p = q_row('SELECT id,nome,endereco,capacidade,ocupacao,atualizado_em FROM pontos_apoio WHERE token=?', [(string) ($_GET['t'] ?? '')]);
+    $p = q_row('SELECT id,nome,endereco,capacidade,ocupacao,atualizado_em FROM pontos_apoio WHERE token=? AND (token_expira_em IS NULL OR token_expira_em > NOW())', [(string) ($_GET['t'] ?? '')]);
     if (!$p) erro_json('Link inválido.', 404);
     json_out(['ponto' => $p + ['situacao' => lotacao_situacao((int) $p['capacidade'], (int) $p['ocupacao'])]]);
 }
 function api_pub_abrigo_atualizar(): void
 {
     $d = entrada();
-    $p = q_row('SELECT id,capacidade FROM pontos_apoio WHERE token=?', [(string) ($d['t'] ?? '')]);
+    $p = q_row('SELECT id,capacidade FROM pontos_apoio WHERE token=? AND (token_expira_em IS NULL OR token_expira_em > NOW())', [(string) ($d['t'] ?? '')]);
     if (!$p) erro_json('Link inválido.', 404);
     $oc = max(0, min(5000, (int) ($d['ocupacao'] ?? 0)));
     q('UPDATE pontos_apoio SET ocupacao=?, atualizado_em=? WHERE id=?', [$oc, agora(), $p['id']]);

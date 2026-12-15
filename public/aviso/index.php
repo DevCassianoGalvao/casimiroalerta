@@ -67,6 +67,7 @@ cabecalho(['titulo' => 'Avisar um risco', 'nav' => 'aviso/', 'mapa' => true, 'js
     <h2>Aviso enviado</h2>
     <p>Guarde o seu número de protocolo:</p>
     <div class="protocolo-grande" id="protocolo-num"></div>
+    <p class="espaco">Código de consulta: <strong class="codigo-consulta" id="codigo-num"></strong><br><span class="peq">Para ver o andamento só com o número, você vai precisar deste código.</span></p>
     <p id="aviso-area" class="caixa-aviso oculto espaco"></p>
     <p class="espaco">Acompanhe o andamento a qualquer momento pelo link abaixo (salve nos favoritos ou tire um print).</p>
     <div class="linha-btn"><a class="btn btn-laranja" id="link-acompanhar" href="#"><?= icone('list', 20) ?> Acompanhar o aviso</a><button type="button" class="btn btn-claro" data-abrir-cadastro><?= icone('bell', 18) ?> Receber alertas do meu bairro</button><a class="btn btn-claro" href="<?= e(url('')) ?>">Voltar ao início</a></div>

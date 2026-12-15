@@ -9,7 +9,7 @@ function eventos_rec(): array
 function api_pn_rec_dados(): void
 {
     $ev = (string) ($_GET['evento'] ?? (eventos_rec()[0] ?? ''));
-    $fam = q_all('SELECT f.*, b.nome bairro FROM familias f LEFT JOIN bairros b ON b.id=f.bairro_id WHERE f.evento=? ORDER BY f.id DESC', [$ev]);
+    $fam = decifrar_linhas(q_all('SELECT f.*, b.nome bairro FROM familias f LEFT JOIN bairros b ON b.id=f.bairro_id WHERE f.evento=? ORDER BY f.id DESC', [$ev]), 'familias');
     if ($fam) log_acesso(usuario(), 'familias', null, 'lista de famílias do evento "' . mb_substr((string) $ev, 0, 80) . '" (' . count($fam) . ')');
     $dan = q_all('SELECT d.*, b.nome bairro FROM danos d LEFT JOIN bairros b ON b.id=d.bairro_id WHERE d.evento=? ORDER BY d.id DESC', [$ev]);
     json_out(['evento' => $ev, 'eventos' => eventos_rec(), 'familias' => $fam, 'danos' => $dan, 'resumo' => resumo_evento($ev)]);
@@ -32,8 +32,8 @@ function api_pn_familia_salvar(): void
     if ($resp === '') throw new InvalidArgumentException('Informe o responsável pela família.');
     $ev = trim((string) ($d['evento'] ?? '')) ?: 'Evento atual';
     q_ins('INSERT INTO familias (responsavel,endereco,bairro_id,pessoas,situacao,necessidades,telefone,evento,criado_em) VALUES (?,?,?,?,?,?,?,?,?)',
-        [mb_substr($resp, 0, 120), mb_substr((string) ($d['endereco'] ?? ''), 0, 200), (int) ($d['bairro_id'] ?? 0) ?: null, max(1, (int) ($d['pessoas'] ?? 1)), ($d['situacao'] ?? '') === 'desabrigada' ? 'desabrigada' : 'desalojada',
-         mb_substr((string) ($d['necessidades'] ?? ''), 0, 300), mb_substr((string) ($d['telefone'] ?? ''), 0, 30), mb_substr($ev, 0, 120), agora()]);
+        [cifrar(mb_substr($resp, 0, 120)), cifrar(mb_substr((string) ($d['endereco'] ?? ''), 0, 200) ?: null), (int) ($d['bairro_id'] ?? 0) ?: null, max(1, (int) ($d['pessoas'] ?? 1)), ($d['situacao'] ?? '') === 'desabrigada' ? 'desabrigada' : 'desalojada',
+         cifrar(mb_substr((string) ($d['necessidades'] ?? ''), 0, 300) ?: null), cifrar(mb_substr((string) ($d['telefone'] ?? ''), 0, 30) ?: null), mb_substr($ev, 0, 120), agora()]);
     json_out(['ok' => true]);
 }
 
@@ -65,9 +65,7 @@ function api_pub_vulneravel(): void
     if (empty($d['aceite'])) throw new InvalidArgumentException('É preciso aceitar o uso dos dados (LGPD).');
     $nome = trim((string) ($d['nome'] ?? '')); $end = trim((string) ($d['endereco'] ?? ''));
     if ($nome === '' || $end === '') throw new InvalidArgumentException('Informe o nome da pessoa e o endereço.');
-    q_ins('INSERT INTO vulneraveis (nome,endereco,bairro_id,necessidade,contato,telefone,observacao,cadastrado_por,criado_em) VALUES (?,?,?,?,?,?,?,?,?)',
-        [mb_substr($nome, 0, 120), mb_substr($end, 0, 200), (int) ($d['bairro_id'] ?? 0) ?: null, in_array($d['necessidade'] ?? '', ['acamado', 'idoso_sozinho', 'deficiencia', 'outro'], true) ? $d['necessidade'] : 'outro',
-         mb_substr((string) ($d['contato'] ?? ''), 0, 120), mb_substr((string) ($d['telefone'] ?? ''), 0, 30), mb_substr((string) ($d['observacao'] ?? ''), 0, 300), 'morador', agora()]);
+    vulneravel_inserir($d, 'morador');
     json_out(['ok' => true]);
 }
 
@@ -76,9 +74,7 @@ function api_pn_vulneravel_salvar(): void
     $d = entrada(); $u = usuario();
     $nome = trim((string) ($d['nome'] ?? ''));
     if ($nome === '') throw new InvalidArgumentException('Informe o nome.');
-    $id = q_ins('INSERT INTO vulneraveis (nome,endereco,bairro_id,necessidade,contato,telefone,observacao,cadastrado_por,criado_em) VALUES (?,?,?,?,?,?,?,?,?)',
-        [mb_substr($nome, 0, 120), mb_substr((string) ($d['endereco'] ?? ''), 0, 200), (int) ($d['bairro_id'] ?? 0) ?: null, in_array($d['necessidade'] ?? '', ['acamado', 'idoso_sozinho', 'deficiencia', 'outro'], true) ? $d['necessidade'] : 'outro',
-         mb_substr((string) ($d['contato'] ?? ''), 0, 120), mb_substr((string) ($d['telefone'] ?? ''), 0, 30), mb_substr((string) ($d['observacao'] ?? ''), 0, 300), 'defesa_civil', agora()]);
+    $id = vulneravel_inserir($d, 'defesa_civil');
     log_acesso($u, 'vulneraveis', $id, 'cadastro de pessoa');
     json_out(['ok' => true]);
 }

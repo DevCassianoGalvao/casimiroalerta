@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/../../app/bootstrap.php';
 sessao();
-$p = q_row('SELECT * FROM pontos_apoio WHERE token=?', [(string) ($_GET['t'] ?? '')]);
+$p = q_row('SELECT * FROM pontos_apoio WHERE token=? AND (token_expira_em IS NULL OR token_expira_em > NOW())', [(string) ($_GET['t'] ?? '')]);
 cabecalho(['titulo' => 'Lotação do abrigo', 'area' => 'simples', 'sem_emergencia' => false, 'js' => ['abrigo.js']]);
 ?>
 <div class="wrap estreito">
