@@ -6,6 +6,12 @@ Formato: [versionamento semântico](https://semver.org/lang/pt-BR/). A versão i
 - Para publicar as tags pela primeira vez (do seu computador): `git fetch origin && git tag -a v0.1.0 47eb23a231c9 -m "Protótipo aprovado" && git tag -a v0.9.0 origin/claude/eager-brahmagupta-atm8nd -m "Versão final em homologação" && git push origin v0.1.0 v0.9.0`.
 - Mudança que só corrige: sobe o último número (1.0.1). Função nova sem quebrar nada: o do meio (1.1.0). Mudança que exige ação na instalação (config novo obrigatório, migração que não volta): o primeiro.
 
+## 0.10.1 — 28/12/2026 · banco se atualiza no deploy
+
+- **Correção do erro 500 depois do login** quando o código novo sobe e o banco continua antigo: fora de produção o site aplica as migrações sozinho no primeiro acesso (`migrar_automatico` no config); o deploy do cPanel e o cron também aplicam.
+- **Página de manutenção** (503, com 199 e 193) no lugar do erro 500 quando o banco está fora do ar, desatualizado ou com migração em erro. Em produção a atualização continua manual, com backup antes.
+- Migração interrompida continua do comando em que parou; duas atualizações ao mesmo tempo não se atropelam.
+
 ## 0.10.0 — 15/12/2026 · redesign escuro (cara de site)
 
 - **Visual novo em todo o sistema** (site público e painel), inspirado nas referências enviadas pelo Cassiano: fundo azul-marinho escuro em degradê, laranja e branco como apoio, títulos grandes, botões em pílula, cartões escuros de borda fina, brilhos suaves.

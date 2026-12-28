@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-**Atualizado em 15/12/2026 · versão 0.10.0** (`VERSION`, histórico em `CHANGELOG.md`)
+**Atualizado em 28/12/2026 · versão 0.10.1** (`VERSION`, histórico em `CHANGELOG.md`)
 
 Este arquivo responde "de onde a gente está partindo". Atualize no fim de cada rodada de trabalho.
 
@@ -17,6 +17,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 | 15/12/2026 | Versão final: 7 etapas concluídas (`PLANO-FINAL.md`, `ETAPAS-FINAL.md`) · v0.9.0 |
 | 15/12/2026 | Rodada de segurança, backup e qualidade (ver "O que mudou por último") |
 | 15/12/2026 | Redesign escuro com cara de site (público e painel) · v0.10.0 |
+| 28/12/2026 | Banco se atualiza no deploy; página de manutenção no lugar do erro 500 · v0.10.1 |
 | a definir | Homologação na VPS, treinamento, lançamento · v1.0.0 |
 
 ## O que o sistema tem hoje
@@ -26,9 +27,13 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 - **Campo (celular):** casos do agente, vistoria, laudo selado e verificável em `/verificar/`.
 - **Segurança e dados:** verificação em duas etapas obrigatória para coordenador e operador; dados pessoais cifrados, com troca de chave; fotos privadas; auditoria selada por corrente de hashes; prazos de guarda automáticos; CSP, CSRF, HTTPS.
 - **Operação:** backup cifrado diário e a cada hora no modo crise, com cópia externa automática; `/saude.php` para monitor externo; conferência diária de integridade (laudos e auditoria); cron a cada minuto.
-- **Qualidade:** 35 testes de regras e segurança + 21 de ponta a ponta no navegador (com acessibilidade WCAG 2.1 AA) + PHPStan, rodando no GitHub a cada push em MySQL 5.7, MariaDB 10.3 e 10.11; teste de carga em `tests/carga.php`.
+- **Qualidade:** 38 testes de regras e segurança + 21 de ponta a ponta no navegador (com acessibilidade WCAG 2.1 AA) + PHPStan, rodando no GitHub a cada push em MySQL 5.7, MariaDB 10.3 e 10.11; teste de carga em `tests/carga.php`.
 
-## O que mudou por último (15/12/2026)
+## O que mudou por último (28/12/2026)
+
+- O site no cPanel dava erro 500 depois do login: código v0.10.0 com o banco do protótipo. Agora o banco se atualiza sozinho fora de produção e, se não der, aparece a página de manutenção. Falta atualizar o servidor ("Update from Remote").
+
+### Antes (15/12/2026)
 
 - 2FA obrigatório também para o operador.
 - Troca da `chave_app` sem parar o sistema (`tools/trocar_chave.php`).

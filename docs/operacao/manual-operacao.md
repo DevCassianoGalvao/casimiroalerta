@@ -16,9 +16,9 @@ Para o responsável técnico. Instalação na VPS: `vps.md`. Backup: `backup.md`
 
 ## Atualizar o sistema
 
-**Desenvolvimento/homologação (cPanel):** "Update from Remote" + "Deploy HEAD Commit" no Git do cPanel e depois, no Terminal do cPanel, `php tools/migrar.php`.
+**Desenvolvimento/homologação (cPanel):** "Update from Remote" + "Deploy HEAD Commit" no Git do cPanel. O banco se atualiza sozinho: no próprio deploy ou no primeiro acesso ao site. Se a atualização falhar, o site mostra a página "Sistema em atualização" e o motivo fica no log de erros do PHP; `php tools/migrar.php` no Terminal mostra o erro na tela e continua de onde parou.
 
-**Produção (VPS):** `vps.md`, seção 10. Sempre: backup antes, `git pull --ff-only`, `php tools/migrar.php`.
+**Produção (VPS):** `vps.md`, seção 10. Sempre: backup antes, `git pull --ff-only`, `php tools/migrar.php`. Em produção o banco não se atualiza sozinho: entre o `git pull` e o `migrar.php` o site mostra a página de manutenção (com 199 e 193), então rode os dois em seguida.
 
 Regras:
 - O banco só muda por migração (`sql/migrations/NNN_*.sql`). Nunca edite uma migração já aplicada: crie outra.

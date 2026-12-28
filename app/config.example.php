@@ -13,6 +13,8 @@ return [
     'debug' => false,                   // mostra erros na tela (nunca em produção)
     'forcar_https' => false,            // redireciona HTTP para HTTPS (padrão: só em produção)
     'hsts' => false,                    // Strict-Transport-Security (padrão: só em produção)
+    // Depois de um deploy, o site aplica sozinho as migrações do banco (padrão: sim fora de produção, não em produção).
+    // 'migrar_automatico' => true,
     'confiar_proxy' => false,           // true só atrás de proxy/CDN confiável (lê X-Forwarded-Proto e o IP real)
 
     // ---------- LGPD ----------

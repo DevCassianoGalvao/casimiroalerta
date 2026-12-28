@@ -407,6 +407,64 @@ teste('produção: demonstração some e a saúde acusa e-mail simulado', functi
     } finally { proc_terminate($p); proc_close($p); }
 });
 
+/** Sobe outro servidor de teste com variáveis próprias e o derruba no fim. */
+function com_servidor(string $env, int $porta, callable $f): void
+{
+    $p = proc_open(sprintf('%s CASIMIRO_CONFIG=%s exec php -S 127.0.0.1:%d -t %s >/dev/null 2>&1', $env, escapeshellarg(__DIR__ . '/config.teste.php'), $porta, escapeshellarg(APP_ROOT . '/public')), [], $pp);
+    for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $porta)) break; usleep(100000); }
+    try { $f($porta); } finally { proc_terminate($p); proc_close($p); }
+}
+/** Banco à parte com o esquema do protótipo (só a 001, sem a tabela migracoes): código novo com banco antigo. */
+function com_banco_antigo(string $env, int $porta, callable $f): void
+{
+    $nome = cfg('db.nome') . '_antigo';
+    $c = cfg('db');
+    $pdo = new PDO("mysql:host={$c['host']};port={$c['porta']};charset=utf8mb4", $c['usuario'], $c['senha'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $pdo->exec("DROP DATABASE IF EXISTS `$nome`");
+    $pdo->exec("CREATE DATABASE `$nome` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    $pdo->exec("USE `$nome`");
+    try {
+        foreach (sql_comandos((string) file_get_contents(APP_ROOT . '/sql/migrations/001_base.sql')) as $cmd) $pdo->exec($cmd);
+        $pdo->prepare('INSERT INTO usuarios (nome,email,senha_hash,perfil,ativo) VALUES (?,?,?,?,1)')->execute(['Ana Teste', 'ana@exemplo.com', password_hash('demo123', PASSWORD_DEFAULT), 'coordenador']);
+        com_servidor($env . ' DB_NOME=' . escapeshellarg($nome), $porta, fn(int $p) => $f($pdo, $p));
+    } finally { $pdo->exec("DROP DATABASE IF EXISTS `$nome`"); }
+}
+teste('deploy: banco antigo é atualizado no primeiro acesso e o login funciona', function () {
+    com_banco_antigo('', PORTA + 2, function (PDO $pdo, int $porta) {
+        // Simula também uma migração interrompida no meio: o primeiro ALTER da 002 já passou.
+        $pdo->exec('CREATE TABLE migracoes (versao VARCHAR(120) NOT NULL PRIMARY KEY, aplicado_em DATETIME NOT NULL)');
+        $pdo->exec(sql_comandos((string) file_get_contents(APP_ROOT . '/sql/migrations/002_contas.sql'))[0]);
+        $pdo->exec("INSERT INTO migracoes VALUES ('002_contas~parcial=1', NOW())");
+        $jar = tempnam(sys_get_temp_dir(), 'ca-jar-');
+        $r = http('GET', 'painel/login.php', ['porta' => $porta, 'jar' => $jar]);
+        igual(200, $r['status'], 'tela de login');
+        $v = $pdo->query('SELECT versao FROM migracoes ORDER BY versao')->fetchAll(PDO::FETCH_COLUMN);
+        igual(array_map(fn($a) => basename($a, '.sql'), migracoes_arquivos()), $v, 'migrações aplicadas');
+        preg_match('/name="_csrf" value="([^"]+)"/', $r['corpo'], $m);
+        igual(302, http('POST', 'painel/login.php', ['porta' => $porta, 'jar' => $jar, 'form' => ['_csrf' => $m[1] ?? '', 'email' => 'ana@exemplo.com', 'senha' => 'demo123']])['status'], 'login');
+        igual(200, http('GET', 'painel/', ['porta' => $porta, 'jar' => $jar])['status'], 'painel');
+    });
+});
+teste('deploy: em produção, banco antigo mostra a manutenção e não é alterado', function () {
+    com_banco_antigo('TESTE_PRODUCAO=1', PORTA + 3, function (PDO $pdo, int $porta) {
+        $r = http('GET', '', ['porta' => $porta]);
+        igual(503, $r['status'], 'página');
+        afirmar(str_contains($r['corpo'], 'tel:199') && str_contains($r['corpo'], 'tel:193'), 'telefones de emergência');
+        $j = http('GET', 'api/?a=pub_mapa', ['porta' => $porta]);
+        igual(503, $j['status'], 'API');
+        afirmar(isset($j['json']['erro']), 'API responde JSON');
+        igual('falha', http('GET', 'saude.php', ['porta' => $porta])['json']['status'] ?? null, 'saúde');
+        igual(0, (int) $pdo->query('SELECT COUNT(*) FROM migracoes')->fetchColumn(), 'nada aplicado');
+    });
+});
+teste('deploy: banco fora do ar mostra a manutenção, sem erro 500', function () {
+    com_servidor('DB_HOST=127.0.0.1 DB_PORTA=1', PORTA + 4, function (int $porta) {
+        $r = http('GET', '', ['porta' => $porta]);
+        igual(503, $r['status']);
+        afirmar(str_contains($r['corpo'], 'Sistema em atualização') && !str_contains($r['corpo'], 'SQLSTATE'), 'conteúdo');
+    });
+});
+
 // ---------------------------------------------------------------------------
 // Execução
 // ---------------------------------------------------------------------------
