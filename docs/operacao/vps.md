@@ -155,6 +155,7 @@ git pull --ff-only
 php tools/migrar.php
 php tools/verificar_integridade.php
 ```
+Entre o `git pull` e o `migrar.php`, se houver migração nova, o site mostra a página de manutenção: rode os dois em seguida.
 Sem passo de build. Se algo der errado: `git checkout <commit anterior>` e, se a migração mexeu em dados, `php tools/restaurar.php <pasta> --producao`.
 
 ## 11. Conferência final antes de abrir ao público

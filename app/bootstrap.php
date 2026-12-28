@@ -220,4 +220,6 @@ if (PHP_SAPI !== 'cli') {
     cabecalhos_seguranca();
     ini_set('display_errors', cfg('debug') && !em_producao() ? '1' : '0');
 }
+// /saude.php define SEM_CHECAGEM_BANCO: precisa responder mesmo com o banco fora ou desatualizado.
+if (PHP_SAPI !== 'cli' && !defined('SEM_CHECAGEM_BANCO')) banco_garantir_atualizado();
 if (demo_ativo()) demo_garantir_datas();

@@ -6,6 +6,7 @@
  * Sem o token não mostra detalhes (eles ajudariam um atacante).
  */
 declare(strict_types=1);
+const SEM_CHECAGEM_BANCO = true;
 require __DIR__ . '/../app/bootstrap.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
