@@ -82,7 +82,7 @@
     ev.preventDefault(); if (!valida()) return;
     const total = Number(CA.$('#total-dest').textContent);
     const cidade = alcance() === 'cidade';
-    const ok1 = await CA.confirmar((cidade ? 'ENVIAR PARA A CIDADE INTEIRA? ' : 'Enviar o alerta ' + CA.nivelRot[f.nivel.value] + ' para ' + lista(nomesSel()) + '? ') + total + ' pessoas receberão o e-mail (simulado). Esta ação não pode ser desfeita.', 'Continuar');
+    const ok1 = await CA.confirmar((cidade ? 'ENVIAR PARA A CIDADE INTEIRA? ' : 'Enviar o alerta ' + CA.nivelRot[f.nivel.value] + ' para ' + lista(nomesSel()) + '? ') + total + ' pessoas receberão o e-mail' + (CA.emailSimulado ? ' (simulado)' : '') + '. Esta ação não pode ser desfeita.', 'Continuar');
     if (!ok1) return;
     if (cidade) {
       const ok2 = await CA.confirmar('Confirmação dupla: o alerta vai para TODA a cidade (' + total + ' destinatários). Confirma o envio?', 'Sim, enviar para a cidade inteira');

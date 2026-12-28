@@ -1,4 +1,4 @@
-/* Detalhe do alerta: fila simulada (progresso) e card. */
+/* Detalhe do alerta: progresso da fila de envio e card. */
 (function () {
   const r = CA.$('#alerta'); if (!r) return;
   const id = Number(r.dataset.id), total = Number(r.dataset.total);
@@ -10,8 +10,9 @@
     let d; try { d = await CA.api('pn_alerta_progresso', { query: { id } }); } catch (e) { return; }
     CA.$('#n-ent').textContent = d.entregues; CA.$('#n-ab').textContent = d.abertos; CA.$('#n-er').textContent = d.erros;
     const feito = d.entregues + d.erros; CA.$('#prog').style.width = (total ? feito / total * 100 : 100) + '%';
-    CA.$('#prog-txt').textContent = d.fila ? 'Na fila de envio: ' + d.fila + ' e-mails restantes (lotes de 40).' : 'Envio concluído. As aberturas continuam chegando.';
-    if (d.fila || d.abertos < d.entregues * 0.44) setTimeout(passo, d.fila ? 900 : 2500);
+    CA.$('#prog-txt').textContent = d.fila ? 'Na fila de envio: ' + d.fila + ' e-mails restantes.' : 'Envio concluído. ' + (CA.emailSimulado ? 'As aberturas são simuladas.' : 'As aberturas continuam chegando.');
+    if (CA.emailSimulado) { if (d.fila || (CA.demo && d.abertos < d.entregues * 0.44)) setTimeout(passo, d.fila ? 900 : 2500); }
+    else setTimeout(passo, d.fila ? 2000 : 30000); // envio real: aberturas e erros chegam aos poucos pelo webhook
   }
   passo();
 })();

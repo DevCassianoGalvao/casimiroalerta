@@ -34,7 +34,7 @@ cabecalho(['titulo' => 'Painel', 'area' => 'painel', 'nav' => 'painel/', 'mapa' 
       <div class="fila" id="fila" aria-live="polite"><p class="suave">Carregando…</p></div>
     </section>
   </div>
-  <section class="card espaco"><h2><?= icone('chuva', 22) ?> Chuva acumulada (simulada)</h2><div class="grade g4" id="chuva"></div>
-    <p class="peq espaco">Os valores vêm do simulador. Na versão final, entram os pluviômetros do Cemaden e os avisos do INMET.</p></section>
+  <?php if (chuva_disponivel()): ?><section class="card espaco"><h2><?= icone('chuva', 22) ?> Chuva acumulada (simulada)</h2><div class="grade g4" id="chuva"></div>
+    <p class="peq espaco">Os valores vêm do simulador e só aparecem na demonstração.</p></section><?php endif; ?>
 </div>
 <?php rodape();

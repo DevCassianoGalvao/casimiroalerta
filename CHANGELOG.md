@@ -6,6 +6,13 @@ Formato: [versionamento semântico](https://semver.org/lang/pt-BR/). A versão i
 - Para publicar as tags pela primeira vez (do seu computador): `git fetch origin && git tag -a v0.1.0 47eb23a231c9 -m "Protótipo aprovado" && git tag -a v0.9.0 origin/claude/eager-brahmagupta-atm8nd -m "Versão final em homologação" && git push origin v0.1.0 v0.9.0`.
 - Mudança que só corrige: sobe o último número (1.0.1). Função nova sem quebrar nada: o do meio (1.1.0). Mudança que exige ação na instalação (config novo obrigatório, migração que não volta): o primeiro.
 
+## 0.10.2 — 28/12/2026 · telas prontas para uso real
+
+- Textos de simulação ("Alerta enviado (simulado)", "nenhum e-mail sai de verdade", "Card de demonstração", "Placa de demonstração", "Dados fictícios" no boletim) só aparecem quando o e-mail está simulado ou a demonstração está ligada.
+- **Correção:** com o Brevo ligado, o botão de teste do alerta dizia "Teste enviado", mas nenhum e-mail saía. Agora sai de verdade e, se falhar, a tela mostra o motivo.
+- Chuva acumulada e sugestões por chuva só na demonstração, até a integração com o Cemaden (depois do lançamento).
+- Progresso do alerta com envio real atualiza sozinho com as aberturas e os erros que chegam pelo Brevo.
+
 ## 0.10.1 — 28/12/2026 · banco se atualiza no deploy
 
 - **Correção do erro 500 depois do login** quando o código novo sobe e o banco continua antigo: fora de produção o site aplica as migrações sozinho no primeiro acesso (`migrar_automatico` no config); o deploy do cPanel e o cron também aplicam.

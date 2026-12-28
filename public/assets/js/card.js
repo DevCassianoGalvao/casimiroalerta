@@ -22,7 +22,7 @@
     ctx.fillStyle = '#B3261E'; ctx.fillRect(0, H - 150, W, 150);
     ctx.fillStyle = '#fff'; ctx.font = '700 56px \"Plus Jakarta Sans\", Arial'; ctx.fillText('EMERGÊNCIA: 199 · 193', 60, H - 80);
     ctx.font = '500 34px \"Plus Jakarta Sans\", Arial'; ctx.fillText('Alerta oficial por SMS: ' + (CA.tel ? CA.tel.sms_idap : '40199') + ' (IDAP) · ' + (CA.nome || ''), 60, H - 30);
-    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '500 26px \"Plus Jakarta Sans\", Arial'; ctx.fillText('Card de demonstração', W - 330, 380);
+    if (CA.demo) { ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '500 26px \"Plus Jakarta Sans\", Arial'; ctx.fillText('Card de demonstração', W - 330, 380); }
   };
   CA.baixarCanvas = function (canvas, nome) {
     canvas.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png');

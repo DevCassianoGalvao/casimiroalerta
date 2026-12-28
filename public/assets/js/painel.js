@@ -95,7 +95,7 @@
   async function chuva() {
     let d; try { d = await CA.api('pn_chuva'); } catch (e) { return; }
     const s = JSON.stringify(d); if (s === ultimaChuva) return; ultimaChuva = s;
-    CA.$('#chuva').innerHTML = d.estacoes.map((e) => '<div class="card" style="padding:12px"><strong>' + CA.esc(e.nome) + '</strong><div class="peq">' + CA.esc(e.bairro) + '</div><div class="chuva-box espaco">' +
+    if (CA.$('#chuva')) CA.$('#chuva').innerHTML = d.estacoes.map((e) => '<div class="card" style="padding:12px"><strong>' + CA.esc(e.nome) + '</strong><div class="peq">' + CA.esc(e.bairro) + '</div><div class="chuva-box espaco">' +
       ['mm_1h', 'mm_24h', 'mm_72h'].map((k, i) => '<div class="' + (e[k] >= [d.limites.limite_1h, d.limites.limite_24h, d.limites.limite_72h][i] ? 'acima' : '') + '"><b>' + Number(e[k]).toFixed(0) + '</b><span class="peq">mm em ' + ['1 h', '24 h', '72 h'][i] + '</span></div>').join('') + '</div></div>').join('');
     CA.$('#sugestoes').innerHTML = d.sugestoes.map((g) => '<div class="sugestao" role="alert"><strong>' + CA.esc(g.titulo) + '</strong><p>' + CA.esc(g.texto) + '</p><div class="linha-btn">' +
       (g.tipo === 'alerta' ? '<a class="btn btn-laranja btn-peq" href="' + CA.url('painel/alertas.php?sug=' + g.id) + '">Preparar alerta</a>' : '<a class="btn btn-laranja btn-peq" href="' + CA.url('painel/crise.php') + '">Ir para o modo crise</a>') +

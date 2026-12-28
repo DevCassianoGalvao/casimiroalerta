@@ -110,7 +110,8 @@ function rodape(array $o = []): void
     $ca = ['base' => base(), 'csrf' => csrf_token(), 'tiles' => mapa_provedor(), 'mapa' => cfg('mapa'),
         'tel' => cfg('telefones'), 'user' => $u ? ['id' => (int) $u['id'], 'nome' => $u['nome'], 'perfil' => $u['perfil']] : null,
         'escalonamento' => (int) cfg('escalonamento_min'), 'idapLimite' => (int) cfg('idap_limite_caracteres'),
-        'nome' => cfg('nome'), 'orgao' => cfg('orgao'), 'cores' => cfg('cores'), 'duplicado' => (int) cfg('duplicado_metros')];
+        'nome' => cfg('nome'), 'orgao' => cfg('orgao'), 'cores' => cfg('cores'), 'duplicado' => (int) cfg('duplicado_metros'),
+        'demo' => demo_ativo(), 'emailSimulado' => email_simulado()];
     echo '<script nonce="' . e(csp_nonce()) . '">window.CA=' . json_encode($ca, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) . ';</script>';
     if (!empty($o['mapa'])) echo '<script src="' . e(asset('vendor/leaflet/leaflet.js')) . '"></script>';
     if (!empty($o['heat'])) echo '<script src="' . e(asset('vendor/heat/leaflet-heat.js')) . '"></script>';

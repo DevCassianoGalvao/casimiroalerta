@@ -18,6 +18,9 @@ function email_motor(): string
     return $m === 'brevo' ? 'brevo' : 'simulado';
 }
 
+/** Os e-mails só aparecem na caixa de demonstração? As telas usam isto para não chamar de "simulado" um envio real (e vice-versa). */
+function email_simulado(): bool { return email_motor() === 'simulado'; }
+
 function email_remetente(): array
 {
     return ['name' => (string) cfg('email.remetente_nome', cfg('orgao')), 'email' => (string) cfg('email.remetente', cfg('brevo.remetente', ''))];

@@ -1,6 +1,6 @@
 # Estado atual do projeto
 
-**Atualizado em 28/12/2026 · versão 0.10.1** (`VERSION`, histórico em `CHANGELOG.md`)
+**Atualizado em 28/12/2026 · versão 0.10.2** (`VERSION`, histórico em `CHANGELOG.md`)
 
 Este arquivo responde "de onde a gente está partindo". Atualize no fim de cada rodada de trabalho.
 
@@ -27,11 +27,13 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 - **Campo (celular):** casos do agente, vistoria, laudo selado e verificável em `/verificar/`.
 - **Segurança e dados:** verificação em duas etapas obrigatória para coordenador e operador; dados pessoais cifrados, com troca de chave; fotos privadas; auditoria selada por corrente de hashes; prazos de guarda automáticos; CSP, CSRF, HTTPS.
 - **Operação:** backup cifrado diário e a cada hora no modo crise, com cópia externa automática; `/saude.php` para monitor externo; conferência diária de integridade (laudos e auditoria); cron a cada minuto.
-- **Qualidade:** 38 testes de regras e segurança + 21 de ponta a ponta no navegador (com acessibilidade WCAG 2.1 AA) + PHPStan, rodando no GitHub a cada push em MySQL 5.7, MariaDB 10.3 e 10.11; teste de carga em `tests/carga.php`.
+- **Qualidade:** 40 testes de regras e segurança + 21 de ponta a ponta no navegador (com acessibilidade WCAG 2.1 AA) + PHPStan, rodando no GitHub a cada push em MySQL 5.7, MariaDB 10.3 e 10.11; teste de carga em `tests/carga.php`.
 
 ## O que mudou por último (28/12/2026)
 
 - O site no cPanel dava erro 500 depois do login: código v0.10.0 com o banco do protótipo. Agora o banco se atualiza sozinho fora de produção e, se não der, aparece a página de manutenção. Servidor do cPanel atualizado e conferido em 28/12/2026 (login e painel abrem). Falta criar o cron no cPanel.
+
+- Telas sem restos de simulação quando o envio é real; o teste de alerta agora sai mesmo pelo Brevo; chuva só na demonstração (v0.10.2).
 
 ### Antes (15/12/2026)
 
@@ -65,6 +67,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 - [ ] Contrato: valores, prazos, SLA de suporte, propriedade do código, cláusulas de dados
 
 ### Em espera (decidido não fazer agora)
+- Chuva real do Cemaden e avisos do INMET: depois do lançamento. Até lá, o bloco de chuva só aparece na demonstração.
 - Aviso de erros do PHP pelo Telegram (o plantão por Telegram já existe; só o alerta de erro técnico ficou para depois).
 - Mapa servido pela própria VPS ou provedor contratado: só se o OpenStreetMap público bloquear ou ficar lento.
 - Modo offline para o agente de campo.

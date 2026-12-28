@@ -12,6 +12,9 @@ const DEMO_COLUNAS_DATA = [
 function meta_get(string $chave): ?string { $v = q_val('SELECT valor FROM meta WHERE chave=?', [$chave]); return $v === null ? null : (string) $v; }
 function meta_set(string $chave, string $valor): void { q('INSERT INTO meta (chave,valor) VALUES (?,?) ON DUPLICATE KEY UPDATE valor=VALUES(valor)', [$chave, $valor]); }
 
+/** Há dado de chuva? Hoje só o do simulador; em uso real o bloco e as sugestões ficam desligados até a integração com o Cemaden. */
+function chuva_disponivel(): bool { return demo_ativo(); }
+
 /** Desloca as datas do seed para que "5 min atrás" continue valendo hoje. Roda uma vez por instalação/reset. */
 function demo_garantir_datas(): void
 {
