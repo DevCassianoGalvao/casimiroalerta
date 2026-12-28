@@ -414,6 +414,46 @@ function com_servidor(string $env, int $porta, callable $f): void
     for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $porta)) break; usleep(100000); }
     try { $f($porta); } finally { proc_terminate($p); proc_close($p); }
 }
+/** Entra como coordenador num servidor à parte e devolve [jar, csrf]. */
+function entrar_em(int $porta): array
+{
+    $jar = tempnam(sys_get_temp_dir(), 'ca-jar-');
+    preg_match('/name="_csrf" value="([^"]+)"/', http('GET', 'painel/login.php', ['porta' => $porta, 'jar' => $jar])['corpo'], $m);
+    igual(302, http('POST', 'painel/login.php', ['porta' => $porta, 'jar' => $jar, 'form' => ['_csrf' => $m[1] ?? '', 'email' => 'coordenador@exemplo.com', 'senha' => 'demo123']])['status'], 'login');
+    preg_match('/"csrf":"([^"]+)"/', http('GET', 'painel/conta.php', ['porta' => $porta, 'jar' => $jar])['corpo'], $m);
+    return [$jar, $m[1] ?? ''];
+}
+teste('uso real: telas sem textos de simulação e sem chuva', function () {
+    com_servidor('TESTE_REAL=http://127.0.0.1:1', PORTA + 5, function (int $porta) {
+        [$jar] = entrar_em($porta);
+        $al = (int) q_val("SELECT id FROM alertas WHERE status='enviado' LIMIT 1");
+        foreach (['painel/', 'painel/sala.php', 'painel/alertas.php', "painel/alerta.php?id=$al&novo=1", 'painel/boletim.php', 'painel/placas.php', 'painel/envios.php'] as $p) {
+            $r = http('GET', $p, ['porta' => $porta, 'jar' => $jar]);
+            igual(200, $r['status'], $p);
+            $corpo = preg_replace('/\([^()<]*fictíci[oa]\)/u', '', $r['corpo']); // nomes dos usuários do seed
+            if (preg_match('/.{0,40}(\(simulad|está simulado|simulador|protótipo|demonstração|fictíci|versão final|id="s?-?chuva").{0,40}/ui', $corpo, $m)) throw new RuntimeException("$p mostra: {$m[0]}");
+        }
+        igual([], http('GET', 'api/?a=pn_chuva', ['porta' => $porta, 'jar' => $jar])['json']['estacoes'], 'chuva');
+    });
+});
+teste('uso real: teste de alerta sai pelo Brevo e mostra a falha', function () {
+    $pb = PORTA + 6;
+    $b = proc_open(sprintf('exec php -S 127.0.0.1:%d %s >/dev/null 2>&1', $pb, escapeshellarg(__DIR__ . '/fixtures/brevo-falso.php')), [], $pp);
+    for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $pb)) break; usleep(100000); }
+    $enviar = fn(int $porta, array $s) => http('POST', 'api/?a=pn_alerta_enviar', ['porta' => $porta, 'jar' => $s[0], 'cabecalhos' => ['X-CSRF: ' . $s[1]], 'json' => ['teste' => true, 'nivel' => 'amarelo', 'alcance' => 'cidade', 'assunto' => 'Teste', 'corpo' => 'Corpo']]);
+    try {
+        com_servidor("TESTE_REAL=http://127.0.0.1:$pb", PORTA + 7, function (int $porta) use ($enviar) {
+            $r = $enviar($porta, entrar_em($porta));
+            igual(200, $r['status'], 'envio: ' . $r['corpo']);
+            $e = q_row('SELECT * FROM alerta_envios ORDER BY id DESC LIMIT 1');
+            igual('enviado', $e['status']); afirmar((string) $e['provedor_id'] !== '', 'id do provedor');
+        });
+        com_servidor("TESTE_REAL=http://127.0.0.1:$pb/recusa", PORTA + 8, function (int $porta) use ($enviar) {
+            $r = $enviar($porta, entrar_em($porta));
+            igual(422, $r['status']); afirmar(str_contains((string) $r['json']['erro'], 'remetente recusado'), 'motivo na tela');
+        });
+    } finally { proc_terminate($b); proc_close($b); }
+});
 /** Banco à parte com o esquema do protótipo (só a 001, sem a tabela migracoes): código novo com banco antigo. */
 function com_banco_antigo(string $env, int $porta, callable $f): void
 {

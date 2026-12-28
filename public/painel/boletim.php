@@ -26,6 +26,6 @@ cabecalho(['titulo' => 'Boletim do dia', 'area' => 'painel', 'nav' => 'painel/re
   <?php if (!$vist): ?><p>Nenhuma.</p><?php else: ?><table><tr><th>Caso</th><th>Decisão</th><th>Agente</th></tr><?php foreach ($vist as $v): ?><tr><td><?= e($v['protocolo']) ?></td><td><?= e(STATUS[$v['decisao']] ?? $v['decisao']) ?></td><td><?= e($v['assinatura_nome']) ?></td></tr><?php endforeach; ?></table><?php endif; ?>
   <h2>Casos em aberto (<?= count($abertos) ?>)</h2>
   <table><tr><th>Protocolo</th><th>Tipo</th><th>Bairro</th><th>Prioridade</th><th>Status</th><th>Aberto há</th></tr><?php foreach ($abertos as $a): ?><tr><td><?= e($a['protocolo']) ?></td><td><?= e($a['cat']) ?></td><td><?= e(bairro_nome((int) $a['bairro_id'])) ?></td><td><?= e(PRIORIDADES[$a['prioridade']]) ?></td><td><?= e(STATUS[$a['status']]) ?></td><td><?= e(dur((int) floor((time() - strtotime($a['criado_em'])) / 60))) ?></td></tr><?php endforeach; ?></table>
-  <p class="peq" style="margin-top:16px">Dados fictícios de demonstração.</p>
+  <?php if (demo_ativo()): ?><p class="peq" style="margin-top:16px">Dados fictícios de demonstração.</p><?php endif; ?>
 </div></div>
 <?php rodape();

@@ -134,6 +134,7 @@ function chuva_acima(array $e): bool
 /** Regra: acima do limite em bairro com área de risco → sugere alerta; 2+ estações → sugere modo crise. */
 function avaliar_chuva(?int $simId = null): void
 {
+    if (!chuva_disponivel()) return;
     $est = q_all('SELECT * FROM chuva_estacoes'); $acima = 0; $bairros = [];
     foreach ($est as $e) {
         if (!chuva_acima($e)) continue;
@@ -159,7 +160,7 @@ function avaliar_chuva(?int $simId = null): void
 function api_pn_chuva(): void
 {
     avaliar_chuva();
-    $est = q_all('SELECT * FROM chuva_estacoes ORDER BY id');
+    $est = chuva_disponivel() ? q_all('SELECT * FROM chuva_estacoes ORDER BY id') : [];
     foreach ($est as &$e) { $e['acima'] = chuva_acima($e); $e['bairro'] = bairro_nome((int) $e['bairro_id']); }
     $sug = q_all('SELECT * FROM sugestoes WHERE status="aberta" ORDER BY id ASC');
     foreach ($sug as &$s) $s['dados'] = json_decode_arr($s['dados']);

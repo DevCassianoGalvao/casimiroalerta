@@ -56,7 +56,7 @@ function api_pn_alerta_enviar(): void
 {
     $u = usuario(); $d = entrada();
     if (!empty($d['teste'])) {
-        // teste só para o próprio operador (e-mail do usuário na caixa de demonstração)
+        // teste só para o próprio operador: sai pelo motor de e-mail configurado (simulado: caixa de demonstração)
         $i = q_row('SELECT * FROM inscritos WHERE email=?', [$u['email']]);
         if (!$i) { $id = q_ins('INSERT INTO inscritos (email,token,confirmado,criado_em) VALUES (?,?,1,?)', [$u['email'], token(10), agora()]); $i = ['id' => $id]; }
         $nomes = array_map('bairro_nome', bairros_do_post($d));
@@ -64,7 +64,12 @@ function api_pn_alerta_enviar(): void
         $a = q_ins('INSERT INTO alertas (titulo,nivel,alcance,assunto,corpo,ponto_apoio_id,texto_idap,status,usuario_id,total,criado_em) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
             [mb_substr((string) $d['assunto'], 0, 160), $d['nivel'], ($d['alcance'] ?? '') === 'cidade' ? 'cidade' : 'bairros', mb_substr((string) $d['assunto'], 0, 160), (string) $d['corpo'], (int) ($d['ponto_apoio_id'] ?? 0) ?: null, $idap, 'teste', $u['id'], 1, agora()]);
         foreach (bairros_do_post($d) as $b) q('INSERT INTO alerta_bairros (alerta_id,bairro_id) VALUES (?,?)', [$a, $b]);
-        q('INSERT INTO alerta_envios (alerta_id,inscrito_id,email,token,status,criado_em) VALUES (?,?,?,?,?,?)', [$a, $i['id'], $u['email'], token(8), 'entregue', agora()]);
+        $env = q_ins('INSERT INTO alerta_envios (alerta_id,inscrito_id,email,token,status,criado_em) VALUES (?,?,?,?,?,?)', [$a, $i['id'], $u['email'], token(8), email_simulado() ? 'entregue' : 'fila', agora()]);
+        if (!email_simulado()) {
+            alerta_processar_fila($a, 1);
+            $falha = email_pronto_para_enviar() ?? q_val('SELECT erro FROM alerta_envios WHERE id=?', [$env]);
+            if ($falha) throw new InvalidArgumentException('O e-mail de teste não saiu. ' . $falha);
+        }
         json_out(['ok' => true, 'teste' => true, 'caixa' => demo_ativo() ? url('demo/caixa.php?email=' . urlencode($u['email'])) : null]);
     }
     if (($d['alcance'] ?? '') === 'cidade' && empty($d['confirma_cidade'])) throw new InvalidArgumentException('Confirme o envio para a cidade inteira.');

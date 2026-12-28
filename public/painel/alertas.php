@@ -6,7 +6,7 @@ cabecalho(['titulo' => 'Alertas por e-mail', 'area' => 'painel', 'nav' => 'paine
 ?>
 <div class="wrap">
   <div class="cab-pagina"><h1>Alertas por e-mail</h1><a class="btn btn-claro btn-peq" href="<?= e(url('alertas/')) ?>" target="_blank">Ver o mural público</a></div>
-  <div class="caixa-info">O e-mail é <strong>complemento</strong> do IDAP (SMS 40199, WhatsApp, TV, cell broadcast), não substitui. Use para aviso preventivo e detalhe por bairro. <strong>Neste protótipo nenhum e-mail sai de verdade</strong>: tudo vai para a caixa de entrada de demonstração.</div>
+  <div class="caixa-info">O e-mail é <strong>complemento</strong> do IDAP (SMS 40199, WhatsApp, TV, cell broadcast), não substitui. Use para aviso preventivo e detalhe por bairro.<?php if (email_simulado()): ?> <strong>O envio está simulado: nenhum e-mail sai de verdade.</strong><?= demo_ativo() ? ' Tudo vai para a caixa de entrada de demonstração.' : ' Configure o Brevo antes de contar com este canal (tela Envios).' ?><?php endif; ?></div>
   <div id="aviso-sug"></div>
 
   <form id="f-alerta" class="painel-grade" autocomplete="off">

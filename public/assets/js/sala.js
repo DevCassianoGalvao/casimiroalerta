@@ -27,7 +27,7 @@
       const pc = p.capacidade ? Math.min(100, Math.round(p.ocupacao / p.capacidade * 100)) : 0;
       return '<div style="margin-bottom:8px"><div class="fila-topo"><strong>' + CA.esc(p.nome) + '</strong><span class="lotacao lot-' + p.situacao + '">' + p.ocupacao + '/' + p.capacidade + '</span></div><div class="barra ' + (p.situacao === 'lotado' ? 'l' : p.situacao === 'quase' ? 'q' : '') + '"><i style="width:' + pc + '%"></i></div></div>';
     }).join('');
-    CA.$('#s-chuva').innerHTML = d.estacoes.map((e) => '<div style="margin-bottom:8px"><strong class="peq">' + CA.esc(e.nome) + '</strong><div class="chuva-box">' +
+    if (CA.$('#s-chuva')) CA.$('#s-chuva').innerHTML = d.estacoes.map((e) => '<div style="margin-bottom:8px"><strong class="peq">' + CA.esc(e.nome) + '</strong><div class="chuva-box">' +
       ['mm_1h', 'mm_24h', 'mm_72h'].map((k, i) => { const acima = e[k] >= lim(d)[i]; return '<div style="background:#143560"><b style="color:' + (acima ? '#FF8A80' : '#fff') + '">' + Number(e[k]).toFixed(0) + '</b><span class="peq">mm/' + ['1h', '24h', '72h'][i] + '</span></div>'; }).join('') + '</div></div>').join('');
     g.clearLayers(); const pts = [];
     d.itens.forEach((a) => { L.marker([a.lat, a.lng], { icon: CA.pino(a.prioridade), title: a.categoria }).addTo(g).bindTooltip(CA.esc(a.categoria)); pts.push([a.lat, a.lng]); });

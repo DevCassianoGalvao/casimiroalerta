@@ -32,9 +32,9 @@ const CONFIG_EDITAVEL = [
     'duplicado_metros' => ['Regras', 'Distância para sugerir aviso repetido (metros)', 'int', ''],
     'agrupar_prioridade_alta' => ['Regras', 'Avisos somados que sobem o caso para prioridade alta', 'int', ''],
     'escalonamento_min' => ['Regras', 'Caso alto parado fica em destaque depois de (minutos)', 'int', ''],
-    'chuva.limite_1h' => ['Regras', 'Chuva: limite em 1 hora (mm)', 'int', ''],
-    'chuva.limite_24h' => ['Regras', 'Chuva: limite em 24 horas (mm)', 'int', ''],
-    'chuva.limite_72h' => ['Regras', 'Chuva: limite em 72 horas (mm)', 'int', ''],
+    'chuva.limite_1h' => ['Regras', 'Chuva: limite em 1 hora (mm)', 'int', 'Só na demonstração, até integrar os pluviômetros do Cemaden.'],
+    'chuva.limite_24h' => ['Regras', 'Chuva: limite em 24 horas (mm)', 'int', 'Só na demonstração, até integrar os pluviômetros do Cemaden.'],
+    'chuva.limite_72h' => ['Regras', 'Chuva: limite em 72 horas (mm)', 'int', 'Só na demonstração, até integrar os pluviômetros do Cemaden.'],
     'validade_links_dias.abrigo' => ['Regras', 'Validade do link do ponto de apoio (dias)', 'int', ''],
     'validade_links_dias.secretaria' => ['Regras', 'Validade do link da secretaria (dias)', 'int', ''],
 ];

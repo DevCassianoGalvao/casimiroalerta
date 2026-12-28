@@ -98,7 +98,7 @@ function api_pub_sala(): void
     if (!usuario() && !($tok !== '' && hash_equals($tok, (string) ($_GET['t'] ?? '')))) erro_json('Acesso negado.', 403);
     $abertos = q_all('SELECT a.*, u.nome AS agente_nome, (SELECT COUNT(*) FROM avisos f WHERE f.caso_pai_id=a.id) AS agrupados FROM avisos a LEFT JOIN usuarios u ON u.id=a.agente_id WHERE a.caso_pai_id IS NULL AND a.status IN (' . implode(',', array_map(fn($s) => "'$s'", STATUS_ABERTOS)) . ") ORDER BY FIELD(a.prioridade,'alta','media','monitorar'), a.criado_em ASC LIMIT 200");
     $itens = array_map('linha_aviso', $abertos);
-    $est = q_all('SELECT * FROM chuva_estacoes'); foreach ($est as &$e) { $e['acima'] = chuva_acima($e); $e['bairro'] = bairro_nome((int) $e['bairro_id']); }
+    $est = chuva_disponivel() ? q_all('SELECT * FROM chuva_estacoes') : []; foreach ($est as &$e) { $e['acima'] = chuva_acima($e); $e['bairro'] = bairro_nome((int) $e['bairro_id']); }
     $pts = q_all('SELECT id,nome,tipo,lat,lng,capacidade,ocupacao FROM pontos_apoio WHERE tipo<>"doacao"');
     foreach ($pts as &$p) $p['situacao'] = lotacao_situacao((int) $p['capacidade'], (int) $p['ocupacao']);
     $cr = crise_estado();

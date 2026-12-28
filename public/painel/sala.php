@@ -15,7 +15,7 @@ cabecalho(['titulo' => 'Sala de situação', 'area' => 'sala', 'sem_nav' => true
       <section class="card"><h3>Alertas ativos</h3><div id="s-alertas"></div></section>
       <section class="card"><h3>Fila do plantão</h3><div class="fila" id="s-fila" style="max-height:none"></div></section>
       <section class="card"><h3>Abrigos e pontos de apoio</h3><div id="s-pontos"></div></section>
-      <section class="card"><h3>Chuva acumulada</h3><div id="s-chuva"></div></section>
+      <?php if (chuva_disponivel()): ?><section class="card"><h3>Chuva acumulada (simulada)</h3><div id="s-chuva"></div></section><?php endif; ?>
     </div>
   </div>
 </div>

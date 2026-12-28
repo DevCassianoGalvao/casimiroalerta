@@ -32,4 +32,11 @@ if (getenv('TESTE_PRODUCAO')) {
     $c['forcar_https'] = false;
     $c['hsts'] = false;
 }
+// Uso real fora de produção: sem demonstração e com um Brevo falso (tests/fixtures/brevo-falso.php).
+if (getenv('TESTE_REAL')) {
+    $c['demo'] = false;
+    $c['exigir_2fa'] = [];
+    $c['email']['motor'] = 'brevo';
+    $c['brevo'] = ['api_key' => 'chave-de-teste', 'webhook_token' => '', 'url' => getenv('TESTE_REAL')];
+}
 return $c;

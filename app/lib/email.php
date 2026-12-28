@@ -87,7 +87,7 @@ function destinatarios(string $alcance, array $bairroIds): array
 }
 
 /**
- * Cria o alerta e coloca os envios na FILA (simulada). O progresso (entregues/abertos/erros)
+ * Cria o alerta e coloca os envios na FILA. O progresso (entregues/abertos/erros)
  * é feito aos poucos por alerta_processar_fila().
  */
 function alerta_criar(array $d, array $u, ?int $simId = null): array

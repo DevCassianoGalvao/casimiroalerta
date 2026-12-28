@@ -15,12 +15,12 @@ $orient = trim(explode("\n\n", $a['corpo'])[1] ?? explode("\n\n", $a['corpo'])[0
   <p><a href="<?= e(url('painel/alertas.php')) ?>">← Alertas</a></p>
   <div class="cab-pagina"><div><h1><?= e($a['assunto']) ?></h1><div class="fila-topo"><?= emblema_nivel($a['nivel']) ?> <span class="status"><?= e(ucfirst($a['status'])) ?></span> <span class="peq"><?= e(data_br($a['criado_em'])) ?> · <?= $a['alcance'] === 'cidade' ? 'cidade inteira' : e(implode(', ', $nomes)) ?></span></div></div>
     <div class="linha-btn"><?php if ($a['status'] === 'enviado'): ?><a class="btn btn-claro btn-peq" href="<?= e(url('painel/alertas.php?retificar=' . $a['id'])) ?>">Retificar</a><button class="btn btn-claro btn-peq" id="b-cancelar" type="button">Cancelar alerta</button><?php endif; ?></div></div>
-  <?php if (!empty($_GET['novo'])): ?><div class="aviso-flash flash-ok">Alerta enviado (simulado). Acompanhe a fila abaixo.</div><?php endif; ?>
+  <?php if (!empty($_GET['novo'])): ?><div class="aviso-flash flash-ok"><?= email_simulado() ? 'Alerta enviado (simulado: nenhum e-mail saiu).' : 'Alerta na fila de envio.' ?> Acompanhe abaixo.</div><?php endif; ?>
 
-  <section class="card"><h2>Envio e entrega (simulados)</h2>
+  <section class="card"><h2>Envio e entrega<?= email_simulado() ? ' (simulados)' : '' ?></h2>
     <div class="progresso" aria-hidden="true"><i id="prog" style="width:0"></i></div>
     <p class="peq" id="prog-txt">Preparando…</p>
-    <div class="indicadores" style="margin-top:10px"><div class="ind"><b id="n-total"><?= (int) $a['total'] ?></b><span>destinatários</span></div><div class="ind"><b id="n-ent"><?= (int) $a['entregues'] ?></b><span>entregues</span></div><div class="ind"><b id="n-ab"><?= (int) $a['abertos'] ?></b><span>abertos</span></div><div class="ind"><b id="n-er"><?= (int) $a['erros'] ?></b><span>com erro (reenvio automático na versão final)</span></div></div>
+    <div class="indicadores" style="margin-top:10px"><div class="ind"><b id="n-total"><?= (int) $a['total'] ?></b><span>destinatários</span></div><div class="ind"><b id="n-ent"><?= (int) $a['entregues'] ?></b><span>enviados</span></div><div class="ind"><b id="n-ab"><?= (int) $a['abertos'] ?></b><span>abertos</span></div><div class="ind"><b id="n-er"><?= (int) $a['erros'] ?></b><span>com erro</span></div></div>
     <?php if ($exemplo && demo_ativo()): ?><p><a class="btn btn-claro btn-peq" target="_blank" href="<?= e(url('demo/caixa.php?email=' . urlencode($exemplo['email']))) ?>"><?= icone('mail', 16) ?> Abrir o e-mail na caixa de entrada de demonstração (<?= e($exemplo['email']) ?>)</a></p><?php endif; ?>
   </section>
   <div class="grade g3 espaco">

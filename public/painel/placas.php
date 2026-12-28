@@ -16,7 +16,7 @@ cabecalho(['titulo' => 'Placas com QR Code', 'area' => 'painel', 'nav' => 'paine
       <p class="peq" style="word-break:break-all;margin:6px 0"><?= e($link) ?></p>
       <p style="margin:6px 0"><strong>Receba alertas do seu bairro:</strong> <?= e(url_abs('alertas/')) ?><br>Alerta oficial por SMS: <strong><?= e(cfg('telefones.sms_idap')) ?></strong> (IDAP)</p>
       <p style="background:var(--vermelho);color:#fff;font-weight:800;padding:8px;border-radius:8px;margin:8px 0 0">EMERGÊNCIA: 199 · 193</p>
-      <p class="peq">Placa de demonstração · <?= e(cfg('orgao')) ?></p>
+      <p class="peq"><?= demo_ativo() ? 'Placa de demonstração · ' : '' ?><?= e(cfg('orgao')) ?></p>
     </article>
   <?php endforeach; ?>
   </div>
