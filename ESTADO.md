@@ -31,7 +31,7 @@ A versão final está **construída e testada, em homologação na hospedagem cP
 
 ## O que mudou por último (28/12/2026)
 
-- O site no cPanel dava erro 500 depois do login: código v0.10.0 com o banco do protótipo. Agora o banco se atualiza sozinho fora de produção e, se não der, aparece a página de manutenção. Falta atualizar o servidor ("Update from Remote").
+- O site no cPanel dava erro 500 depois do login: código v0.10.0 com o banco do protótipo. Agora o banco se atualiza sozinho fora de produção e, se não der, aparece a página de manutenção. Servidor do cPanel atualizado e conferido em 28/12/2026 (login e painel abrem). Falta criar o cron no cPanel.
 
 ### Antes (15/12/2026)
 
